@@ -2,283 +2,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101010">
-<meta name="description" content="KATANA Creative Studio — Digital experiences crafted with precision.">
-<title>KATANA — Creative Studio</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101010">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="description" content="KATANA Creative Studio — Premium web design, UI/UX and brand identity.">
 
-<style>
-:root {
-  --black: #101010;
-  --white: #f5f3ef;
-  --red: #c62828;
-  --gray: #929292;
-}
+  <title>KATANA — Creative Studio</title>
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-html { scroll-behavior: smooth; }
-
-body {
-  background: var(--black);
-  color: var(--white);
-  font-family: 'Inter', sans-serif;
-  overflow-x: hidden;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-header {
-  height: 85px;
-  padding: 0 8%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #292929;
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: 5px;
-}
-
-.logo span { color: var(--red); }
-
-nav {
-  display: flex;
-  gap: 35px;
-  font-size: 12px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-
-nav a {
-  transition: color .3s;
-}
-
-nav a:hover { color: var(--red); }
-
-.menu {
-  color: var(--red);
-  font-size: 12px;
-  letter-spacing: 3px;
-}
-
-.hero {
-  min-height: 690px;
-  padding: 120px 10%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero::after {
-  content: "刀";
-  position: absolute;
-  right: 8%;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: clamp(180px, 30vw, 390px);
-  color: #1c1c1c;
-  z-index: 0;
-  font-family: serif;
-}
-
-.hero-content {
-  position: relative;
-  z-index: 1;
-}
-
-.eyebrow {
-  color: var(--red);
-  letter-spacing: 5px;
-  font-size: 11px;
-  margin-bottom: 30px;
-}
-
-.hero h1 {
-  font-size: clamp(65px, 12vw, 145px);
-  line-height: .9;
-  letter-spacing: -8px;
-  font-weight: 800;
-}
-
-.hero h1 span {
-  color: var(--red);
-}
-
-.hero-description {
-  max-width: 430px;
-  color: #a5a5a5;
-  line-height: 1.9;
-  font-size: 14px;
-  margin-top: 35px;
-}
-
-.cta {
-  display: inline-block;
-  margin-top: 40px;
-  padding: 18px 30px;
-  border: 1px solid var(--red);
-  font-size: 11px;
-  letter-spacing: 3px;
-  transition: .3s;
-}
-
-.cta:hover {
-  background: var(--red);
-}
-
-.section {
-  padding: 110px 10%;
-  border-top: 1px solid #292929;
-}
-
-.section-label {
-  color: var(--red);
-  font-size: 11px;
-  letter-spacing: 4px;
-  margin-bottom: 25px;
-}
-
-.section h2 {
-  font-size: clamp(35px, 6vw, 65px);
-  letter-spacing: -2px;
-  margin-bottom: 25px;
-}
-
-.about-text {
-  color: #999;
-  max-width: 650px;
-  line-height: 2;
-  font-size: 15px;
-}
-
-.services {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  margin-top: 55px;
-}
-
-.service {
-  padding: 35px 25px;
-  border: 1px solid #303030;
-  min-height: 230px;
-  transition: .3s;
-}
-
-.service:hover {
-  border-color: var(--red);
-  transform: translateY(-5px);
-}
-
-.service-number {
-  color: var(--red);
-  font-size: 12px;
-}
-
-.service h3 {
-  font-size: 19px;
-  margin: 35px 0 15px;
-}
-
-.service p {
-  color: #999;
-  font-size: 13px;
-  line-height: 1.8;
-}
-
-.work {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-  margin-top: 45px;
-}
-
-.project {
-  min-height: 260px;
-  padding: 30px;
-  background: linear-gradient(135deg, #252525, #151515);
-  border: 1px solid #303030;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-.project span {
-  color: var(--red);
-  font-size: 11px;
-  letter-spacing: 3px;
-}
-
-.project h3 {
-  font-size: 27px;
-  margin-top: 12px;
-}
-
-.contact {
-  background: #171717;
-  text-align: center;
-}
-
-.contact p {
-  color: #999;
-  margin-top: 15px;
-  line-height: 1.8;
-}
-
-footer {
-  padding: 35px 10%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #777;
-  font-size: 11px;
-  letter-spacing: 2px;
-  border-top: 1px solid #292929;
-}
-
-footer span { color: var(--red); }
-
-@media(max-width: 700px) {
-  header { padding: 0 6%; }
-  nav { gap: 14px; font-size: 9px; }
-  .menu { display: none; }
-  .hero { min-height: 620px; padding: 90px 7%; }
-  .hero h1 { letter-spacing: -4px; }
-  .section { padding: 80px 7%; }
-  .services { grid-template-columns: 1fr; }
-  .work { grid-template-columns: 1fr; }
-  footer { padding: 30px 7%; gap: 15px; flex-wrap: wrap; }
-}
-</style>
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
 <header>
   <a href="#" class="logo">KATA<span>NA</span></a>
+
   <nav>
     <a href="#about">About</a>
     <a href="#services">Services</a>
     <a href="#work">Work</a>
     <a href="#contact">Contact</a>
   </nav>
+
   <div class="menu">創造 / 01</div>
 </header>
 
@@ -287,19 +36,24 @@ footer span { color: var(--red); }
 <section class="hero">
   <div class="hero-content">
     <div class="eyebrow">INDEPENDENT CREATIVE STUDIO</div>
+
     <h1>DESIGN<br>WITH<br><span>PRECISION.</span></h1>
+
     <p class="hero-description">
       We build powerful digital experiences.
       Strategic thinking, refined aesthetics,
       and precision in every detail.
     </p>
+
     <a href="#contact" class="cta">START A PROJECT ↗</a>
   </div>
 </section>
 
 <section class="section" id="about">
   <div class="section-label">01 / WHO WE ARE</div>
+
   <h2>Beyond ordinary.</h2>
+
   <p class="about-text">
     KATANA is an independent creative studio
     focused on digital design and modern brand
@@ -311,9 +65,11 @@ footer span { color: var(--red); }
 
 <section class="section" id="services">
   <div class="section-label">02 / WHAT WE DO</div>
+
   <h2>Our expertise.</h2>
 
   <div class="services">
+
     <div class="service">
       <div class="service-number">01 —</div>
       <h3>Web Design</h3>
@@ -334,14 +90,17 @@ footer span { color: var(--red); }
       <p>Distinctive visual identities that
       communicate personality and value.</p>
     </div>
+
   </div>
 </section>
 
 <section class="section" id="work">
   <div class="section-label">03 / SELECTED WORK</div>
+
   <h2>Our portfolio.</h2>
 
   <div class="work">
+
     <div class="project">
       <span>CONCEPT PROJECT / 001</span>
       <h3>NOIR — Digital Experience</h3>
@@ -351,13 +110,17 @@ footer span { color: var(--red); }
       <span>CONCEPT PROJECT / 002</span>
       <h3>ZENITH — Brand Identity</h3>
     </div>
+
   </div>
 </section>
 
 <section class="section contact" id="contact">
   <div class="section-label">04 / GET IN TOUCH</div>
+
   <h2>Let's create<br>something great.</h2>
+
   <p>Have a project in mind? Let's make it happen.</p>
+
   <a href="mailto:hello@katanastudio.com" class="cta">
     CONTACT THE STUDIO ↗
   </a>
@@ -367,8 +130,10 @@ footer span { color: var(--red); }
 
 <footer>
   <div>KATA<span>NA</span> CREATIVE STUDIO</div>
-  <div>CRAFTED WITH PRECISION © 2026</div>
+  <div>CRAFTED WITH PRECISION © <span class="current-year">2026</span></div>
 </footer>
+
+<script src="script.js"></script>
 
 </body>
 </html>
