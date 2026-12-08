@@ -47,6 +47,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.title=pageText[language].pageTitle;document.querySelector('meta[name="description"]').setAttribute("content",pageText[language].metaDescription);
     document.querySelectorAll("[data-page-i18n]").forEach(el=>{const key=el.dataset.pageI18n;const value=pageText[language][key];if(typeof value==="string")el.textContent=value;});
     document.querySelector("nav").setAttribute("aria-label",language==="fa"?"ناوبری اصلی":language==="ja"?"メインナビゲーション":"Main navigation");
+    const languageSelect=$("site-language");if(languageSelect)languageSelect.value=language;
+    settingsTrigger.setAttribute("aria-label",language==="fa"?"باز کردن تنظیمات سایت":language==="ja"?"サイト設定を開く":"Open site settings");
     $("portfolio-filter").options[0].textContent=pageText[language].filterAll;render();
   }
 
