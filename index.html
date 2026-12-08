@@ -16,7 +16,7 @@
   <nav aria-label="Main navigation">
     <a href="#about">About</a><a href="#services">Services</a><a href="#work">Work</a><a href="#contact">Contact</a>
   </nav>
-  <div class="menu">創造 / 01</div>
+  <div class="header-tools"><button class="settings-trigger" id="settings-trigger" type="button" aria-label="Open site settings" aria-expanded="false" aria-controls="site-settings">⋮</button></div>
 </header>
 <main>
 <section class="hero">
@@ -58,7 +58,25 @@
 </main>
 <footer><div>KATA<span>NA</span> CREATIVE STUDIO</div><div>CRAFTED WITH PRECISION © <span class="current-year">2026</span></div></footer>
 
-<div class="modal-backdrop" id="portfolio-modal" hidden>
+
+<div class="settings-backdrop" id="settings-backdrop" hidden></div>
+<aside class="settings-panel" id="site-settings" aria-label="Site settings" aria-hidden="true">
+  <div class="settings-head"><div><span class="section-label">KATANA / CONTROL CENTER</span><h2 data-i18n="settingsTitle">Settings</h2><p data-i18n="settingsIntro">Control your browsing experience and reach every site section.</p></div><button class="settings-close" id="settings-close" type="button" aria-label="Close settings">×</button></div>
+  <div class="settings-group"><h3 data-i18n="quickAccess">Quick access</h3>
+    <a class="settings-link" href="#about" data-i18n="aboutLink">About the studio ↗</a><a class="settings-link" href="#services" data-i18n="servicesLink">Services ↗</a><a class="settings-link" href="#work" data-i18n="portfolioLink">Portfolio ↗</a><a class="settings-link" href="#contact" data-i18n="contactLink">Contact ↗</a>
+    <button class="settings-link settings-action" id="settings-admin" type="button" data-i18n="adminLink">Portfolio manager ↗</button>
+  </div>
+  <div class="settings-group"><h3 data-i18n="languageSettings">Language</h3><div class="settings-choice"><button type="button" data-language="en">English</button><button type="button" data-language="fa">فارسی</button><button type="button" data-language="ja">日本語</button></div></div>
+  <div class="settings-group"><h3 data-i18n="appearance">Appearance</h3>
+    <label class="settings-label" for="setting-accent" data-i18n="accentColor">Accent color</label><select id="setting-accent"><option value="#c62828">Katana red</option><option value="#0c9e9e">Teal</option><option value="#b28a55">Warm gold</option><option value="#777777">Graphite</option></select>
+    <label class="settings-label" for="setting-density" data-i18n="textSize">Text size</label><select id="setting-density"><option value="1">Default</option><option value="1.08">Large</option><option value="1.16">Extra large</option></select>
+    <label class="settings-toggle"><input id="setting-contrast" type="checkbox"><span data-i18n="highContrast">Higher contrast</span></label>
+    <label class="settings-toggle"><input id="setting-motion" type="checkbox"><span data-i18n="reduceMotion">Reduce motion</span></label>
+  </div>
+  <div class="settings-group"><h3 data-i18n="privacyDevice">Device preferences</h3><p class="settings-note" data-i18n="deviceNote">Your display preferences are saved on this device only.</p><button class="settings-reset" id="settings-reset" type="button" data-i18n="resetSettings">Reset preferences</button><p class="settings-saved" id="settings-saved" role="status"></p></div>
+  <div class="settings-footer">KATANA STUDIO · CONTROL CENTER</div>
+</aside>
+\n<div class="modal-backdrop" id="portfolio-modal" hidden>
   <section class="portfolio-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-top"><div><div class="section-label">KATANA / ADMIN</div><h2 id="modal-title">Add a project</h2></div><button class="modal-close" id="close-admin" type="button" aria-label="Close">×</button></div>
     <div id="admin-auth" class="admin-auth"><p class="form-note">Sign in with your approved administrator account.</p><form id="admin-login"><label for="admin-email">Email</label><input id="admin-email" type="email" autocomplete="username" required><label for="admin-password">Password</label><input id="admin-password" type="password" autocomplete="current-password" required><div class="form-actions"><button class="cta form-save" type="submit">SIGN IN ↗</button><button class="cancel-button" id="create-admin" type="button">CREATE OWNER ACCOUNT</button></div><p class="form-note">Create the account using the project owner email. Admin access activates only after email verification.</p><p class="form-status" id="auth-status" role="status"></p></form></div><div id="admin-workspace" hidden><div class="form-actions"><p class="form-note" id="admin-identity"></p><button class="cancel-button" id="admin-logout" type="button">SIGN OUT</button></div><form id="portfolio-form" hidden>
