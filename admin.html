@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101010">
+<title>KATANA | Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--panel:#151515;--line:#292929;--muted:#999;--red:#c62828;--white:#f4f4f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Vazirmatn, sans-serif;min-height:100vh}
+button,input{font:inherit}.wrap{max-width:1100px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 0 22px}.brand{font-size:23px;font-weight:800;letter-spacing:3px;direction:ltr}.brand span{color:var(--red)}.tag{color:var(--muted);font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:26px}.login{max-width:420px;margin:9vh auto}.field{display:block;margin:16px 0}.field span{display:block;font-size:13px;color:#bbb;margin-bottom:8px}input{width:100%;padding:13px 14px;border:1px solid #383838;background:#0d0d0d;color:white;border-radius:9px;outline:none}input:focus{border-color:var(--red)}
+.btn{border:0;border-radius:9px;padding:12px 18px;background:var(--red);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#292929}.btn:disabled{opacity:.5}
+.status{color:var(--muted);font-size:13px;min-height:22px;margin-top:12px}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}.stat{background:#101010;border:1px solid var(--line);padding:18px;border-radius:12px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:28px;margin-top:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tab{background:#202020;color:#ddd;border:1px solid var(--line);padding:10px 14px;border-radius:9px;cursor:pointer}.tab.active{border-color:var(--red);color:white}
+.notice{border-right:3px solid var(--red);padding:12px 14px;background:#1a1414;color:#ccc;line-height:1.9;font-size:13px;margin-top:18px}
+h1{font-size:25px;margin:0 0 8px}h2{font-size:18px;margin:0 0 8px}p{color:var(--muted);line-height:1.8}
+@media(max-width:650px){.wrap{padding:16px}.panel{padding:18px}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.tag{max-width:140px;text-align:left}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div class="brand">KATA<span>NA</span></div><div class="tag">پنل مدیریت اختصاصی</div></header>
+<section id="loginBox" class="panel login">
+<h1>ورود مدیر</h1><p>برای ورود از حساب مدیریتی KATANA استفاده کنید.</p>
+<form id="loginForm">
+<label class="field"><span>ایمیل</span><input id="email" type="email" autocomplete="username" required placeholder="admin@example.com"></label>
+<label class="field"><span>رمز عبور</span><input id="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
+<button class="btn" id="loginBtn" type="submit">ورود به پنل</button><div class="status" id="loginStatus" role="status"></div>
+</form></section>
+<main id="dashboard" class="hidden">
+<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>داشبورد KATANA</h1><p id="welcome">مدیریت وب‌سایت</p></div><button class="btn secondary" id="logoutBtn">خروج</button></div>
+<div class="grid">
+<div class="stat"><small>نمونه‌کارها</small><strong id="portfolioCount">—</strong></div>
+<div class="stat"><small>محصولات</small><strong id="productsCount">—</strong></div>
+<div class="stat"><small>وضعیت اتصال</small><strong id="connection">—</strong></div>
+</div>
+<div class="tabs"><button class="tab active" data-tab="portfolio">نمونه‌کارها</button><button class="tab" data-tab="products">محصولات</button><button class="tab" data-tab="content">محتوای سه‌زبانه</button><button class="tab" data-tab="appearance">ظاهر سایت</button><button class="tab" data-tab="settings">تنظیمات</button></div>
+<div class="panel" style="margin-top:0"><h2 id="sectionTitle">مدیریت نمونه‌کارها</h2><p id="sectionText">بخش مدیریت نمونه‌کارها در حال آماده‌سازی است. پس از تأیید ساختار ستون‌های دیتابیس، فرم‌های افزودن، ویرایش و حذف را دقیقاً به جداول شما متصل می‌کنیم.</p><div class="notice">امنیت پنل با ورود Supabase Auth و سیاست‌های RLS دیتابیس کنترل می‌شود. کلید محرمانه یا Service Role نباید در این صفحه قرار بگیرد.</div></div>
+</div></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const status=$('loginStatus');
+ if(!window.supabase||!window.KATANA_SUPABASE_URL||!window.KATANA_SUPABASE_ANON_KEY){
+   status.textContent='تنظیمات اتصال Supabase پیدا نشد؛ فایل supabase-config.js را بررسی کنید.';return;
+ }
+ const client=window.supabase.createClient(window.KATANA_SUPABASE_URL,window.KATANA_SUPABASE_ANON_KEY);
+ const sections={
+  portfolio:['مدیریت نمونه‌کارها','افزودن، ویرایش و حذف نمونه‌کارها به‌همراه تصویر، دسته‌بندی، توضیحات و زبان.'],
+  products:['مدیریت محصولات','مدیریت عنوان، توضیحات، تصویر، قیمت و وضعیت نمایش محصولات.'],
+  content:['محتوای سه‌زبانه','ویرایش متن‌های فارسی، انگلیسی و ژاپنی وب‌سایت.'],
+  appearance:['ظاهر سایت','مدیریت لوگو، پس‌زمینه، رنگ‌ها، فونت‌ها و تنظیمات نمایشی.'],
+  settings:['تنظیمات','مدیریت اطلاعات تماس و تنظیمات عمومی وب‌سایت.']
+ };
+ function showDashboard(user){
+  $('loginBox').classList.add('hidden');$('dashboard').classList.remove('hidden');
+  $('welcome').textContent='واردشده با '+user.email;
+  $('connection').textContent='متصل';
+  countTable('portfolio','portfolioCount');countTable('products','productsCount');
+ }
+ async function countTable(table,target){
+  const {count,error}=await client.from(table).select('*',{count:'exact',head:true});
+  $(target).textContent=error?'—':String(count??0);
+ }
+ async function checkSession(){
+  const {data}=await client.auth.getSession();
+  if(data.session)showDashboard(data.session.user);
+ }
+ $('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginBtn').disabled=true;status.textContent='در حال ورود…';
+  const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  $('loginBtn').disabled=false;
+  if(error){status.textContent='ورود ناموفق بود: '+error.message;return;}
+  status.textContent='';showDashboard(data.user);
+ });
+ $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();$('dashboard').classList.add('hidden');$('loginBox').classList.remove('hidden');$('password').value='';});
+ document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
+  const s=sections[btn.dataset.tab];$('sectionTitle').textContent=s[0];$('sectionText').textContent=s[1];
+ }));
+ checkSession();
+})();
+</script></body></html>
