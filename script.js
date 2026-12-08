@@ -7,7 +7,7 @@ const translations = {
     aboutLabel:"01 / WHO WE ARE",aboutTitle:"Beyond ordinary.",aboutText:"KATANA is an independent creative studio focused on digital design and modern brand experiences. We believe great design is not just about appearance. It is about clarity, purpose, and impact.",
     servicesLabel:"02 / WHAT WE DO",servicesTitle:"Our expertise.",service1Title:"Brand Identity",service1Text:"Distinctive visual identities, logos and brand systems.",service2Title:"Digital Design",service2Text:"Modern websites and intuitive digital experiences.",service3Title:"Creative Design",service3Text:"Banners, packaging and visual content with purpose.",
     workLabel:"03 / SELECTED WORK",workTitle:"Selected projects.",projectType1:"CONCEPT PROJECT / 001",project1Title:"NOIR — Digital Experience",projectType2:"CONCEPT PROJECT / 002",project2Title:"ZENITH — Brand Identity",
-    contactLabel:"04 / GET IN TOUCH",contactTitle:"Let's create<br>something great.",contactText:"Have a project in mind? Let's make it happen.",contactCta:"CONTACT THE STUDIO ↗",footerStudio:"CREATIVE STUDIO",footerRights:"CRAFTED WITH PRECISION © "
+    contactLabel:"05 / GET IN TOUCH",contactTitle:"Let's create<br>something great.",contactText:"Have a project in mind? Let's make it happen.",contactCta:"CONTACT THE STUDIO ↗",footerStudio:"CREATIVE STUDIO",footerRights:"CRAFTED WITH PRECISION © "
   },
   fa: {
     navAbout:"درباره ما",navServices:"خدمات",navWork:"نمونه‌کارها",navLocation:"موقعیت مکانی",navContact:"ارتباط",languageLabel:"زبان",locationLabel:"۰۴ / موقعیت استودیو",locationTitle:"بورلی هیلز، کالیفرنیا.",locationText:"استودیوی KATANA — بورلی هیلز، کالیفرنیا، ایالات متحده.",locationDirections:"نمایش روی نقشه ↗",
@@ -16,7 +16,7 @@ const translations = {
     aboutLabel:"۰۱ / درباره ما",aboutTitle:"فراتر از معمول.",aboutText:"KATANA یک استودیوی مستقل خلاقیت است که بر طراحی دیجیتال و تجربه‌های نوین برند تمرکز دارد. از نگاه ما طراحی عالی فقط ظاهر زیبا نیست؛ بلکه شفافیت، هدف و تأثیرگذاری است.",
     servicesLabel:"۰۲ / خدمات ما",servicesTitle:"حوزه تخصص ما.",service1Title:"هویت بصری برند",service1Text:"طراحی هویت بصری متمایز، لوگو و سیستم یکپارچه برند.",service2Title:"طراحی دیجیتال",service2Text:"وب‌سایت‌های مدرن و تجربه‌های دیجیتال کاربرپسند.",service3Title:"طراحی خلاق",service3Text:"بنر، بسته‌بندی و محتوای بصری هدفمند.",
     workLabel:"۰۳ / آثار منتخب",workTitle:"پروژه‌های منتخب.",projectType1:"پروژه مفهومی / ۰۰۱",project1Title:"NOIR — تجربه دیجیتال",projectType2:"پروژه مفهومی / ۰۰۲",project2Title:"ZENITH — هویت بصری",
-    contactLabel:"۰۴ / ارتباط با ما",contactTitle:"بیایید اثری<br>ماندگار خلق کنیم.",contactText:"پروژه‌ای در ذهن دارید؟ بیایید آن را اجرا کنیم.",contactCta:"ارتباط با استودیو ↗",footerStudio:"استودیوی خلاقیت",footerRights:"ساخته‌شده با دقت © "
+    contactLabel:"۰۵ / ارتباط با ما",contactTitle:"بیایید اثری<br>ماندگار خلق کنیم.",contactText:"پروژه‌ای در ذهن دارید؟ بیایید آن را اجرا کنیم.",contactCta:"ارتباط با استودیو ↗",footerStudio:"استودیوی خلاقیت",footerRights:"ساخته‌شده با دقت © "
   },
   ja: {
     navAbout:"私たちについて",navServices:"サービス",navWork:"実績",navLocation:"所在地",navContact:"お問い合わせ",languageLabel:"言語",locationLabel:"04 / 所在地",locationTitle:"カリフォルニア州ビバリーヒルズ。",locationText:"KATANA Studio — アメリカ合衆国、カリフォルニア州ビバリーヒルズ。",locationDirections:"地図で見る ↗",
@@ -25,7 +25,7 @@ const translations = {
     aboutLabel:"01 / 私たちについて",aboutTitle:"常識を超えて。",aboutText:"KATANAはデジタルデザインと現代的なブランド体験に取り組む独立系クリエイティブスタジオです。優れたデザインは見た目だけでなく、明確さ、目的、そして影響力を生み出すものだと考えています。",
     servicesLabel:"02 / サービス",servicesTitle:"私たちの専門分野。",service1Title:"ブランドアイデンティティ",service1Text:"個性を伝えるビジュアルアイデンティティ、ロゴ、ブランドシステム。",service2Title:"デジタルデザイン",service2Text:"モダンなウェブサイトと直感的なデジタル体験。",service3Title:"クリエイティブデザイン",service3Text:"目的に合わせたバナー、パッケージ、ビジュアル制作。",
     workLabel:"03 / 制作実績",workTitle:"主なプロジェクト。",projectType1:"コンセプトプロジェクト / 001",project1Title:"NOIR — デジタル体験",projectType2:"コンセプトプロジェクト / 002",project2Title:"ZENITH — ブランドアイデンティティ",
-    contactLabel:"04 / お問い合わせ",contactTitle:"素晴らしいものを<br>一緒に創りましょう。",contactText:"プロジェクトのご相談をお待ちしています。",contactCta:"スタジオに問い合わせる ↗",footerStudio:"クリエイティブスタジオ",footerRights:"精密さを込めて制作 © "
+    contactLabel:"05 / お問い合わせ",contactTitle:"素晴らしいものを<br>一緒に創りましょう。",contactText:"プロジェクトのご相談をお待ちしています。",contactCta:"スタジオに問い合わせる ↗",footerStudio:"クリエイティブスタジオ",footerRights:"精密さを込めて制作 © "
   }
 };
 
