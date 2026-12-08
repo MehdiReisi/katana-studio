@@ -12,7 +12,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   function slugify(v){return String(v).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||("project-"+Date.now());}
   function setStatus(v){$("form-status").textContent=v||"";}
   function setLanguage(lang){
-    language=labels[lang]?lang:"en";localStorage.setItem("katana_language",language);\n    if(typeof translateSettings==="function")translateSettings();
+    language=labels[lang]?lang:"en";localStorage.setItem("katana_language",language);
+    if(typeof translateSettings==="function")translateSettings();
     document.documentElement.lang=language;document.documentElement.dir=language==="fa"?"rtl":"ltr";
     document.querySelectorAll("nav a").forEach((a,i)=>a.textContent=[labels[language].about,labels[language].services,labels[language].work,labels[language].contact][i]||a.textContent);
     $("open-admin").textContent=labels[language].manage+" ＋";$("portfolio-filter").options[0].textContent=labels[language].all;render();
