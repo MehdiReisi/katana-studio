@@ -45,10 +45,10 @@ h1{font-size:25px;margin:0 0 8px}h2{font-size:18px;margin:0 0 8px}p{color:var(--
 (function(){
  const $=id=>document.getElementById(id);
  const status=$('loginStatus');
- if(!window.supabase||!window.KATANA_SUPABASE_URL||!window.KATANA_SUPABASE_ANON_KEY){
+ if(!window.supabase||!window.KATANA_CONFIG?.supabaseUrl||!window.KATANA_CONFIG?.supabasePublishableKey){
    status.textContent='تنظیمات اتصال Supabase پیدا نشد؛ فایل supabase-config.js را بررسی کنید.';return;
  }
- const client=window.supabase.createClient(window.KATANA_SUPABASE_URL,window.KATANA_SUPABASE_ANON_KEY);
+ const client=window.supabase.createClient(window.KATANA_CONFIG.supabaseUrl,window.KATANA_CONFIG.supabasePublishableKey);
  const sections={
   portfolio:['مدیریت نمونه‌کارها','افزودن، ویرایش و حذف نمونه‌کارها به‌همراه تصویر، دسته‌بندی، توضیحات و زبان.'],
   products:['مدیریت محصولات','مدیریت عنوان، توضیحات، تصویر، قیمت و وضعیت نمایش محصولات.'],
