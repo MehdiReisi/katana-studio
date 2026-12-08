@@ -11,7 +11,7 @@ nav{display:flex;gap:35px;font-size:12px;letter-spacing:2px}nav a:hover{color:va
 .hero{min-height:690px;padding:120px 10%;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
 .hero:after{content:"刀";position:absolute;right:8%;top:50%;transform:translateY(-50%);font-size:clamp(180px,30vw,390px);color:#1c1c1c;font-family:serif}
 .hero-content{position:relative;z-index:1}.eyebrow,.section-label{color:var(--red);font-size:11px;letter-spacing:5px;margin-bottom:30px}
-.hero h1{font-size:clamp(65px,12vw,145px);line-height:.9;letter-spacing:-8px;font-weight:800}.hero h1 span{color:var(--red)}
+.hero h1{font-size:clamp(65px,12vw,145px);line-height:.9;letter-spacing:-8px;font-weight:800}.hero h1 .hero-line{display:block;color:inherit}.hero h1 .hero-accent{color:var(--red)}
 .hero-description,.about-text{max-width:430px;color:#999;line-height:1.9;font-size:14px;margin-top:35px}
 .cta{display:inline-block;margin-top:40px;padding:18px 30px;border:1px solid var(--red);background:transparent;color:var(--white);font-size:11px;letter-spacing:3px;transition:.3s;cursor:pointer}.cta:hover{background:var(--red)}
 .section{padding:110px 10%;border-top:1px solid #292929}.section h2{font-size:clamp(35px,6vw,65px);margin-bottom:25px}
@@ -48,6 +48,8 @@ footer{padding:35px 10%;display:flex;justify-content:space-between;color:#777;fo
 .admin-project-list{display:grid;gap:8px}.admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1e1e1e;padding:12px}
 .admin-row strong,.admin-row small{display:block}.admin-row strong{font-size:12px}.admin-row small{font-size:10px;color:#999;margin-top:5px}
 .row-actions{display:flex;gap:8px;flex-shrink:0}.row-actions button{background:transparent;border:1px solid #555;color:#ddd;padding:8px;font-size:9px;letter-spacing:1px;cursor:pointer}.row-actions button:last-child{border-color:#713333;color:#e5a0a0}
+html[dir="rtl"] .hero h1{letter-spacing:0;line-height:1.08}
+html[dir="rtl"] nav{direction:rtl}
 @media(max-width:700px){
  header{height:auto;min-height:75px;padding:15px 6%;gap:12px;flex-wrap:wrap}.logo{font-size:21px}nav{gap:12px;font-size:9px;letter-spacing:1px}.menu{display:none}
  .hero{min-height:620px;padding:90px 7%}.hero h1{letter-spacing:-4px}.section{padding:80px 7%}
