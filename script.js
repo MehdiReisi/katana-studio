@@ -1,7 +1,7 @@
 // KATANA Studio — multilingual interface and Supabase foundation
 const translations = {
   en: {
-    navAbout:"About",navServices:"Services",navWork:"Work",navContact:"Contact",languageLabel:"Language",
+    navAbout:"About",navServices:"Services",navWork:"Work",navLocation:"Location",navContact:"Contact",languageLabel:"Language",locationLabel:"04 / OUR LOCATION",locationTitle:"Beverly Hills, California.",locationText:"KATANA Studio — Beverly Hills, California, United States.",locationDirections:"VIEW ON MAP ↗",
     eyebrow:"INDEPENDENT CREATIVE STUDIO",heroTitle:"DESIGN<br>WITH<br><span>PRECISION.</span>",
     heroDescription:"We build powerful digital experiences. Strategic thinking, refined aesthetics, and precision in every detail.",heroCta:"START A PROJECT ↗",
     aboutLabel:"01 / WHO WE ARE",aboutTitle:"Beyond ordinary.",aboutText:"KATANA is an independent creative studio focused on digital design and modern brand experiences. We believe great design is not just about appearance. It is about clarity, purpose, and impact.",
@@ -10,7 +10,7 @@ const translations = {
     contactLabel:"04 / GET IN TOUCH",contactTitle:"Let's create<br>something great.",contactText:"Have a project in mind? Let's make it happen.",contactCta:"CONTACT THE STUDIO ↗",footerStudio:"CREATIVE STUDIO",footerRights:"CRAFTED WITH PRECISION © "
   },
   fa: {
-    navAbout:"درباره ما",navServices:"خدمات",navWork:"نمونه‌کارها",navContact:"ارتباط",languageLabel:"زبان",
+    navAbout:"درباره ما",navServices:"خدمات",navWork:"نمونه‌کارها",navLocation:"موقعیت مکانی",navContact:"ارتباط",languageLabel:"زبان",locationLabel:"۰۴ / موقعیت استودیو",locationTitle:"بورلی هیلز، کالیفرنیا.",locationText:"استودیوی KATANA — بورلی هیلز، کالیفرنیا، ایالات متحده.",locationDirections:"نمایش روی نقشه ↗",
     eyebrow:"استودیوی مستقل خلاقیت",heroTitle:"طراحی<br>با <br><span>دقت.</span>",
     heroDescription:"تجربه‌های دیجیتال قدرتمند می‌سازیم؛ با تفکر راهبردی، زیبایی‌شناسی دقیق و توجه به جزئیات.",heroCta:"شروع یک پروژه ↗",
     aboutLabel:"۰۱ / درباره ما",aboutTitle:"فراتر از معمول.",aboutText:"KATANA یک استودیوی مستقل خلاقیت است که بر طراحی دیجیتال و تجربه‌های نوین برند تمرکز دارد. از نگاه ما طراحی عالی فقط ظاهر زیبا نیست؛ بلکه شفافیت، هدف و تأثیرگذاری است.",
@@ -19,7 +19,7 @@ const translations = {
     contactLabel:"۰۴ / ارتباط با ما",contactTitle:"بیایید اثری<br>ماندگار خلق کنیم.",contactText:"پروژه‌ای در ذهن دارید؟ بیایید آن را اجرا کنیم.",contactCta:"ارتباط با استودیو ↗",footerStudio:"استودیوی خلاقیت",footerRights:"ساخته‌شده با دقت © "
   },
   ja: {
-    navAbout:"私たちについて",navServices:"サービス",navWork:"実績",navContact:"お問い合わせ",languageLabel:"言語",
+    navAbout:"私たちについて",navServices:"サービス",navWork:"実績",navLocation:"所在地",navContact:"お問い合わせ",languageLabel:"言語",locationLabel:"04 / 所在地",locationTitle:"カリフォルニア州ビバリーヒルズ。",locationText:"KATANA Studio — アメリカ合衆国、カリフォルニア州ビバリーヒルズ。",locationDirections:"地図で見る ↗",
     eyebrow:"独立系クリエイティブスタジオ",heroTitle:"精密な<br>デザインで<br><span>未来を創る。</span>",
     heroDescription:"戦略的な思考と洗練された美しさ、細部へのこだわりで力強いデジタル体験を創造します。",heroCta:"プロジェクトを始める ↗",
     aboutLabel:"01 / 私たちについて",aboutTitle:"常識を超えて。",aboutText:"KATANAはデジタルデザインと現代的なブランド体験に取り組む独立系クリエイティブスタジオです。優れたデザインは見た目だけでなく、明確さ、目的、そして影響力を生み出すものだと考えています。",
