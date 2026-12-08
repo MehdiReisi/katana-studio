@@ -12,12 +12,61 @@ document.addEventListener("DOMContentLoaded", async () => {
   function slugify(v){return String(v).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||("project-"+Date.now());}
   function setStatus(v){$("form-status").textContent=v||"";}
   function setLanguage(lang){
-    language=labels[lang]?lang:"en";localStorage.setItem("katana_language",language);
+    language=labels[lang]?lang:"en";localStorage.setItem("katana_language",language);\n    if(typeof translateSettings==="function")translateSettings();
     document.documentElement.lang=language;document.documentElement.dir=language==="fa"?"rtl":"ltr";
     document.querySelectorAll("nav a").forEach((a,i)=>a.textContent=[labels[language].about,labels[language].services,labels[language].work,labels[language].contact][i]||a.textContent);
     $("open-admin").textContent=labels[language].manage+" ＋";$("portfolio-filter").options[0].textContent=labels[language].all;render();
   }
-  function projectFromRow(r){return {id:r.id,title:localized(r.title),category:localized(r.category),description:localized(r.description),image:r.cover_image||"",slug:r.slug};}
+
+  const settingText={
+    en:{settingsTitle:"Settings",settingsIntro:"Control your browsing experience and reach every site section.",quickAccess:"Quick access",aboutLink:"About the studio ↗",servicesLink:"Services ↗",portfolioLink:"Portfolio ↗",contactLink:"Contact ↗",adminLink:"Portfolio manager ↗",languageSettings:"Language",appearance:"Appearance",accentColor:"Accent color",textSize:"Text size",highContrast:"Higher contrast",reduceMotion:"Reduce motion",privacyDevice:"Device preferences",deviceNote:"Your display preferences are saved on this device only.",resetSettings:"Reset preferences",saved:"Preferences saved on this device.",resetDone:"Preferences reset."},
+    fa:{settingsTitle:"تنظیمات",settingsIntro:"تجربه نمایش سایت را تنظیم کنید و به همه بخش‌ها دسترسی داشته باشید.",quickAccess:"دسترسی سریع",aboutLink:"درباره استودیو ↗",servicesLink:"خدمات ↗",portfolioLink:"نمونه‌کارها ↗",contactLink:"تماس ↗",adminLink:"مدیریت نمونه‌کارها ↗",languageSettings:"زبان",appearance:"ظاهر سایت",accentColor:"رنگ تأکیدی",textSize:"اندازه نوشته",highContrast:"کنتراست بیشتر",reduceMotion:"کاهش حرکت و انیمیشن",privacyDevice:"تنظیمات این دستگاه",deviceNote:"تنظیمات ظاهری فقط روی همین دستگاه ذخیره می‌شوند.",resetSettings:"بازنشانی تنظیمات",saved:"تنظیمات روی این دستگاه ذخیره شد.",resetDone:"تنظیمات بازنشانی شد."},
+    ja:{settingsTitle:"設定",settingsIntro:"表示方法を調整し、サイト内の各セクションへ移動できます。",quickAccess:"クイックアクセス",aboutLink:"スタジオについて ↗",servicesLink:"サービス ↗",portfolioLink:"ポートフォリオ ↗",contactLink:"お問い合わせ ↗",adminLink:"作品管理 ↗",languageSettings:"言語",appearance:"外観",accentColor:"アクセントカラー",textSize:"文字サイズ",highContrast:"コントラストを高める",reduceMotion:"アニメーションを減らす",privacyDevice:"この端末の設定",deviceNote:"表示設定はこの端末にのみ保存されます。",resetSettings:"設定をリセット",saved:"この端末に設定を保存しました。",resetDone:"設定をリセットしました。"}
+  };
+  const settingsPanel=$("site-settings"),settingsTrigger=$("settings-trigger"),settingsBackdrop=$("settings-backdrop");
+  const defaultPrefs={accent:"#c62828",density:"1",contrast:false,motion:false};
+  let prefs={...defaultPrefs};
+  try{prefs={...defaultPrefs,...JSON.parse(localStorage.getItem("katana_preferences")||"{}")};}catch(_){}
+  function applyPrefs(){
+    document.documentElement.style.setProperty("--red",prefs.accent);
+    document.documentElement.style.fontSize=(Number(prefs.density)||1)*100+"%";
+    document.body.classList.toggle("high-contrast",!!prefs.contrast);
+    document.documentElement.classList.toggle("reduce-motion",!!prefs.motion);
+    $("setting-accent").value=prefs.accent;$("setting-density").value=prefs.density;
+    $("setting-contrast").checked=!!prefs.contrast;$("setting-motion").checked=!!prefs.motion;
+  }
+  function savePrefs(message){
+    localStorage.setItem("katana_preferences",JSON.stringify(prefs));applyPrefs();
+    $("settings-saved").textContent=message||settingText[language].saved;
+  }
+  function openSettings(){
+    settingsBackdrop.hidden=false;settingsPanel.classList.add("open");settingsPanel.setAttribute("aria-hidden","false");
+    settingsTrigger.setAttribute("aria-expanded","true");document.body.classList.add("modal-open");
+    $("settings-close").focus();
+  }
+  function closeSettings(){
+    settingsPanel.classList.remove("open");settingsPanel.setAttribute("aria-hidden","true");
+    settingsTrigger.setAttribute("aria-expanded","false");settingsBackdrop.hidden=true;
+    if(modal.hidden)document.body.classList.remove("modal-open");settingsTrigger.focus();
+  }
+  function translateSettings(){
+    document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(settingText[language][key])el.textContent=settingText[language][key];});
+    document.querySelectorAll("[data-language]").forEach(btn=>btn.classList.toggle("active",btn.dataset.language===language));
+  }
+  settingsTrigger.addEventListener("click",openSettings);
+  $("settings-close").addEventListener("click",closeSettings);
+  settingsBackdrop.addEventListener("click",closeSettings);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsPanel.classList.contains("open"))closeSettings();});
+  settingsPanel.querySelectorAll("[data-language]").forEach(btn=>btn.addEventListener("click",()=>{setLanguage(btn.dataset.language);translateSettings();}));
+  $("setting-accent").addEventListener("change",e=>{prefs.accent=e.target.value;savePrefs();});
+  $("setting-density").addEventListener("change",e=>{prefs.density=e.target.value;savePrefs();});
+  $("setting-contrast").addEventListener("change",e=>{prefs.contrast=e.target.checked;savePrefs();});
+  $("setting-motion").addEventListener("change",e=>{prefs.motion=e.target.checked;savePrefs();});
+  $("settings-reset").addEventListener("click",()=>{prefs={...defaultPrefs};savePrefs(settingText[language].resetDone);});
+  $("settings-admin").addEventListener("click",()=>{closeSettings();openModal();});
+  settingsPanel.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",()=>closeSettings()));
+  applyPrefs();translateSettings();
+\n  function projectFromRow(r){return {id:r.id,title:localized(r.title),category:localized(r.category),description:localized(r.description),image:r.cover_image||"",slug:r.slug};}
   function render(){
     const filter=$("portfolio-filter").value,visible=projects.filter(p=>filter==="all"||p.category===filter);
     grid.innerHTML=visible.map(p=>'<article class="project portfolio-card">'+(p.image?'<img class="project-image" src="'+safe(p.image)+'" alt="'+safe(p.title)+'" loading="lazy">':'<div class="project-art" aria-hidden="true">刀</div>')+'<div class="project-copy"><span>'+safe(p.category)+' / KATANA</span><h3>'+safe(p.title)+'</h3><p>'+safe(p.description)+'</p></div></article>').join("");
