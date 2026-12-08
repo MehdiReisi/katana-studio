@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const labels={en:{all:"All projects",empty:"No projects in this category yet.",about:"About",services:"Services",work:"Work",contact:"Contact",manage:"MANAGE PORTFOLIO"},fa:{all:"همه پروژه‌ها",empty:"هنوز پروژه‌ای در این دسته ثبت نشده است.",about:"درباره ما",services:"خدمات",work:"نمونه‌کارها",contact:"تماس",manage:"مدیریت نمونه‌کارها"},ja:{all:"すべての作品",empty:"このカテゴリーにはまだ作品がありません。",about:"概要",services:"サービス",work:"実績",contact:"お問い合わせ",manage:"ポートフォリオ管理"}};
   const pageText={
     en:{
+      pageTitle:"KATANA Studio | Brand Identity & Web Design",metaDescription:"KATANA Studio — premium brand identity, graphic design and responsive web experiences.",
       navAbout:"About",navServices:"Services",navWork:"Work",navContact:"Contact",eyebrow:"INDEPENDENT CREATIVE STUDIO",heroLine1:"DESIGN",heroLine2:"WITH",heroLine3:"PRECISION.",heroDescription:"We build powerful digital experiences. Strategic thinking, refined aesthetics, and precision in every detail.",startProject:"START A PROJECT ↗",
       aboutLabel:"01 / WHO WE ARE",aboutTitle:"Beyond ordinary.",aboutText:"KATANA is an independent creative studio focused on digital design and modern brand experiences. We believe great design is not just about appearance. It is about clarity, purpose, and impact.",
       servicesLabel:"02 / WHAT WE DO",servicesTitle:"Our expertise.",serviceWebTitle:"Web Design",serviceWebText:"Modern, responsive and memorable websites designed to elevate brands.",serviceUiTitle:"UI / UX Design",serviceUiText:"Intuitive digital interfaces built around user experience and clarity.",serviceBrandTitle:"Brand Identity",serviceBrandText:"Distinctive visual identities that communicate personality and value.",
@@ -16,6 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       emailLabel:"Email",passwordLabel:"Password",signIn:"SIGN IN ↗",createOwner:"CREATE OWNER ACCOUNT",projectTitleLabel:"Project title *",projectCategoryLabel:"Category *",projectDescriptionLabel:"Short description",imageUrlLabel:"Image URL",uploadLabel:"Choose an image from your phone (max 5 MB)",saveProject:"SAVE PROJECT ↗",cancel:"CANCEL"
     },
     fa:{
+      pageTitle:"استودیو KATANA | هویت برند و طراحی وب",metaDescription:"استودیو KATANA؛ طراحی هویت بصری، گرافیک و تجربه‌های وب واکنش‌گرا.",
       navAbout:"درباره ما",navServices:"خدمات",navWork:"نمونه‌کارها",navContact:"تماس",eyebrow:"استودیوی خلاق مستقل",heroLine1:"طراحی",heroLine2:"با",heroLine3:"دقت.",heroDescription:"تجربه‌های دیجیتال قدرتمند می‌سازیم؛ با تفکر راهبردی، زیبایی‌شناسی دقیق و توجه به جزئیات.",startProject:"شروع یک پروژه ↗",
       aboutLabel:"۰۱ / درباره ما",aboutTitle:"فراتر از معمول.",aboutText:"KATANA یک استودیوی خلاق مستقل در زمینه طراحی دیجیتال و تجربه‌های نوین برند است. باور داریم طراحی خوب فقط ظاهر زیبا نیست؛ بلکه شفافیت، هدف و اثرگذاری است.",
       servicesLabel:"۰۲ / خدمات ما",servicesTitle:"حوزه تخصص ما.",serviceWebTitle:"طراحی وب‌سایت",serviceWebText:"وب‌سایت‌های مدرن، واکنش‌گرا و ماندگار برای ارتقای برندها.",serviceUiTitle:"طراحی UI / UX",serviceUiText:"رابط‌های دیجیتال ساده و کاربردی با تمرکز بر تجربه کاربری و وضوح.",serviceBrandTitle:"هویت بصری برند",serviceBrandText:"هویت‌های بصری متمایز برای انتقال شخصیت و ارزش برند.",
@@ -24,6 +26,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       emailLabel:"ایمیل",passwordLabel:"رمز عبور",signIn:"ورود ↗",createOwner:"ایجاد حساب مالک",projectTitleLabel:"عنوان پروژه *",projectCategoryLabel:"دسته‌بندی *",projectDescriptionLabel:"توضیح کوتاه",imageUrlLabel:"نشانی تصویر",uploadLabel:"انتخاب تصویر از گوشی (حداکثر ۵ مگابایت)",saveProject:"ذخیره پروژه ↗",cancel:"انصراف"
     },
     ja:{
+      pageTitle:"KATANA Studio | ブランドデザイン・ウェブデザイン",metaDescription:"KATANA Studio — ブランドアイデンティティ、グラフィックデザイン、レスポンシブなウェブ体験。",
       navAbout:"スタジオについて",navServices:"サービス",navWork:"実績",navContact:"お問い合わせ",eyebrow:"独立系クリエイティブスタジオ",heroLine1:"精密な",heroLine2:"デザインで",heroLine3:"価値を創る。",heroDescription:"戦略的な思考、洗練された美しさ、細部へのこだわりで、力強いデジタル体験を創造します。",startProject:"プロジェクトを始める ↗",
       aboutLabel:"01 / 私たちについて",aboutTitle:"常識を超えて。",aboutText:"KATANAは、デジタルデザインと現代的なブランド体験に取り組む独立系クリエイティブスタジオです。優れたデザインは見た目だけでなく、明確さ、目的、そして影響力を生み出すと考えています。",
       servicesLabel:"02 / サービス",servicesTitle:"私たちの専門分野。",serviceWebTitle:"ウェブデザイン",serviceWebText:"ブランド価値を高める、モダンでレスポンシブなウェブサイト。",serviceUiTitle:"UI / UX デザイン",serviceUiText:"使いやすさと明快さを重視した直感的なデジタルインターフェース。",serviceBrandTitle:"ブランドアイデンティティ",serviceBrandText:"ブランドの個性と価値を伝える独自のビジュアルアイデンティティ。",
@@ -41,6 +44,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     language=labels[lang]?lang:"en";localStorage.setItem("katana_language",language);
     if(typeof translateSettings==="function")translateSettings();
     document.documentElement.lang=language;document.documentElement.dir=language==="fa"?"rtl":"ltr";
+    document.title=pageText[language].pageTitle;document.querySelector('meta[name="description"]').setAttribute("content",pageText[language].metaDescription);
     document.querySelectorAll("[data-page-i18n]").forEach(el=>{const key=el.dataset.pageI18n;const value=pageText[language][key];if(typeof value==="string")el.textContent=value;});
     document.querySelector("nav").setAttribute("aria-label",language==="fa"?"ناوبری اصلی":language==="ja"?"メインナビゲーション":"Main navigation");
     $("portfolio-filter").options[0].textContent=pageText[language].filterAll;render();
