@@ -54,3 +54,12 @@ footer{padding:35px 10%;display:flex;justify-content:space-between;color:#777;fo
  .services,.work{grid-template-columns:1fr}.portfolio-heading{align-items:flex-start}.admin-open{font-size:9px;padding:11px}
  footer{padding:30px 7%;gap:15px;flex-wrap:wrap}.portfolio-modal{padding:20px 16px}.admin-row{align-items:flex-start}.row-actions button{padding:7px 5px}
 }
+
+/* Category-based portfolio manager */
+.admin-category{border:1px solid #333;margin:14px 0;padding:14px;background:#171717}
+.admin-category-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.admin-category-heading h4{font-size:13px;letter-spacing:1px;margin:0}
+.admin-category-heading h4 small{color:#999;font-weight:400}
+.category-add{background:transparent;border:1px solid #9b2525;color:#f0b0b0;padding:9px 11px;font-size:9px;letter-spacing:1px;cursor:pointer}
+.admin-category-items{display:grid;gap:8px}.category-empty{font-size:11px;color:#888;margin:8px 0}
+@media(max-width:480px){.admin-category{padding:10px}.admin-category-heading{align-items:flex-start;flex-direction:column}.category-add{width:100%}}
