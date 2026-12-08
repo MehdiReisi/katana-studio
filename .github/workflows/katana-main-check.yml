@@ -43,7 +43,9 @@ jobs:
           assert not parser.stack, f'Unclosed HTML tags: {parser.stack}'
           assert 'supabase-js@2' in html
           assert 'KATANA_CONFIG' in html
-          assert 'script.js?v=katana-settings-1' in html
+          assert 'script.js?v=' in html
+          assert 'style.css?v=' in html
+          assert 'settings-trigger' in html and 'site-settings' in html
           assert 'admin-login' in html and 'create-admin' in html
           print('HTML structure and Supabase configuration checks passed.')
           PY
