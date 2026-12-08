@@ -14,49 +14,49 @@
 <header>
   <a href="#" class="logo">KATA<span>NA</span></a>
   <nav aria-label="Main navigation">
-    <a href="#about">About</a><a href="#services">Services</a><a href="#work">Work</a><a href="#contact">Contact</a>
+    <a href="#about" data-page-i18n="navAbout">About</a><a href="#services" data-page-i18n="navServices">Services</a><a href="#work" data-page-i18n="navWork">Work</a><a href="#contact" data-page-i18n="navContact">Contact</a>
   </nav>
   <div class="header-tools"><button class="settings-trigger" id="settings-trigger" type="button" aria-label="Open site settings" aria-expanded="false" aria-controls="site-settings">⋮</button></div>
 </header>
 <main>
 <section class="hero">
   <div class="hero-content">
-    <div class="eyebrow">INDEPENDENT CREATIVE STUDIO</div>
-    <h1>DESIGN<br>WITH<br><span>PRECISION.</span></h1>
-    <p class="hero-description">We build powerful digital experiences. Strategic thinking, refined aesthetics, and precision in every detail.</p>
-    <a href="#contact" class="cta">START A PROJECT ↗</a>
+    <div class="eyebrow" data-page-i18n="eyebrow">INDEPENDENT CREATIVE STUDIO</div>
+    <h1><span class="hero-line" data-page-i18n="heroLine1">DESIGN</span><span class="hero-line" data-page-i18n="heroLine2">WITH</span><span class="hero-line hero-accent" data-page-i18n="heroLine3">PRECISION.</span></h1>
+    <p class="hero-description" data-page-i18n="heroDescription">We build powerful digital experiences. Strategic thinking, refined aesthetics, and precision in every detail.</p>
+    <a href="#contact" class="cta" data-page-i18n="startProject">START A PROJECT ↗</a>
   </div>
 </section>
 <section class="section" id="about">
-  <div class="section-label">01 / WHO WE ARE</div><h2>Beyond ordinary.</h2>
-  <p class="about-text">KATANA is an independent creative studio focused on digital design and modern brand experiences. We believe great design is not just about appearance. It is about clarity, purpose, and impact.</p>
+  <div class="section-label" data-page-i18n="aboutLabel">01 / WHO WE ARE</div><h2 data-page-i18n="aboutTitle">Beyond ordinary.</h2>
+  <p class="about-text" data-page-i18n="aboutText">KATANA is an independent creative studio focused on digital design and modern brand experiences. We believe great design is not just about appearance. It is about clarity, purpose, and impact.</p>
 </section>
 <section class="section" id="services">
-  <div class="section-label">02 / WHAT WE DO</div><h2>Our expertise.</h2>
+  <div class="section-label" data-page-i18n="servicesLabel">02 / WHAT WE DO</div><h2 data-page-i18n="servicesTitle">Our expertise.</h2>
   <div class="services">
-    <div class="service"><div class="service-number">01 —</div><h3>Web Design</h3><p>Modern, responsive and memorable websites designed to elevate brands.</p></div>
-    <div class="service"><div class="service-number">02 —</div><h3>UI / UX Design</h3><p>Intuitive digital interfaces built around user experience and clarity.</p></div>
-    <div class="service"><div class="service-number">03 —</div><h3>Brand Identity</h3><p>Distinctive visual identities that communicate personality and value.</p></div>
+    <div class="service"><div class="service-number">01 —</div><h3 data-page-i18n="serviceWebTitle">Web Design</h3><p data-page-i18n="serviceWebText">Modern, responsive and memorable websites designed to elevate brands.</p></div>
+    <div class="service"><div class="service-number">02 —</div><h3 data-page-i18n="serviceUiTitle">UI / UX Design</h3><p data-page-i18n="serviceUiText">Intuitive digital interfaces built around user experience and clarity.</p></div>
+    <div class="service"><div class="service-number">03 —</div><h3 data-page-i18n="serviceBrandTitle">Brand Identity</h3><p data-page-i18n="serviceBrandText">Distinctive visual identities that communicate personality and value.</p></div>
   </div>
 </section>
 <section class="section" id="work">
-  <div class="section-label">03 / SELECTED WORK</div>
-  <div class="portfolio-heading"><h2>Our portfolio.</h2><button class="admin-open" id="open-admin" type="button">MANAGE PORTFOLIO <span>＋</span></button></div>
+  <div class="section-label" data-page-i18n="workLabel">03 / SELECTED WORK</div>
+  <div class="portfolio-heading"><h2 data-page-i18n="workTitle">Our portfolio.</h2><button class="admin-open" id="open-admin" type="button"><span data-page-i18n="managePortfolio">MANAGE PORTFOLIO</span> <span>＋</span></button></div>
   <div class="portfolio-tools">
-    <label class="sr-only" for="portfolio-filter">Filter portfolio</label>
-    <select id="portfolio-filter"><option value="all">All projects</option><option value="Logo">Logo</option><option value="Brand Identity">Brand Identity</option><option value="Web Design">Web Design</option><option value="Banner">Banner</option><option value="Packaging">Packaging</option><option value="Other">Other</option></select>
+    <label class="sr-only" for="portfolio-filter" data-page-i18n="filterPortfolio">Filter portfolio</label>
+    <select id="portfolio-filter"><option value="all" data-page-i18n="filterAll">All projects</option><option value="Logo" data-page-i18n="categoryLogo">Logo</option><option value="Brand Identity" data-page-i18n="categoryBrand">Brand Identity</option><option value="Web Design" data-page-i18n="categoryWeb">Web Design</option><option value="Banner" data-page-i18n="categoryBanner">Banner</option><option value="Packaging" data-page-i18n="categoryPackaging">Packaging</option><option value="Other" data-page-i18n="categoryOther">Other</option></select>
     <p id="portfolio-count" aria-live="polite"></p>
   </div>
   <div class="work" id="portfolio-grid" aria-live="polite"></div>
-  <p class="portfolio-empty" id="portfolio-empty" hidden>No projects in this category yet.</p>
+  <p class="portfolio-empty" id="portfolio-empty" hidden data-page-i18n="portfolioEmpty">No projects in this category yet.</p>
 </section>
 <section class="section contact" id="contact">
-  <div class="section-label">04 / GET IN TOUCH</div><h2>Let's create<br>something great.</h2>
-  <p>Have a project in mind? Let's make it happen.</p>
-  <a href="mailto:hello@katanastudio.com" class="cta">CONTACT THE STUDIO ↗</a>
+  <div class="section-label" data-page-i18n="contactLabel">04 / GET IN TOUCH</div><h2><span data-page-i18n="contactTitle1">Let's create</span><br><span data-page-i18n="contactTitle2">something great.</span></h2>
+  <p data-page-i18n="contactText">Have a project in mind? Let's make it happen.</p>
+  <a href="mailto:hello@katanastudio.com" class="cta" data-page-i18n="contactCta">CONTACT THE STUDIO ↗</a>
 </section>
 </main>
-<footer><div>KATA<span>NA</span> CREATIVE STUDIO</div><div>CRAFTED WITH PRECISION © <span class="current-year">2026</span></div></footer>
+<footer><div data-page-i18n="footerBrand">KATA<span>NA</span> CREATIVE STUDIO</div><div><span data-page-i18n="footerTagline">CRAFTED WITH PRECISION ©</span> <span class="current-year">2026</span></div></footer>
 
 
 <div class="settings-backdrop" id="settings-backdrop" hidden></div>
@@ -80,14 +80,14 @@
 <div class="modal-backdrop" id="portfolio-modal" hidden>
   <section class="portfolio-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-top"><div><div class="section-label">KATANA / ADMIN</div><h2 id="modal-title">Add a project</h2></div><button class="modal-close" id="close-admin" type="button" aria-label="Close">×</button></div>
-    <div id="admin-auth" class="admin-auth"><p class="form-note">Sign in with your approved administrator account.</p><form id="admin-login"><label for="admin-email">Email</label><input id="admin-email" type="email" autocomplete="username" required><label for="admin-password">Password</label><input id="admin-password" type="password" autocomplete="current-password" required><div class="form-actions"><button class="cta form-save" type="submit">SIGN IN ↗</button><button class="cancel-button" id="create-admin" type="button">CREATE OWNER ACCOUNT</button></div><p class="form-note">Create the account using the project owner email. Admin access activates only after email verification.</p><p class="form-status" id="auth-status" role="status"></p></form></div><div id="admin-workspace" hidden><div class="form-actions"><p class="form-note" id="admin-identity"></p><button class="cancel-button" id="admin-logout" type="button">SIGN OUT</button></div><form id="portfolio-form" hidden>
+    <div id="admin-auth" class="admin-auth"><p class="form-note">Sign in with your approved administrator account.</p><form id="admin-login"><label for="admin-email" data-page-i18n="emailLabel">Email</label><input id="admin-email" type="email" autocomplete="username" required><label for="admin-password" data-page-i18n="passwordLabel">Password</label><input id="admin-password" type="password" autocomplete="current-password" required><div class="form-actions"><button class="cta form-save" type="submit" data-page-i18n="signIn">SIGN IN ↗</button><button class="cancel-button" id="create-admin" type="button" data-page-i18n="createOwner">CREATE OWNER ACCOUNT</button></div><p class="form-note">Create the account using the project owner email. Admin access activates only after email verification.</p><p class="form-status" id="auth-status" role="status"></p></form></div><div id="admin-workspace" hidden><div class="form-actions"><p class="form-note" id="admin-identity"></p><button class="cancel-button" id="admin-logout" type="button">SIGN OUT</button></div><form id="portfolio-form" hidden>
       <input type="hidden" id="project-id">
-      <label for="project-title">Project title *</label><input id="project-title" maxlength="80" required placeholder="e.g. NOIR — Brand Identity">
-      <label for="project-category">Category *</label><select id="project-category" required><option value="Logo">Logo</option><option value="Brand Identity">Brand Identity</option><option value="Web Design">Web Design</option><option value="Banner">Banner</option><option value="Packaging">Packaging</option><option value="Other">Other</option></select>
-      <label for="project-description">Short description</label><textarea id="project-description" rows="3" maxlength="300" placeholder="Describe this project..."></textarea>
-      <label for="project-image">Image URL</label><input id="project-image" type="url" placeholder="https://...">
-      <label for="project-upload">Choose an image from your phone (max 5 MB)</label><input id="project-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-      <div class="form-actions"><button class="cta form-save" type="submit">SAVE PROJECT ↗</button><button class="cancel-button" id="cancel-edit" type="button">CANCEL</button></div>
+      <label for="project-title" data-page-i18n="projectTitleLabel">Project title *</label><input id="project-title" maxlength="80" required placeholder="e.g. NOIR — Brand Identity">
+      <label for="project-category" data-page-i18n="projectCategoryLabel">Category *</label><select id="project-category" required><option value="Logo">Logo</option><option value="Brand Identity">Brand Identity</option><option value="Web Design">Web Design</option><option value="Banner">Banner</option><option value="Packaging">Packaging</option><option value="Other">Other</option></select>
+      <label for="project-description" data-page-i18n="projectDescriptionLabel">Short description</label><textarea id="project-description" rows="3" maxlength="300" placeholder="Describe this project..."></textarea>
+      <label for="project-image" data-page-i18n="imageUrlLabel">Image URL</label><input id="project-image" type="url" placeholder="https://...">
+      <label for="project-upload" data-page-i18n="uploadLabel">Choose an image from your phone (max 5 MB)</label><input id="project-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+      <div class="form-actions"><button class="cta form-save" type="submit" data-page-i18n="saveProject">SAVE PROJECT ↗</button><button class="cancel-button" id="cancel-edit" type="button" data-page-i18n="cancel">CANCEL</button></div>
       <p class="form-note">Changes are saved to the KATANA Supabase database. Only approved administrators can edit content.</p>
       <p class="form-status" id="form-status" role="status"></p>
     </form>
