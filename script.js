@@ -47,7 +47,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("create-admin").addEventListener("click",async()=>{
     const email=$("admin-email").value.trim(),password=$("admin-password").value;
     if(!email||!password){$("auth-status").textContent="Enter the owner email and choose a password first.";return;}
-    if(email.toLowerCase()!=="mehdi.reisee74.11.11@gmail.com"){$("auth-status").textContent="Use the project owner's verified email address.";return;}
     if(password.length<8){$("auth-status").textContent="Password must be at least 8 characters.";return;}
     const b=$("create-admin");b.disabled=true;$("auth-status").textContent="Creating account…";
     try{const q=await client.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});if(q.error)throw q.error;$("auth-status").textContent=q.data.session?"Account created. Signing in…":"Account created. Check the owner email and confirm the verification link, then sign in here.";if(q.data.session){await refreshSession();}}
