@@ -6,6 +6,32 @@ document.addEventListener("DOMContentLoaded", async () => {
   const authPanel=$("admin-auth"),workspace=$("admin-workspace"),login=$("admin-login");
   let client=null,projects=[],editingImageUrl="";
   const labels={en:{all:"All projects",empty:"No projects in this category yet.",about:"About",services:"Services",work:"Work",contact:"Contact",manage:"MANAGE PORTFOLIO"},fa:{all:"همه پروژه‌ها",empty:"هنوز پروژه‌ای در این دسته ثبت نشده است.",about:"درباره ما",services:"خدمات",work:"نمونه‌کارها",contact:"تماس",manage:"مدیریت نمونه‌کارها"},ja:{all:"すべての作品",empty:"このカテゴリーにはまだ作品がありません。",about:"概要",services:"サービス",work:"実績",contact:"お問い合わせ",manage:"ポートフォリオ管理"}};
+  const pageText={
+    en:{
+      navAbout:"About",navServices:"Services",navWork:"Work",navContact:"Contact",eyebrow:"INDEPENDENT CREATIVE STUDIO",heroLine1:"DESIGN",heroLine2:"WITH",heroLine3:"PRECISION.",heroDescription:"We build powerful digital experiences. Strategic thinking, refined aesthetics, and precision in every detail.",startProject:"START A PROJECT ↗",
+      aboutLabel:"01 / WHO WE ARE",aboutTitle:"Beyond ordinary.",aboutText:"KATANA is an independent creative studio focused on digital design and modern brand experiences. We believe great design is not just about appearance. It is about clarity, purpose, and impact.",
+      servicesLabel:"02 / WHAT WE DO",servicesTitle:"Our expertise.",serviceWebTitle:"Web Design",serviceWebText:"Modern, responsive and memorable websites designed to elevate brands.",serviceUiTitle:"UI / UX Design",serviceUiText:"Intuitive digital interfaces built around user experience and clarity.",serviceBrandTitle:"Brand Identity",serviceBrandText:"Distinctive visual identities that communicate personality and value.",
+      workLabel:"03 / SELECTED WORK",workTitle:"Our portfolio.",managePortfolio:"MANAGE PORTFOLIO",filterPortfolio:"Filter portfolio",filterAll:"All projects",categoryLogo:"Logo",categoryBrand:"Brand Identity",categoryWeb:"Web Design",categoryBanner:"Banner",categoryPackaging:"Packaging",categoryOther:"Other",portfolioEmpty:"No projects in this category yet.",projectCount:n=>n+" project"+(n===1?"":"s"),
+      contactLabel:"04 / GET IN TOUCH",contactTitle1:"Let's create",contactTitle2:"something great.",contactText:"Have a project in mind? Let's make it happen.",contactCta:"CONTACT THE STUDIO ↗",footerBrand:"KATANA CREATIVE STUDIO",footerTagline:"CRAFTED WITH PRECISION ©",
+      emailLabel:"Email",passwordLabel:"Password",signIn:"SIGN IN ↗",createOwner:"CREATE OWNER ACCOUNT",projectTitleLabel:"Project title *",projectCategoryLabel:"Category *",projectDescriptionLabel:"Short description",imageUrlLabel:"Image URL",uploadLabel:"Choose an image from your phone (max 5 MB)",saveProject:"SAVE PROJECT ↗",cancel:"CANCEL"
+    },
+    fa:{
+      navAbout:"درباره ما",navServices:"خدمات",navWork:"نمونه‌کارها",navContact:"تماس",eyebrow:"استودیوی خلاق مستقل",heroLine1:"طراحی",heroLine2:"با",heroLine3:"دقت.",heroDescription:"تجربه‌های دیجیتال قدرتمند می‌سازیم؛ با تفکر راهبردی، زیبایی‌شناسی دقیق و توجه به جزئیات.",startProject:"شروع یک پروژه ↗",
+      aboutLabel:"۰۱ / درباره ما",aboutTitle:"فراتر از معمول.",aboutText:"KATANA یک استودیوی خلاق مستقل در زمینه طراحی دیجیتال و تجربه‌های نوین برند است. باور داریم طراحی خوب فقط ظاهر زیبا نیست؛ بلکه شفافیت، هدف و اثرگذاری است.",
+      servicesLabel:"۰۲ / خدمات ما",servicesTitle:"حوزه تخصص ما.",serviceWebTitle:"طراحی وب‌سایت",serviceWebText:"وب‌سایت‌های مدرن، واکنش‌گرا و ماندگار برای ارتقای برندها.",serviceUiTitle:"طراحی UI / UX",serviceUiText:"رابط‌های دیجیتال ساده و کاربردی با تمرکز بر تجربه کاربری و وضوح.",serviceBrandTitle:"هویت بصری برند",serviceBrandText:"هویت‌های بصری متمایز برای انتقال شخصیت و ارزش برند.",
+      workLabel:"۰۳ / آثار منتخب",workTitle:"نمونه‌کارهای ما.",managePortfolio:"مدیریت نمونه‌کارها",filterPortfolio:"فیلتر نمونه‌کارها",filterAll:"همه پروژه‌ها",categoryLogo:"لوگو",categoryBrand:"هویت بصری",categoryWeb:"طراحی وب",categoryBanner:"بنر",categoryPackaging:"بسته‌بندی",categoryOther:"سایر",portfolioEmpty:"در این دسته هنوز نمونه‌کاری ثبت نشده است.",projectCount:n=>n+" پروژه",
+      contactLabel:"۰۴ / ارتباط با ما",contactTitle1:"بیایید خلق کنیم",contactTitle2:"چیزی متفاوت.",contactText:"پروژه‌ای در ذهن دارید؟ بیایید آن را عملی کنیم.",contactCta:"ارتباط با استودیو ↗",footerBrand:"استودیوی خلاق KATANA",footerTagline:"ساخته‌شده با دقت ©",
+      emailLabel:"ایمیل",passwordLabel:"رمز عبور",signIn:"ورود ↗",createOwner:"ایجاد حساب مالک",projectTitleLabel:"عنوان پروژه *",projectCategoryLabel:"دسته‌بندی *",projectDescriptionLabel:"توضیح کوتاه",imageUrlLabel:"نشانی تصویر",uploadLabel:"انتخاب تصویر از گوشی (حداکثر ۵ مگابایت)",saveProject:"ذخیره پروژه ↗",cancel:"انصراف"
+    },
+    ja:{
+      navAbout:"スタジオについて",navServices:"サービス",navWork:"実績",navContact:"お問い合わせ",eyebrow:"独立系クリエイティブスタジオ",heroLine1:"精密な",heroLine2:"デザインで",heroLine3:"価値を創る。",heroDescription:"戦略的な思考、洗練された美しさ、細部へのこだわりで、力強いデジタル体験を創造します。",startProject:"プロジェクトを始める ↗",
+      aboutLabel:"01 / 私たちについて",aboutTitle:"常識を超えて。",aboutText:"KATANAは、デジタルデザインと現代的なブランド体験に取り組む独立系クリエイティブスタジオです。優れたデザインは見た目だけでなく、明確さ、目的、そして影響力を生み出すと考えています。",
+      servicesLabel:"02 / サービス",servicesTitle:"私たちの専門分野。",serviceWebTitle:"ウェブデザイン",serviceWebText:"ブランド価値を高める、モダンでレスポンシブなウェブサイト。",serviceUiTitle:"UI / UX デザイン",serviceUiText:"使いやすさと明快さを重視した直感的なデジタルインターフェース。",serviceBrandTitle:"ブランドアイデンティティ",serviceBrandText:"ブランドの個性と価値を伝える独自のビジュアルアイデンティティ。",
+      workLabel:"03 / 制作実績",workTitle:"ポートフォリオ。",managePortfolio:"作品を管理",filterPortfolio:"作品を絞り込む",filterAll:"すべての作品",categoryLogo:"ロゴ",categoryBrand:"ブランド",categoryWeb:"ウェブデザイン",categoryBanner:"バナー",categoryPackaging:"パッケージ",categoryOther:"その他",portfolioEmpty:"このカテゴリーにはまだ作品がありません。",projectCount:n=>n+" 件の作品",
+      contactLabel:"04 / お問い合わせ",contactTitle1:"一緒に創りましょう",contactTitle2:"新しい価値を。",contactText:"プロジェクトのアイデアがありますか？実現しましょう。",contactCta:"スタジオに問い合わせる ↗",footerBrand:"KATANA クリエイティブスタジオ",footerTagline:"精密さを追求して ©",
+      emailLabel:"メールアドレス",passwordLabel:"パスワード",signIn:"ログイン ↗",createOwner:"オーナーアカウントを作成",projectTitleLabel:"プロジェクト名 *",projectCategoryLabel:"カテゴリー *",projectDescriptionLabel:"説明",imageUrlLabel:"画像URL",uploadLabel:"端末から画像を選択（最大5MB）",saveProject:"作品を保存 ↗",cancel:"キャンセル"
+    }
+  };
   let language=localStorage.getItem("katana_language")||"en";
   function localized(v){return v&&typeof v==="object"?(v[language]||v.en||v.fa||Object.values(v)[0]||""):(v||"");}
   function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -15,8 +41,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     language=labels[lang]?lang:"en";localStorage.setItem("katana_language",language);
     if(typeof translateSettings==="function")translateSettings();
     document.documentElement.lang=language;document.documentElement.dir=language==="fa"?"rtl":"ltr";
-    document.querySelectorAll("nav a").forEach((a,i)=>a.textContent=[labels[language].about,labels[language].services,labels[language].work,labels[language].contact][i]||a.textContent);
-    $("open-admin").textContent=labels[language].manage+" ＋";$("portfolio-filter").options[0].textContent=labels[language].all;render();
+    document.querySelectorAll("[data-page-i18n]").forEach(el=>{const key=el.dataset.pageI18n;const value=pageText[language][key];if(typeof value==="string")el.textContent=value;});
+    document.querySelector("nav").setAttribute("aria-label",language==="fa"?"ناوبری اصلی":language==="ja"?"メインナビゲーション":"Main navigation");
+    $("portfolio-filter").options[0].textContent=pageText[language].filterAll;render();
   }
 
   const settingText={
@@ -72,7 +99,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function render(){
     const filter=$("portfolio-filter").value,visible=projects.filter(p=>filter==="all"||p.category===filter);
     grid.innerHTML=visible.map(p=>'<article class="project portfolio-card">'+(p.image?'<img class="project-image" src="'+safe(p.image)+'" alt="'+safe(p.title)+'" loading="lazy">':'<div class="project-art" aria-hidden="true">刀</div>')+'<div class="project-copy"><span>'+safe(p.category)+' / KATANA</span><h3>'+safe(p.title)+'</h3><p>'+safe(p.description)+'</p></div></article>').join("");
-    $("portfolio-count").textContent=visible.length+" project"+(visible.length===1?"":"s");$("portfolio-empty").hidden=visible.length!==0;
+    $("portfolio-count").textContent=pageText[language].projectCount(visible.length);$("portfolio-empty").hidden=visible.length!==0;
     if(list)list.innerHTML=categories.map(cat=>{const items=projects.filter(p=>p.category===cat);return '<section class="admin-category"><div class="admin-category-heading"><h4>'+safe(cat)+' <small>('+items.length+')</small></h4><button type="button" class="category-add" data-add-category="'+safe(cat)+'">＋ ADD PROJECT</button></div><div class="admin-category-items">'+(items.length?items.map(p=>'<div class="admin-row"><div><strong>'+safe(p.title)+'</strong><small>'+safe(p.description)+'</small></div><div class="row-actions"><button type="button" data-edit="'+safe(p.id)+'">EDIT</button><button type="button" data-delete="'+safe(p.id)+'">DELETE</button></div></div>').join(""):'<p class="category-empty">'+safe(labels[language].empty)+'</p>')+'</div></section>';}).join("");
   }
   async function loadProjects(){const q=await client.from("portfolio").select("id,slug,title,description,category,cover_image,status,sort_order").eq("status","published").order("sort_order").order("created_at",{ascending:false});if(q.error)throw q.error;projects=(q.data||[]).map(projectFromRow);render();}
