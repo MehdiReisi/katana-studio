@@ -56,6 +56,6 @@ jobs:
           missing=sorted(k for k in keys if not re.search(r'\b'+re.escape(k)+r'\s*:',script))
           assert not missing, f'Missing translation keys: {missing}'
           for lang in ('en','fa','ja'):
-              assert re.search(r'\b'+lang+r':\\s*\\{',script), f'Missing {lang} translations'
+              assert f"{lang}:{{" in script, f'Missing {lang} translations'
           print('HTML, Supabase wiring, and three-language checks passed.')
           PY
