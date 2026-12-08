@@ -47,6 +47,11 @@ jobs:
           assert 'script.js?v=' in html
           assert 'style.css?v=' in html
           assert 'settings-trigger' in html and 'site-settings' in html
+          assert 'rel="canonical"' in html
+          assert 'application/ld+json' in html
+          assert 'property="og:title"' in html
+          assert Path('robots.txt').exists()
+          assert Path('sitemap.xml').exists()
           assert 'admin-login' in html and 'create-admin' in html
           assert 'project-title-fa' in html and 'project-title-ja' in html
           assert 'project-description-fa' in html and 'project-description-ja' in html
