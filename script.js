@@ -67,7 +67,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("settings-admin").addEventListener("click",()=>{closeSettings();openModal();});
   settingsPanel.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",()=>closeSettings()));
   applyPrefs();translateSettings();
-\n  function projectFromRow(r){return {id:r.id,title:localized(r.title),category:localized(r.category),description:localized(r.description),image:r.cover_image||"",slug:r.slug};}
+
+  function projectFromRow(r){return {id:r.id,title:localized(r.title),category:localized(r.category),description:localized(r.description),image:r.cover_image||"",slug:r.slug};}
   function render(){
     const filter=$("portfolio-filter").value,visible=projects.filter(p=>filter==="all"||p.category===filter);
     grid.innerHTML=visible.map(p=>'<article class="project portfolio-card">'+(p.image?'<img class="project-image" src="'+safe(p.image)+'" alt="'+safe(p.title)+'" loading="lazy">':'<div class="project-art" aria-hidden="true">刀</div>')+'<div class="project-copy"><span>'+safe(p.category)+' / KATANA</span><h3>'+safe(p.title)+'</h3><p>'+safe(p.description)+'</p></div></article>').join("");
