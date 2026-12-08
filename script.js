@@ -44,6 +44,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("open-admin").addEventListener("click",openModal);$("close-admin").addEventListener("click",closeModal);$("cancel-edit").addEventListener("click",resetForm);
   modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeModal();});$("portfolio-filter").addEventListener("change",render);
   login.addEventListener("submit",async e=>{e.preventDefault();const b=login.querySelector('[type="submit"]');b.disabled=true;$("auth-status").textContent="Signing in…";try{const q=await client.auth.signInWithPassword({email:$("admin-email").value.trim(),password:$("admin-password").value});if(q.error)throw q.error;await verifyAdmin(q.data.user);showWorkspace(q.data.user);$("auth-status").textContent="";await loadProjects();}catch(err){$("auth-status").textContent=err.message||"Sign in failed.";await client.auth.signOut();}finally{b.disabled=false;}});
+  $("create-admin").addEventListener("click",async()=>{
+    const email=$("admin-email").value.trim(),password=$("admin-password").value;
+    if(!email||!password){$("auth-status").textContent="Enter the owner email and choose a password first.";return;}
+    if(email.toLowerCase()!=="mehdi.reisee74.11.11@gmail.com"){$("auth-status").textContent="Use the project owner's verified email address.";return;}
+    if(password.length<8){$("auth-status").textContent="Password must be at least 8 characters.";return;}
+    const b=$("create-admin");b.disabled=true;$("auth-status").textContent="Creating account…";
+    try{const q=await client.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});if(q.error)throw q.error;$("auth-status").textContent=q.data.session?"Account created. Signing in…":"Account created. Check the owner email and confirm the verification link, then sign in here.";if(q.data.session){await refreshSession();}}
+    catch(err){$("auth-status").textContent=err.message||"Could not create account.";}
+    finally{b.disabled=false;}
+  });
   $("admin-logout").addEventListener("click",async()=>{await client.auth.signOut();showLogin();});
   list.addEventListener("click",async e=>{
     const add=e.target.closest("[data-add-category]");if(add){resetForm();$("project-category").value=add.dataset.addCategory;$("modal-title").textContent="Add to "+add.dataset.addCategory;form.hidden=false;$("project-title").focus();return;}
