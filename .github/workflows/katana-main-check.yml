@@ -6,6 +6,8 @@ on:
       - 'index.html'
       - 'script.js'
       - 'style.css'
+      - 'robots.txt'
+      - 'sitemap.xml'
       - '.github/workflows/katana-main-check.yml'
   workflow_dispatch:
 jobs:
