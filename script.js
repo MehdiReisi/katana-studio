@@ -40,6 +40,70 @@ function setLanguage(language) {
     const value = dict[node.dataset.i18n];
     if (typeof value === "string") node.innerHTML = value;
   });
+
+  // Load published portfolio entries from Supabase (public-read RLS policy required).
+  async function loadPortfolio() {
+    const list = document.getElementById("portfolio-list");
+    if (!window.katanaSupabase || !list) return;
+    try {
+      const { data, error } = await window.katanaSupabase
+        .from("portfolio")
+        .select("*")
+        .limit(24);
+      if (error) throw error;
+      if (!Array.isArray(data) || data.length === 0) {
+        list.innerHTML = '<p class="portfolio-status" data-i18n="portfolioEmpty">New projects will be showcased here soon.</p>';
+        return;
+      }
+      const lang = document.documentElement.lang || "en";
+      const pick = (row, keys) => {
+        for (const key of keys) {
+          const value = row[key];
+          if (typeof value === "string" && value.trim()) return value.trim();
+          if (value && typeof value === "object" && !Array.isArray(value)) {
+            const localized = value[lang] || value.en || value.fa || value.ja;
+            if (typeof localized === "string" && localized.trim()) return localized.trim();
+          }
+        }
+        return "";
+      };
+      list.innerHTML = "";
+      data.forEach((row, index) => {
+        const title = pick(row, ["title","name","project_name","title_en","title_fa","title_ja"]) || ("Project " + (index + 1));
+        const description = pick(row, ["description","summary","details","description_en","description_fa","description_ja"]);
+        const category = pick(row, ["service_type","category","type","role"]) || "KATANA PROJECT";
+        const image = pick(row, ["image_url","cover_image","thumbnail","image","preview_url"]);
+        const card = document.createElement("article");
+        card.className = "project";
+        if (image && /^https:\/\//i.test(image)) {
+          const img = document.createElement("img");
+          img.src = image; img.alt = title; img.loading = "lazy";
+          img.style.cssText = "width:100%;height:190px;object-fit:cover;margin-bottom:18px";
+          card.appendChild(img);
+        }
+        const label = document.createElement("span");
+        label.textContent = category.toUpperCase();
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+        card.append(label, heading);
+        if (description) {
+          const p = document.createElement("p");
+          p.textContent = description;
+          p.style.cssText = "color:#999;font-size:13px;line-height:1.8;margin-top:12px";
+          card.appendChild(p);
+        }
+        list.appendChild(card);
+      });
+    } catch (error) {
+      console.error("KATANA portfolio load failed:", error);
+      const status = document.createElement("p");
+      status.className = "portfolio-status";
+      status.textContent = "Portfolio is temporarily unavailable.";
+      list.replaceChildren(status);
+    }
+  }
+  loadPortfolio();
+
   const selector = document.getElementById("language-select");
   if (selector) selector.value = lang;
   try { localStorage.setItem("katana-language", lang); } catch (_) {}
