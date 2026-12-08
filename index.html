@@ -8,7 +8,7 @@
   <title>KATANA Studio | Brand Identity & Web Design</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=katana-settings-1">
+  <link rel="stylesheet" href="style.css?v=katana-i18n-2">
 </head>
 <body>
 <header>
@@ -56,7 +56,7 @@
   <a href="mailto:hello@katanastudio.com" class="cta" data-page-i18n="contactCta">CONTACT THE STUDIO ↗</a>
 </section>
 </main>
-<footer><div data-page-i18n="footerBrand">KATA<span>NA</span> CREATIVE STUDIO</div><div><span data-page-i18n="footerTagline">CRAFTED WITH PRECISION ©</span> <span class="current-year">2026</span></div></footer>
+<footer><div>KATA<span>NA</span> CREATIVE STUDIO</div><div><span data-page-i18n="footerTagline">CRAFTED WITH PRECISION ©</span> <span class="current-year">2026</span></div></footer>
 
 
 <div class="settings-backdrop" id="settings-backdrop" hidden></div>
@@ -83,7 +83,7 @@
     <div id="admin-auth" class="admin-auth"><p class="form-note">Sign in with your approved administrator account.</p><form id="admin-login"><label for="admin-email" data-page-i18n="emailLabel">Email</label><input id="admin-email" type="email" autocomplete="username" required><label for="admin-password" data-page-i18n="passwordLabel">Password</label><input id="admin-password" type="password" autocomplete="current-password" required><div class="form-actions"><button class="cta form-save" type="submit" data-page-i18n="signIn">SIGN IN ↗</button><button class="cancel-button" id="create-admin" type="button" data-page-i18n="createOwner">CREATE OWNER ACCOUNT</button></div><p class="form-note">Create the account using the project owner email. Admin access activates only after email verification.</p><p class="form-status" id="auth-status" role="status"></p></form></div><div id="admin-workspace" hidden><div class="form-actions"><p class="form-note" id="admin-identity"></p><button class="cancel-button" id="admin-logout" type="button">SIGN OUT</button></div><form id="portfolio-form" hidden>
       <input type="hidden" id="project-id">
       <label for="project-title" data-page-i18n="projectTitleLabel">Project title *</label><input id="project-title" maxlength="80" required placeholder="e.g. NOIR — Brand Identity">
-      <label for="project-category" data-page-i18n="projectCategoryLabel">Category *</label><select id="project-category" required><option value="Logo">Logo</option><option value="Brand Identity">Brand Identity</option><option value="Web Design">Web Design</option><option value="Banner">Banner</option><option value="Packaging">Packaging</option><option value="Other">Other</option></select>
+      <label for="project-category" data-page-i18n="projectCategoryLabel">Category *</label><select id="project-category" required><option value="Logo" data-page-i18n="categoryLogo">Logo</option><option value="Brand Identity" data-page-i18n="categoryBrand">Brand Identity</option><option value="Web Design" data-page-i18n="categoryWeb">Web Design</option><option value="Banner" data-page-i18n="categoryBanner">Banner</option><option value="Packaging" data-page-i18n="categoryPackaging">Packaging</option><option value="Other" data-page-i18n="categoryOther">Other</option></select>
       <label for="project-description" data-page-i18n="projectDescriptionLabel">Short description</label><textarea id="project-description" rows="3" maxlength="300" placeholder="Describe this project..."></textarea>
       <label for="project-image" data-page-i18n="imageUrlLabel">Image URL</label><input id="project-image" type="url" placeholder="https://...">
       <label for="project-upload" data-page-i18n="uploadLabel">Choose an image from your phone (max 5 MB)</label><input id="project-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
@@ -97,6 +97,6 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>window.KATANA_CONFIG={supabaseUrl:"https://bvxtycmqjqqrflwnvbcz.supabase.co",supabaseKey:"sb_publishable_VuTSCnMQoidkoB7Q0GQzmQ_aawFnQhw"};</script>
-<script src="script.js?v=katana-settings-1"></script>
+<script src="script.js?v=katana-i18n-2"></script>
 </body>
 </html>
