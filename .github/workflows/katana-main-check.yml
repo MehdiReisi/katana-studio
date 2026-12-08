@@ -47,5 +47,15 @@ jobs:
           assert 'style.css?v=' in html
           assert 'settings-trigger' in html and 'site-settings' in html
           assert 'admin-login' in html and 'create-admin' in html
-          print('HTML structure and Supabase configuration checks passed.')
+          assert 'project-title-fa' in html and 'project-title-ja' in html
+          assert 'project-description-fa' in html and 'project-description-ja' in html
+          assert r'\\n<div class="modal-backdrop"' not in html
+          script=Path('script.js').read_text()
+          import re
+          keys=set(re.findall(r'data-page-i18n="([^"]+)"',html))
+          missing=sorted(k for k in keys if not re.search(r'\\b'+re.escape(k)+r'\\s*:',script))
+          assert not missing, f'Missing translation keys: {missing}'
+          for lang in ('en','fa','ja'):
+              assert re.search(r'\\b'+lang+r':\\s*\\{',script), f'Missing {lang} translations'
+          print('HTML, Supabase wiring, and three-language checks passed.')
           PY
