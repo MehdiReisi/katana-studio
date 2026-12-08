@@ -1,139 +1,80 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101010">
-
   <meta name="description" content="KATANA Creative Studio — Premium web design, UI/UX and brand identity.">
-
   <title>KATANA — Creative Studio</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
 <header>
   <a href="#" class="logo">KATA<span>NA</span></a>
-
-  <nav>
-    <a href="#about">About</a>
-    <a href="#services">Services</a>
-    <a href="#work">Work</a>
-    <a href="#contact">Contact</a>
+  <nav aria-label="Main navigation">
+    <a href="#about">About</a><a href="#services">Services</a><a href="#work">Work</a><a href="#contact">Contact</a>
   </nav>
-
   <div class="menu">創造 / 01</div>
 </header>
-
 <main>
-
 <section class="hero">
   <div class="hero-content">
     <div class="eyebrow">INDEPENDENT CREATIVE STUDIO</div>
-
     <h1>DESIGN<br>WITH<br><span>PRECISION.</span></h1>
-
-    <p class="hero-description">
-      We build powerful digital experiences.
-      Strategic thinking, refined aesthetics,
-      and precision in every detail.
-    </p>
-
+    <p class="hero-description">We build powerful digital experiences. Strategic thinking, refined aesthetics, and precision in every detail.</p>
     <a href="#contact" class="cta">START A PROJECT ↗</a>
   </div>
 </section>
-
 <section class="section" id="about">
-  <div class="section-label">01 / WHO WE ARE</div>
-
-  <h2>Beyond ordinary.</h2>
-
-  <p class="about-text">
-    KATANA is an independent creative studio
-    focused on digital design and modern brand
-    experiences. We believe great design is not
-    just about appearance. It is about clarity,
-    purpose, and impact.
-  </p>
+  <div class="section-label">01 / WHO WE ARE</div><h2>Beyond ordinary.</h2>
+  <p class="about-text">KATANA is an independent creative studio focused on digital design and modern brand experiences. We believe great design is not just about appearance. It is about clarity, purpose, and impact.</p>
 </section>
-
 <section class="section" id="services">
-  <div class="section-label">02 / WHAT WE DO</div>
-
-  <h2>Our expertise.</h2>
-
+  <div class="section-label">02 / WHAT WE DO</div><h2>Our expertise.</h2>
   <div class="services">
-
-    <div class="service">
-      <div class="service-number">01 —</div>
-      <h3>Web Design</h3>
-      <p>Modern, responsive and memorable
-      websites designed to elevate brands.</p>
-    </div>
-
-    <div class="service">
-      <div class="service-number">02 —</div>
-      <h3>UI / UX Design</h3>
-      <p>Intuitive digital interfaces built
-      around user experience and clarity.</p>
-    </div>
-
-    <div class="service">
-      <div class="service-number">03 —</div>
-      <h3>Brand Identity</h3>
-      <p>Distinctive visual identities that
-      communicate personality and value.</p>
-    </div>
-
+    <div class="service"><div class="service-number">01 —</div><h3>Web Design</h3><p>Modern, responsive and memorable websites designed to elevate brands.</p></div>
+    <div class="service"><div class="service-number">02 —</div><h3>UI / UX Design</h3><p>Intuitive digital interfaces built around user experience and clarity.</p></div>
+    <div class="service"><div class="service-number">03 —</div><h3>Brand Identity</h3><p>Distinctive visual identities that communicate personality and value.</p></div>
   </div>
 </section>
-
 <section class="section" id="work">
   <div class="section-label">03 / SELECTED WORK</div>
-
-  <h2>Our portfolio.</h2>
-
-  <div class="work">
-
-    <div class="project">
-      <span>CONCEPT PROJECT / 001</span>
-      <h3>NOIR — Digital Experience</h3>
-    </div>
-
-    <div class="project">
-      <span>CONCEPT PROJECT / 002</span>
-      <h3>ZENITH — Brand Identity</h3>
-    </div>
-
+  <div class="portfolio-heading"><h2>Our portfolio.</h2><button class="admin-open" id="open-admin" type="button">MANAGE PORTFOLIO <span>＋</span></button></div>
+  <div class="portfolio-tools">
+    <label class="sr-only" for="portfolio-filter">Filter portfolio</label>
+    <select id="portfolio-filter"><option value="all">All projects</option><option value="Logo">Logo</option><option value="Brand Identity">Brand Identity</option><option value="Web Design">Web Design</option><option value="Banner">Banner</option><option value="Packaging">Packaging</option><option value="Other">Other</option></select>
+    <p id="portfolio-count" aria-live="polite"></p>
   </div>
+  <div class="work" id="portfolio-grid" aria-live="polite"></div>
+  <p class="portfolio-empty" id="portfolio-empty" hidden>No projects in this category yet.</p>
 </section>
-
 <section class="section contact" id="contact">
-  <div class="section-label">04 / GET IN TOUCH</div>
-
-  <h2>Let's create<br>something great.</h2>
-
+  <div class="section-label">04 / GET IN TOUCH</div><h2>Let's create<br>something great.</h2>
   <p>Have a project in mind? Let's make it happen.</p>
-
-  <a href="mailto:hello@katanastudio.com" class="cta">
-    CONTACT THE STUDIO ↗
-  </a>
+  <a href="mailto:hello@katanastudio.com" class="cta">CONTACT THE STUDIO ↗</a>
 </section>
-
 </main>
+<footer><div>KATA<span>NA</span> CREATIVE STUDIO</div><div>CRAFTED WITH PRECISION © <span class="current-year">2026</span></div></footer>
 
-<footer>
-  <div>KATA<span>NA</span> CREATIVE STUDIO</div>
-  <div>CRAFTED WITH PRECISION © <span class="current-year">2026</span></div>
-</footer>
-
+<div class="modal-backdrop" id="portfolio-modal" hidden>
+  <section class="portfolio-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-top"><div><div class="section-label">KATANA / ADMIN</div><h2 id="modal-title">Add a project</h2></div><button class="modal-close" id="close-admin" type="button" aria-label="Close">×</button></div>
+    <form id="portfolio-form">
+      <input type="hidden" id="project-id">
+      <label for="project-title">Project title *</label><input id="project-title" maxlength="80" required placeholder="e.g. NOIR — Brand Identity">
+      <label for="project-category">Category *</label><select id="project-category" required><option value="Logo">Logo</option><option value="Brand Identity">Brand Identity</option><option value="Web Design">Web Design</option><option value="Banner">Banner</option><option value="Packaging">Packaging</option><option value="Other">Other</option></select>
+      <label for="project-description">Short description</label><textarea id="project-description" rows="3" maxlength="300" placeholder="Describe this project..."></textarea>
+      <label for="project-image">Image URL</label><input id="project-image" type="url" placeholder="https://...">
+      <label for="project-upload">Or choose an image from your phone (max 1.5 MB)</label><input id="project-upload" type="file" accept="image/*">
+      <div class="form-actions"><button class="cta form-save" type="submit">SAVE PROJECT ↗</button><button class="cancel-button" id="cancel-edit" type="button">CANCEL</button></div>
+      <p class="form-note">Demo mode: projects are saved in this browser only. Cloud-wide admin access will be connected to Supabase in the next stage.</p>
+      <p class="form-status" id="form-status" role="status"></p>
+    </form>
+    <div class="admin-list-wrap"><h3>Saved projects</h3><div id="admin-project-list" class="admin-project-list"></div></div>
+  </section>
+</div>
 <script src="script.js"></script>
-
 </body>
 </html>
