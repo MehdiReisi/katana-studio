@@ -46,3 +46,20 @@ footer{padding:32px 10%;display:flex;justify-content:space-between;gap:16px;flex
 
 /* Email icon is a separate element so language switching cannot remove it */
 .email-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px;font-family:Arial,sans-serif;font-size:21px;line-height:1;color:currentColor}
+
+
+/* Original KATANA artwork — keep the supplied image unchanged */
+body{
+  background-color:#080808;
+  background-image:linear-gradient(rgba(0,0,0,.68),rgba(0,0,0,.78)),url("assets/katana-background.webp");
+  background-position:center top;
+  background-size:cover;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+}
+.hero{background:transparent}
+.section{background:rgba(8,8,8,.28)}
+.contact{background:rgba(18,18,18,.78)}
+@media(max-width:700px){
+  body{background-attachment:scroll;background-position:center top}
+}
