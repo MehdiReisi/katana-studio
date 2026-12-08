@@ -1,87 +1,48 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101010">
-<title>KATANA | Admin</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101010"><title>KATANA | Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b0b0b;--panel:#151515;--line:#292929;--muted:#999;--red:#c62828;--white:#f4f4f4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Vazirmatn, sans-serif;min-height:100vh}
-button,input{font:inherit}.wrap{max-width:1100px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 0 22px}.brand{font-size:23px;font-weight:800;letter-spacing:3px;direction:ltr}.brand span{color:var(--red)}.tag{color:var(--muted);font-size:12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:26px}.login{max-width:420px;margin:9vh auto}.field{display:block;margin:16px 0}.field span{display:block;font-size:13px;color:#bbb;margin-bottom:8px}input{width:100%;padding:13px 14px;border:1px solid #383838;background:#0d0d0d;color:white;border-radius:9px;outline:none}input:focus{border-color:var(--red)}
-.btn{border:0;border-radius:9px;padding:12px 18px;background:var(--red);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#292929}.btn:disabled{opacity:.5}
-.status{color:var(--muted);font-size:13px;min-height:22px;margin-top:12px}.hidden{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}.stat{background:#101010;border:1px solid var(--line);padding:18px;border-radius:12px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:28px;margin-top:8px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tab{background:#202020;color:#ddd;border:1px solid var(--line);padding:10px 14px;border-radius:9px;cursor:pointer}.tab.active{border-color:var(--red);color:white}
-.notice{border-right:3px solid var(--red);padding:12px 14px;background:#1a1414;color:#ccc;line-height:1.9;font-size:13px;margin-top:18px}
-h1{font-size:25px;margin:0 0 8px}h2{font-size:18px;margin:0 0 8px}p{color:var(--muted);line-height:1.8}
-@media(max-width:650px){.wrap{padding:16px}.panel{padding:18px}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.tag{max-width:140px;text-align:left}}
-</style>
-</head>
-<body><div class="wrap">
-<header class="top"><div class="brand">KATA<span>NA</span></div><div class="tag">پنل مدیریت اختصاصی</div></header>
-<section id="loginBox" class="panel login">
-<h1>ورود مدیر</h1><p>برای ورود از حساب مدیریتی KATANA استفاده کنید.</p>
-<form id="loginForm">
-<label class="field"><span>ایمیل</span><input id="email" type="email" autocomplete="username" required placeholder="admin@example.com"></label>
-<label class="field"><span>رمز عبور</span><input id="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
-<button class="btn" id="loginBtn" type="submit">ورود به پنل</button><div class="status" id="loginStatus" role="status"></div>
-</form></section>
-<main id="dashboard" class="hidden">
-<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>داشبورد KATANA</h1><p id="welcome">مدیریت وب‌سایت</p></div><button class="btn secondary" id="logoutBtn">خروج</button></div>
-<div class="grid">
-<div class="stat"><small>نمونه‌کارها</small><strong id="portfolioCount">—</strong></div>
-<div class="stat"><small>محصولات</small><strong id="productsCount">—</strong></div>
-<div class="stat"><small>وضعیت اتصال</small><strong id="connection">—</strong></div>
-</div>
-<div class="tabs"><button class="tab active" data-tab="portfolio">نمونه‌کارها</button><button class="tab" data-tab="products">محصولات</button><button class="tab" data-tab="content">محتوای سه‌زبانه</button><button class="tab" data-tab="appearance">ظاهر سایت</button><button class="tab" data-tab="settings">تنظیمات</button></div>
-<div class="panel" style="margin-top:0"><h2 id="sectionTitle">مدیریت نمونه‌کارها</h2><p id="sectionText">بخش مدیریت نمونه‌کارها در حال آماده‌سازی است. پس از تأیید ساختار ستون‌های دیتابیس، فرم‌های افزودن، ویرایش و حذف را دقیقاً به جداول شما متصل می‌کنیم.</p><div class="notice">امنیت پنل با ورود Supabase Auth و سیاست‌های RLS دیتابیس کنترل می‌شود. کلید محرمانه یا Service Role نباید در این صفحه قرار بگیرد.</div></div>
-</div></main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
+:root{color-scheme:dark;--bg:#0b0b0b;--panel:#151515;--line:#292929;--muted:#999;--red:#c62828;--white:#f4f4f4}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Vazirmatn,sans-serif}.wrap{max-width:1120px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:10px 0 20px}.brand{font-size:24px;font-weight:800;letter-spacing:3px;direction:ltr}.brand span{color:var(--red)}.muted,p,small{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:20px}.login{max-width:420px;margin:9vh auto}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#101010;border:1px solid var(--line);border-radius:10px;padding:16px}.stat strong{display:block;font-size:26px;margin-top:6px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.btn,.tab{border:1px solid var(--line);border-radius:8px;padding:10px 15px;font:inherit;cursor:pointer}.btn{background:var(--red);color:white;border-color:var(--red)}.btn.secondary,.tab{background:#242424;color:#eee}.tab.active{border-color:var(--red)}.field{display:block;margin:12px 0}.field span{display:block;font-size:13px;margin-bottom:6px;color:#ccc}input,textarea,select{width:100%;padding:11px;background:#0d0d0d;color:white;border:1px solid #393939;border-radius:8px;font:inherit}textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.check{display:flex;align-items:center;gap:8px;margin:14px 0}.check input{width:auto}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{min-height:22px;font-size:13px;color:#bbb;margin-top:10px}.hidden{display:none!important}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:right;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{color:#aaa}td .btn{padding:6px 10px;font-size:12px}.notice{border-right:3px solid var(--red);padding:10px 13px;background:#1b1515;color:#ccc;line-height:1.9;font-size:13px;margin-top:15px}.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}@media(max-width:650px){.wrap{padding:14px}.grid,.formgrid{grid-template-columns:1fr}.panel{padding:15px}.top{align-items:flex-start}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand">KATA<span>NA</span></div><div class="muted">پنل مدیریت اختصاصی</div></header>
+<section id="loginBox" class="panel login"><h2>ورود مدیر</h2><p>با حساب مدیریتی Supabase وارد شوید.</p><form id="loginForm"><label class="field"><span>ایمیل</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>رمز عبور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="btn" id="loginBtn">ورود</button><div class="status" id="loginStatus"></div></form></section>
+<main id="app" class="hidden"><section class="panel"><div class="headrow"><div><h1>داشبورد KATANA</h1><p id="who"></p></div><button class="btn secondary" id="logout">خروج</button></div><div class="grid"><div class="stat"><small>نمونه‌کارها</small><strong id="pc">—</strong></div><div class="stat"><small>محصولات</small><strong id="prc">—</strong></div><div class="stat"><small>اتصال دیتابیس</small><strong id="conn">متصل</strong></div></div></section>
+<nav class="tabs"><button class="tab active" data-tab="portfolio">نمونه‌کارها</button><button class="tab" data-tab="products">محصولات</button><button class="tab" data-tab="other">محتوای سایت و تنظیمات</button></nav>
+<section id="crud" class="panel"><div class="headrow"><div><h2 id="heading">مدیریت نمونه‌کارها</h2><p id="subheading">افزودن، ویرایش و حذف اطلاعات</p></div><button class="btn" id="newBtn">+ مورد جدید</button></div>
+<form id="itemForm" class="hidden"><input type="hidden" id="itemId"><div class="formgrid">
+<label class="field"><span>عنوان فارسی</span><input id="titleFa" required></label><label class="field"><span>عنوان انگلیسی</span><input id="titleEn"></label>
+<label class="field"><span>عنوان ژاپنی</span><input id="titleJa"></label><label class="field"><span>شناسه (slug) انگلیسی</span><input id="slug" required></label>
+<label class="field"><span>دسته‌بندی فارسی</span><input id="catFa"></label><label class="field"><span>دسته‌بندی انگلیسی</span><input id="catEn"></label>
+<label class="field"><span>دسته‌بندی ژاپنی</span><input id="catJa"></label><label class="field"><span>وضعیت</span><select id="status"><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option><option value="archived">بایگانی</option></select></label>
+<label class="field"><span>تصویر اصلی (URL)</span><input id="cover" type="url"></label><label class="field"><span>آدرس تصاویر (هر خط یک URL)</span><textarea id="images"></textarea></label>
+<label class="field"><span>توضیحات فارسی</span><textarea id="descFa"></textarea></label><label class="field"><span>توضیحات انگلیسی</span><textarea id="descEn"></textarea></label>
+<label class="field"><span>توضیحات ژاپنی</span><textarea id="descJa"></textarea></label><label class="field"><span>ترتیب نمایش</span><input id="sort" type="number" value="0"></label>
+<div id="productFields" class="hidden"><label class="field"><span>قیمت</span><input id="price" type="number" step="0.01" min="0"></label><label class="field"><span>واحد پول</span><input id="currency" placeholder="USD"></label></div>
+</div><label class="check"><input id="featured" type="checkbox"> نمایش به‌عنوان مورد ویژه</label><div class="actions"><button class="btn" type="submit" id="saveBtn">ذخیره</button><button class="btn secondary" type="button" id="cancelBtn">انصراف</button></div><div class="status" id="formStatus"></div></form>
+<div class="tablewrap"><table><thead><tr><th>عنوان</th><th>شناسه</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="rows"><tr><td colspan="4">در حال بارگذاری…</td></tr></tbody></table></div><div class="status" id="listStatus"></div>
+<div id="otherPanel" class="notice hidden">بخش مدیریت محتوای سه‌زبانه، پروفایل و تنظیمات ظاهری پس از تطبیق ستون‌های دقیق جدول‌های profiles، site_content و site_settings فعال می‌شود. جداول portfolio و products اکنون به ساختار تأییدشده‌ی دیتابیس متصل هستند.</div>
+</section></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
 <script>
-(function(){
- const $=id=>document.getElementById(id);
- const status=$('loginStatus');
- if(!window.supabase||!window.KATANA_CONFIG?.supabaseUrl||!window.KATANA_CONFIG?.supabasePublishableKey){
-   status.textContent='تنظیمات اتصال Supabase پیدا نشد؛ فایل supabase-config.js را بررسی کنید.';return;
- }
- const client=window.supabase.createClient(window.KATANA_CONFIG.supabaseUrl,window.KATANA_CONFIG.supabasePublishableKey);
- const sections={
-  portfolio:['مدیریت نمونه‌کارها','افزودن، ویرایش و حذف نمونه‌کارها به‌همراه تصویر، دسته‌بندی، توضیحات و زبان.'],
-  products:['مدیریت محصولات','مدیریت عنوان، توضیحات، تصویر، قیمت و وضعیت نمایش محصولات.'],
-  content:['محتوای سه‌زبانه','ویرایش متن‌های فارسی، انگلیسی و ژاپنی وب‌سایت.'],
-  appearance:['ظاهر سایت','مدیریت لوگو، پس‌زمینه، رنگ‌ها، فونت‌ها و تنظیمات نمایشی.'],
-  settings:['تنظیمات','مدیریت اطلاعات تماس و تنظیمات عمومی وب‌سایت.']
- };
- function showDashboard(user){
-  $('loginBox').classList.add('hidden');$('dashboard').classList.remove('hidden');
-  $('welcome').textContent='واردشده با '+user.email;
-  $('connection').textContent='متصل';
-  countTable('portfolio','portfolioCount');countTable('products','productsCount');
- }
- async function countTable(table,target){
-  const {count,error}=await client.from(table).select('*',{count:'exact',head:true});
-  $(target).textContent=error?'—':String(count??0);
- }
- async function checkSession(){
-  const {data}=await client.auth.getSession();
-  if(data.session)showDashboard(data.session.user);
- }
- $('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();$('loginBtn').disabled=true;status.textContent='در حال ورود…';
-  const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-  $('loginBtn').disabled=false;
-  if(error){status.textContent='ورود ناموفق بود: '+error.message;return;}
-  status.textContent='';showDashboard(data.user);
- });
- $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();$('dashboard').classList.add('hidden');$('loginBox').classList.remove('hidden');$('password').value='';});
- document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
-  const s=sections[btn.dataset.tab];$('sectionTitle').textContent=s[0];$('sectionText').textContent=s[1];
- }));
- checkSession();
+(()=>{const $=id=>document.getElementById(id);const cfg=window.KATANA_CONFIG;if(!window.supabase||!cfg?.supabaseUrl||!cfg?.supabasePublishableKey){$('loginStatus').textContent='پیکربندی Supabase در دسترس نیست.';return}const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);let table='portfolio',records=[];
+const tables={portfolio:{title:'مدیریت نمونه‌کارها',sub:'نمونه‌کارهای استودیو',hasPrice:false},products:{title:'مدیریت محصولات',sub:'محصولات و خدمات قابل نمایش',hasPrice:true}};
+const msg=(id,t)=>$(id).textContent=t;
+const obj=(fa,en,ja)=>({fa:fa||'',en:en||'',ja:ja||''});
+const parse=(v)=>{if(v&&typeof v==='object')return v;try{return JSON.parse(v||'{}')}catch{return {fa:String(v||'')}}};
+function current(){return tables[table]}
+async function counts(){for(const [t,id] of [['portfolio','pc'],['products','prc']]){const {count,error}=await db.from(t).select('*',{count:'exact',head:true});$(id).textContent=error?'خطا':String(count??0)}}
+async function load(){msg('listStatus','در حال دریافت اطلاعات…');$('rows').innerHTML='';const {data,error}=await db.from(table).select('*').order('sort_order',{ascending:true});if(error){$('rows').innerHTML='<tr><td colspan="4">دریافت اطلاعات ناموفق بود.</td></tr>';msg('listStatus',error.message);return}records=data||[];if(!records.length){$('rows').innerHTML='<tr><td colspan="4">هنوز موردی ثبت نشده است.</td></tr>'}records.forEach(r=>{const title=parse(r.title);const tr=document.createElement('tr');const td1=document.createElement('td');td1.textContent=title.fa||title.en||r.slug;const td2=document.createElement('td');td2.textContent=r.slug;const td3=document.createElement('td');td3.textContent=r.status;const td4=document.createElement('td');const edit=document.createElement('button');edit.className='btn secondary';edit.textContent='ویرایش';edit.onclick=()=>editItem(r);const del=document.createElement('button');del.className='btn';del.textContent='حذف';del.onclick=()=>deleteItem(r);td4.append(edit,del);tr.append(td1,td2,td3,td4);$('rows').append(tr)});msg('listStatus','تعداد: '+records.length);await counts()}
+function resetForm(){ $('itemForm').reset();$('itemId').value='';$('sort').value='0';msg('formStatus','');$('itemForm').classList.add('hidden')}
+function openForm(){resetForm();$('itemForm').classList.remove('hidden');$('productFields').classList.toggle('hidden',!current().hasPrice)}
+function editItem(r){openForm();$('itemId').value=r.id;const t=parse(r.title),d=parse(r.description),c=parse(r.category);$('titleFa').value=t.fa||'';$('titleEn').value=t.en||'';$('titleJa').value=t.ja||'';$('descFa').value=d.fa||'';$('descEn').value=d.en||'';$('descJa').value=d.ja||'';$('catFa').value=c.fa||'';$('catEn').value=c.en||'';$('catJa').value=c.ja||'';$('slug').value=r.slug||'';$('cover').value=r.cover_image||'';$('images').value=Array.isArray(r.images)?r.images.join('\n'):'';$('status').value=r.status||'draft';$('sort').value=r.sort_order??0;$('featured').checked=!!r.is_featured;if(current().hasPrice){$('price').value=r.price??'';$('currency').value=r.currency||'USD'}}
+function payload(){const p={slug:$('slug').value.trim(),title:obj($('titleFa').value,$('titleEn').value,$('titleJa').value),description:obj($('descFa').value,$('descEn').value,$('descJa').value),category:obj($('catFa').value,$('catEn').value,$('catJa').value),cover_image:$('cover').value.trim()||null,images:$('images').value.split('\n').map(x=>x.trim()).filter(Boolean),is_featured:$('featured').checked,status:$('status').value,sort_order:Number($('sort').value)||0};if(current().hasPrice){p.price:$('price').value===''?null:Number($('price').value);p.currency=$('currency').value.trim()||null}return p}
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;msg('loginStatus','در حال ورود…');const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){msg('loginStatus',error.message);return}show(data.user)};
+function show(user){$('loginBox').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent='حساب: '+user.email;load()}
+$('logout').onclick=async()=>{await db.auth.signOut();$('app').classList.add('hidden');$('loginBox').classList.remove('hidden');$('password').value=''};
+$('newBtn').onclick=openForm;$('cancelBtn').onclick=resetForm;
+$('itemForm').onsubmit=async e=>{e.preventDefault();$('saveBtn').disabled=true;msg('formStatus','در حال ذخیره…');const p=payload();const id=$('itemId').value;let q=id?db.from(table).update(p).eq('id',id):db.from(table).insert(p);const {error}=await q;$('saveBtn').disabled=false;if(error){msg('formStatus','خطا: '+error.message);return}msg('formStatus','ذخیره شد.');resetForm();await load()};
+async function deleteItem(r){if(!confirm('این مورد حذف شود؟'))return;const {error}=await db.from(table).delete().eq('id',r.id);if(error){msg('listStatus',error.message);return}await load()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.tab==='other'){$('crud').querySelectorAll('form,.tablewrap,.headrow').forEach(x=>x.classList.add('hidden'));$('otherPanel').classList.remove('hidden');return}$('crud').querySelectorAll('form,.tablewrap,.headrow').forEach(x=>x.classList.remove('hidden'));$('otherPanel').classList.add('hidden');table=b.dataset.tab;msg('heading',current().title);msg('subheading',current().sub);resetForm();load()});
+db.auth.getSession().then(({data})=>{if(data.session)show(data.session.user)});
 })();
 </script></body></html>
