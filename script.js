@@ -28,13 +28,17 @@ document.addEventListener("DOMContentLoaded", () => {
     catch (_) { $("form-status").textContent="Storage is full. Use a smaller image."; return false; }
   }
   function safeText(value) { return String(value || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  const categories=["Logo","Brand Identity","Web Design","Banner","Packaging","Other"];
   function render() {
     const filter=$("portfolio-filter").value;
     const visible=projects.filter(p => filter==="all" || p.category===filter);
     grid.innerHTML=visible.map(p => `<article class="project portfolio-card">${p.image ? `<img class="project-image" src="${safeText(p.image)}" alt="${safeText(p.title)}" loading="lazy">` : '<div class="project-art" aria-hidden="true">刀</div>'}<div class="project-copy"><span>${safeText(p.category)} / KATANA</span><h3>${safeText(p.title)}</h3><p>${safeText(p.description)}</p></div></article>`).join("");
     $("portfolio-count").textContent=visible.length+" project"+(visible.length===1?"":"s");
     $("portfolio-empty").hidden=visible.length!==0;
-    list.innerHTML=projects.length ? projects.map(p=>`<div class="admin-row"><div><strong>${safeText(p.title)}</strong><small>${safeText(p.category)}</small></div><div class="row-actions"><button type="button" data-edit="${safeText(p.id)}">EDIT</button><button type="button" data-delete="${safeText(p.id)}">DELETE</button></div></div>`).join("") : "<p>No saved projects.</p>";
+    list.innerHTML=categories.map(category=>{
+      const items=projects.filter(p=>p.category===category);
+      return `<section class="admin-category"><div class="admin-category-heading"><h4>${safeText(category)} <small>(${items.length})</small></h4><button type="button" class="category-add" data-add-category="${safeText(category)}">＋ ADD PROJECT</button></div><div class="admin-category-items">${items.length?items.map(p=>`<div class="admin-row"><div><strong>${safeText(p.title)}</strong><small>${safeText(p.description||"")}</small></div><div class="row-actions"><button type="button" data-edit="${safeText(p.id)}">EDIT</button><button type="button" data-delete="${safeText(p.id)}">DELETE</button></div></div>`).join(""):`<p class="category-empty">No projects in ${safeText(category)} yet.</p>`}</div></section>`;
+    }).join("");
   }
   function resetForm() { form.reset(); $("project-id").value=""; $("modal-title").textContent="Add a project"; $("form-status").textContent=""; $("cancel-edit").hidden=true; }
   function openModal() { modal.hidden=false; document.body.classList.add("modal-open"); render(); }
@@ -46,6 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeModal();});
   $("portfolio-filter").addEventListener("change",render);
   list.addEventListener("click",e=>{
+    const add=e.target.closest("[data-add-category]");
+    if(add){resetForm();$("project-category").value=add.dataset.addCategory;$("modal-title").textContent="Add to "+add.dataset.addCategory;openModal();$("project-title").focus();return;}
     const edit=e.target.closest("[data-edit]"), del=e.target.closest("[data-delete]");
     if(edit){const p=projects.find(x=>x.id===edit.dataset.edit);if(!p)return;
       $("project-id").value=p.id;$("project-title").value=p.title;$("project-category").value=p.category;$("project-description").value=p.description||"";
