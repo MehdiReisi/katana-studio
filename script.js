@@ -1,49 +1,80 @@
-// KATANA Creative Studio
-// Interactive experience + Supabase connection
+// KATANA Studio — multilingual interface and Supabase foundation
+const translations = {
+  en: {
+    navAbout:"About",navServices:"Services",navWork:"Work",navContact:"Contact",languageLabel:"Language",
+    eyebrow:"INDEPENDENT CREATIVE STUDIO",heroTitle:"DESIGN<br>WITH<br><span>PRECISION.</span>",
+    heroDescription:"We build powerful digital experiences. Strategic thinking, refined aesthetics, and precision in every detail.",heroCta:"START A PROJECT ↗",
+    aboutLabel:"01 / WHO WE ARE",aboutTitle:"Beyond ordinary.",aboutText:"KATANA is an independent creative studio focused on digital design and modern brand experiences. We believe great design is not just about appearance. It is about clarity, purpose, and impact.",
+    servicesLabel:"02 / WHAT WE DO",servicesTitle:"Our expertise.",service1Title:"Brand Identity",service1Text:"Distinctive visual identities, logos and brand systems.",service2Title:"Digital Design",service2Text:"Modern websites and intuitive digital experiences.",service3Title:"Creative Design",service3Text:"Banners, packaging and visual content with purpose.",
+    workLabel:"03 / SELECTED WORK",workTitle:"Selected projects.",projectType1:"CONCEPT PROJECT / 001",project1Title:"NOIR — Digital Experience",projectType2:"CONCEPT PROJECT / 002",project2Title:"ZENITH — Brand Identity",
+    contactLabel:"04 / GET IN TOUCH",contactTitle:"Let's create<br>something great.",contactText:"Have a project in mind? Let's make it happen.",contactCta:"CONTACT THE STUDIO ↗",footerStudio:"CREATIVE STUDIO",footerRights:"CRAFTED WITH PRECISION © "
+  },
+  fa: {
+    navAbout:"درباره ما",navServices:"خدمات",navWork:"نمونه‌کارها",navContact:"ارتباط",languageLabel:"زبان",
+    eyebrow:"استودیوی مستقل خلاقیت",heroTitle:"طراحی<br>با <br><span>دقت.</span>",
+    heroDescription:"تجربه‌های دیجیتال قدرتمند می‌سازیم؛ با تفکر راهبردی، زیبایی‌شناسی دقیق و توجه به جزئیات.",heroCta:"شروع یک پروژه ↗",
+    aboutLabel:"۰۱ / درباره ما",aboutTitle:"فراتر از معمول.",aboutText:"KATANA یک استودیوی مستقل خلاقیت است که بر طراحی دیجیتال و تجربه‌های نوین برند تمرکز دارد. از نگاه ما طراحی عالی فقط ظاهر زیبا نیست؛ بلکه شفافیت، هدف و تأثیرگذاری است.",
+    servicesLabel:"۰۲ / خدمات ما",servicesTitle:"حوزه تخصص ما.",service1Title:"هویت بصری برند",service1Text:"طراحی هویت بصری متمایز، لوگو و سیستم یکپارچه برند.",service2Title:"طراحی دیجیتال",service2Text:"وب‌سایت‌های مدرن و تجربه‌های دیجیتال کاربرپسند.",service3Title:"طراحی خلاق",service3Text:"بنر، بسته‌بندی و محتوای بصری هدفمند.",
+    workLabel:"۰۳ / آثار منتخب",workTitle:"پروژه‌های منتخب.",projectType1:"پروژه مفهومی / ۰۰۱",project1Title:"NOIR — تجربه دیجیتال",projectType2:"پروژه مفهومی / ۰۰۲",project2Title:"ZENITH — هویت بصری",
+    contactLabel:"۰۴ / ارتباط با ما",contactTitle:"بیایید اثری<br>ماندگار خلق کنیم.",contactText:"پروژه‌ای در ذهن دارید؟ بیایید آن را اجرا کنیم.",contactCta:"ارتباط با استودیو ↗",footerStudio:"استودیوی خلاقیت",footerRights:"ساخته‌شده با دقت © "
+  },
+  ja: {
+    navAbout:"私たちについて",navServices:"サービス",navWork:"実績",navContact:"お問い合わせ",languageLabel:"言語",
+    eyebrow:"独立系クリエイティブスタジオ",heroTitle:"精密な<br>デザインで<br><span>未来を創る。</span>",
+    heroDescription:"戦略的な思考と洗練された美しさ、細部へのこだわりで力強いデジタル体験を創造します。",heroCta:"プロジェクトを始める ↗",
+    aboutLabel:"01 / 私たちについて",aboutTitle:"常識を超えて。",aboutText:"KATANAはデジタルデザインと現代的なブランド体験に取り組む独立系クリエイティブスタジオです。優れたデザインは見た目だけでなく、明確さ、目的、そして影響力を生み出すものだと考えています。",
+    servicesLabel:"02 / サービス",servicesTitle:"私たちの専門分野。",service1Title:"ブランドアイデンティティ",service1Text:"個性を伝えるビジュアルアイデンティティ、ロゴ、ブランドシステム。",service2Title:"デジタルデザイン",service2Text:"モダンなウェブサイトと直感的なデジタル体験。",service3Title:"クリエイティブデザイン",service3Text:"目的に合わせたバナー、パッケージ、ビジュアル制作。",
+    workLabel:"03 / 制作実績",workTitle:"主なプロジェクト。",projectType1:"コンセプトプロジェクト / 001",project1Title:"NOIR — デジタル体験",projectType2:"コンセプトプロジェクト / 002",project2Title:"ZENITH — ブランドアイデンティティ",
+    contactLabel:"04 / お問い合わせ",contactTitle:"素晴らしいものを<br>一緒に創りましょう。",contactText:"プロジェクトのご相談をお待ちしています。",contactCta:"スタジオに問い合わせる ↗",footerStudio:"クリエイティブスタジオ",footerRights:"精密さを込めて制作 © "
+  }
+};
+
+function setLanguage(language) {
+  const lang = translations[language] ? language : "en";
+  const dict = translations[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+  document.body.classList.toggle("is-rtl", lang === "fa");
+  document.body.classList.toggle("is-japanese", lang === "ja");
+  document.querySelectorAll("[data-i18n]").forEach(node => {
+    const value = dict[node.dataset.i18n];
+    if (typeof value === "string") node.innerHTML = value;
+  });
+  const selector = document.getElementById("language-select");
+  if (selector) selector.value = lang;
+  try { localStorage.setItem("katana-language", lang); } catch (_) {}
+  document.title = lang === "fa" ? "KATANA — استودیوی خلاقیت" : lang === "ja" ? "KATANA — クリエイティブスタジオ" : "KATANA — Creative Studio";
+}
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Initialize the Supabase browser client when the CDN and public config are available.
+  // Initialize Supabase with the public publishable key only.
   if (window.supabase && window.KATANA_CONFIG) {
-    window.katanaSupabase = window.supabase.createClient(
-      window.KATANA_CONFIG.supabaseUrl,
-      window.KATANA_CONFIG.supabasePublishableKey
-    );
+    window.katanaSupabase = window.supabase.createClient(window.KATANA_CONFIG.supabaseUrl, window.KATANA_CONFIG.supabasePublishableKey);
     console.info("KATANA: Supabase client initialized.");
-  } else {
-    console.warn("KATANA: Supabase client or public configuration is unavailable.");
-  }
+  } else console.warn("KATANA: Supabase configuration unavailable.");
 
-  // Smooth navigation
+  const selector = document.getElementById("language-select");
+  let savedLanguage = "en";
+  try { savedLanguage = localStorage.getItem("katana-language") || "en"; } catch (_) {}
+  setLanguage(savedLanguage);
+  if (selector) selector.addEventListener("change", event => setLanguage(event.target.value));
+
   document.querySelectorAll('a[href^="#"]').forEach(link => {
-    link.addEventListener("click", function(e) {
-      const target = document.querySelector(this.getAttribute("href"));
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: "smooth" });
-      }
+    link.addEventListener("click", event => {
+      const target = document.querySelector(link.getAttribute("href"));
+      if (target) { event.preventDefault(); target.scrollIntoView({behavior:"smooth"}); }
     });
   });
 
-  // Reveal sections on scroll
   if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15 });
-
-    document.querySelectorAll(".section, .service, .project").forEach(element => {
-      element.classList.add("reveal");
-      observer.observe(element);
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); }
+    }), {threshold:0.12});
+    document.querySelectorAll(".section,.service,.project").forEach(element => {
+      element.classList.add("reveal"); observer.observe(element);
     });
   }
-
-  // Current year
   const year = document.querySelector(".current-year");
   if (year) year.textContent = new Date().getFullYear();
-
-  console.log("KATANA Studio initialized.");
+  console.info("KATANA Studio initialized.");
 });
