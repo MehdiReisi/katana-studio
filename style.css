@@ -30,3 +30,8 @@ footer{padding:32px 10%;display:flex;justify-content:space-between;gap:16px;flex
 .is-japanese{font-family:"Noto Sans JP",sans-serif}.is-japanese .hero h1{letter-spacing:0;line-height:1.25}
 @media(max-width:700px){header{padding:14px 6%;min-height:72px;flex-wrap:wrap;gap:12px}.logo{font-size:21px}nav{order:3;width:100%;justify-content:space-between;gap:8px;font-size:11px;padding:5px 0 3px}.language-wrap{margin-inline-start:auto}.hero{min-height:590px;padding:85px 7%}.hero h1{letter-spacing:-3px}.section{padding:75px 7%}.services,.work{grid-template-columns:1fr}.service{min-height:190px}.project{min-height:210px}footer{padding:28px 7%;flex-direction:column}.is-rtl nav{direction:rtl}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Contact link icons */
+.contact-link{display:inline-flex;align-items:center;justify-content:center;gap:11px}
+.contact-icon{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.telegram-icon{fill:currentColor;stroke:none}
