@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261208-2">
+  <link rel="stylesheet" href="style.css?v=20261208-category-1">
 </head>
 <body>
 <header>
@@ -57,8 +57,8 @@
 </section>
 <section class="section" id="work">
   <div class="section-label" data-i18n="workLabel">03 / SELECTED WORK</div>
-  <h2 data-i18n="workTitle">Selected projects.</h2>
-  <div class="work" id="portfolio-list">
+  <div class="portfolio-heading"><h2 data-i18n="workTitle">Selected projects.</h2><button class="admin-open" id="open-admin" type="button">MANAGE PORTFOLIO <span>＋</span></button></div>
+  <div class="work portfolio-work" id="portfolio-list" aria-live="polite"></div>
     <article class="project"><span data-i18n="projectType1">CONCEPT PROJECT / 001</span><h3 data-i18n="project1Title">NOIR — Digital Experience</h3></article>
     <article class="project"><span data-i18n="projectType2">CONCEPT PROJECT / 002</span><h3 data-i18n="project2Title">ZENITH — Brand Identity</h3></article>
   </div>
@@ -86,8 +86,25 @@
   <div>KATA<span>NA</span> <span data-i18n="footerStudio">CREATIVE STUDIO</span></div>
   <div data-i18n="footerRights">CRAFTED WITH PRECISION © <span class="current-year">2026</span></div>
 </footer>
+<div class="modal-backdrop" id="portfolio-modal" hidden>
+  <section class="portfolio-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-top"><div><div class="section-label">KATANA / ADMIN</div><h2 id="modal-title">Add a project</h2></div><button class="modal-close" id="close-admin" type="button" aria-label="Close">×</button></div>
+    <form id="portfolio-form">
+      <input type="hidden" id="project-id">
+      <label for="project-title">Project title *</label><input id="project-title" maxlength="80" required placeholder="e.g. NOIR — Brand Identity">
+      <label for="project-category">Category *</label><select id="project-category" required><option value="Logo">Logo</option><option value="Brand Identity">Brand Identity</option><option value="Web Design">Web Design</option><option value="Banner">Banner</option><option value="Packaging">Packaging</option><option value="Other">Other</option></select>
+      <label for="project-description">Short description</label><textarea id="project-description" rows="3" maxlength="300" placeholder="Describe this project..."></textarea>
+      <label for="project-image">Image URL</label><input id="project-image" type="url" placeholder="https://...">
+      <label for="project-upload">Or choose an image from your phone (max 1.5 MB)</label><input id="project-upload" type="file" accept="image/*">
+      <div class="form-actions"><button class="cta form-save" type="submit">SAVE PROJECT ↗</button><button class="cancel-button" id="cancel-edit" type="button">CANCEL</button></div>
+      <p class="form-note">Preview mode: projects are saved in this browser only. Supabase-wide publishing and secure admin sign-in are the next step.</p>
+      <p class="form-status" id="form-status" role="status"></p>
+    </form>
+    <div class="admin-list-wrap"><h3>Manage by category</h3><div id="admin-project-list" class="admin-project-list"></div></div>
+  </section>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="script.js"></script>
+<script src="script.js?v=20261208-category-1"></script>
 </body>
 </html>
