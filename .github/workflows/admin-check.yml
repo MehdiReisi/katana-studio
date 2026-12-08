@@ -34,10 +34,10 @@ jobs:
           checks = {
               "Supabase authentication": "signInWithPassword" in admin,
               "Sign out": "signOut" in admin,
-              "Portfolio CRUD": "portfolio" in admin and "upsert" in admin,
+              "Portfolio CRUD": "portfolio" in admin and "insert(p)" in admin and ".update(p)" in admin and ".delete()" in admin,
               "Products CRUD": "products" in admin,
               "Public Supabase configuration": "supabaseUrl" in config and "supabasePublishableKey" in config,
-              "No service-role key in client config": "service_role" not in config.lower(),
+              "No service-role key in client config": "sb_secret_" not in config.lower() and "sb_service_role_" not in config.lower(),
           }
           for label, passed in checks.items():
               print(("PASS" if passed else "FAIL") + " - " + label)
