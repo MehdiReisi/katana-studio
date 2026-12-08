@@ -29,93 +29,6 @@ const translations = {
   }
 };
 
-
-const PORTFOLIO_KEY = "katana_portfolio_v2";
-const PORTFOLIO_CATEGORIES = ["Logo","Brand Identity","Web Design","Banner","Packaging","Other"];
-const PORTFOLIO_STARTER = [
-  {id:"starter-noir",title:"NOIR — Digital Experience",category:"Web Design",description:"A refined digital concept with a bold visual direction.",image:""},
-  {id:"starter-zenith",title:"ZENITH — Brand Identity",category:"Brand Identity",description:"A minimal identity concept focused on clarity and character.",image:""}
-];
-let portfolioProjects = (() => {
-  try {
-    const saved = localStorage.getItem(PORTFOLIO_KEY);
-    return saved ? JSON.parse(saved) : PORTFOLIO_STARTER.slice();
-  } catch (_) { return PORTFOLIO_STARTER.slice(); }
-})();
-function portfolioText(value) {
-  return String(value || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function renderPortfolio() {
-  const publicList = document.getElementById("portfolio-list");
-  const adminList = document.getElementById("admin-project-list");
-  if (publicList) {
-    publicList.innerHTML = PORTFOLIO_CATEGORIES.map(category => {
-      const items = portfolioProjects.filter(p => p.category === category);
-      const cards = items.map(p => `<article class="project portfolio-card">${p.image ? `<img class="project-image" src="${portfolioText(p.image)}" alt="${portfolioText(p.title)}" loading="lazy">` : '<div class="project-art" aria-hidden="true">刀</div>'}<span>${portfolioText(category).toUpperCase()} / KATANA</span><h3>${portfolioText(p.title)}</h3><p>${portfolioText(p.description)}</p></article>`).join("");
-      return `<section class="portfolio-category"><div class="portfolio-category-title"><span>${portfolioText(category)}</span><small>${items.length.toString().padStart(2,"0")} PROJECTS</small></div><div class="portfolio-category-grid">${cards || '<p class="portfolio-status">New projects will be showcased here soon.</p>'}</div></section>`;
-    }).join("");
-  }
-  if (adminList) {
-    adminList.innerHTML = PORTFOLIO_CATEGORIES.map(category => {
-      const items = portfolioProjects.filter(p => p.category === category);
-      return `<section class="admin-category"><div class="admin-category-heading"><h4>${portfolioText(category)} <small>(${items.length})</small></h4><button type="button" class="category-add" data-add-category="${portfolioText(category)}">＋ ADD PROJECT</button></div><div class="admin-category-items">${items.length ? items.map(p => `<div class="admin-row"><div><strong>${portfolioText(p.title)}</strong><small>${portfolioText(p.description)}</small></div><div class="row-actions"><button type="button" data-edit="${portfolioText(p.id)}">EDIT</button><button type="button" data-delete="${portfolioText(p.id)}">DELETE</button></div></div>`).join("") : '<p class="category-empty">No projects in this category yet.</p>'}</div></section>`;
-    }).join("");
-  }
-}
-function savePortfolio() {
-  try { localStorage.setItem(PORTFOLIO_KEY, JSON.stringify(portfolioProjects)); return true; }
-  catch (_) { return false; }
-}
-function initPortfolioManager() {
-  const $ = id => document.getElementById(id);
-  const modal = $("portfolio-modal"), form = $("portfolio-form"), list = $("admin-project-list");
-  if (!modal || !form || !list) return;
-  const reset = () => { form.reset(); $("project-id").value=""; $("modal-title").textContent="Add a project"; $("form-status").textContent=""; $("cancel-edit").hidden=true; };
-  const open = () => { modal.hidden=false; document.body.classList.add("modal-open"); renderPortfolio(); };
-  const close = () => { modal.hidden=true; document.body.classList.remove("modal-open"); reset(); };
-  $("open-admin").addEventListener("click", open);
-  $("close-admin").addEventListener("click", close);
-  $("cancel-edit").addEventListener("click", reset);
-  modal.addEventListener("click", event => { if (event.target === modal) close(); });
-  document.addEventListener("keydown", event => { if (event.key === "Escape" && !modal.hidden) close(); });
-  list.addEventListener("click", event => {
-    const add = event.target.closest("[data-add-category]");
-    if (add) { reset(); $("project-category").value=add.dataset.addCategory; $("modal-title").textContent="Add to "+add.dataset.addCategory; $("project-title").focus(); return; }
-    const edit = event.target.closest("[data-edit]");
-    const del = event.target.closest("[data-delete]");
-    if (edit) {
-      const p=portfolioProjects.find(item=>item.id===edit.dataset.edit); if(!p) return;
-      $("project-id").value=p.id; $("project-title").value=p.title; $("project-category").value=p.category; $("project-description").value=p.description||"";
-      $("project-image").value=p.image&&!p.image.startsWith("data:")?p.image:""; $("modal-title").textContent="Edit project"; $("cancel-edit").hidden=false; $("project-title").focus();
-    }
-    if (del) {
-      const p=portfolioProjects.find(item=>item.id===del.dataset.delete); if(!p) return;
-      if (confirm('Delete "'+p.title+'"?')) { const previous=portfolioProjects; portfolioProjects=portfolioProjects.filter(item=>item.id!==p.id); if(savePortfolio()) renderPortfolio(); else {portfolioProjects=previous; alert("Storage is full. Please use a smaller image.");} }
-    }
-  });
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    const submit=form.querySelector('[type="submit"]'); submit.disabled=true; $("form-status").textContent="Saving...";
-    try {
-      let image=$("project-image").value.trim();
-      const file=$("project-upload").files[0];
-      if(file) {
-        if(!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
-        if(file.size>1.5*1024*1024) throw new Error("Image is larger than 1.5 MB. Please choose a smaller file.");
-        image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read the image."));reader.readAsDataURL(file);});
-      }
-      const id=$("project-id").value;
-      const record={id:id||("project-"+Date.now()),title:$("project-title").value.trim(),category:$("project-category").value,description:$("project-description").value.trim(),image};
-      const previous=portfolioProjects;
-      portfolioProjects=id?portfolioProjects.map(p=>p.id===id?record:p):[record,...portfolioProjects];
-      if(!savePortfolio()){portfolioProjects=previous;throw new Error("Could not save. Try a smaller image.");}
-      reset(); renderPortfolio(); $("form-status").textContent="Project saved successfully.";
-    } catch(error) { $("form-status").textContent=error.message||"Something went wrong."; }
-    finally { submit.disabled=false; }
-  });
-  renderPortfolio();
-}
-
 function setLanguage(language) {
   const lang = translations[language] ? language : "en";
   const dict = translations[lang];
@@ -128,8 +41,79 @@ function setLanguage(language) {
     if (typeof value === "string") node.innerHTML = value;
   });
 
-  // Keep the portfolio language-independent while category CRUD runs in the browser.
-  renderPortfolio();
+  // Load published portfolio entries from Supabase (public-read RLS policy required).
+  async function loadPortfolio() {
+    const list = document.getElementById("portfolio-list");
+    if (!window.katanaSupabase || !list) return;
+    try {
+      const { data, error } = await window.katanaSupabase
+        .from("portfolio")
+        .select("*")
+        .limit(24);
+      if (error) throw error;
+      if (!Array.isArray(data) || data.length === 0) {
+        list.innerHTML = '<p class="portfolio-status" data-i18n="portfolioEmpty">New projects will be showcased here soon.</p>';
+        return;
+      }
+      const lang = document.documentElement.lang || "en";
+      const pick = (row, keys) => {
+        for (const key of keys) {
+          const value = row[key];
+          if (typeof value === "string" && value.trim()) return value.trim();
+          if (value && typeof value === "object" && !Array.isArray(value)) {
+            const localized = value[lang] || value.en || value.fa || value.ja;
+            if (typeof localized === "string" && localized.trim()) return localized.trim();
+          }
+        }
+        return "";
+      };
+      list.innerHTML = "";
+      const groupedProjects = new Map();
+      data.forEach((row, index) => {
+        const title = pick(row, ["title","name","project_name","title_en","title_fa","title_ja"]) || ("Project " + (index + 1));
+        const description = pick(row, ["description","summary","details","description_en","description_fa","description_ja"]);
+        const category = pick(row, ["service_type","category","type","role"]) || "KATANA PROJECT";
+        const image = pick(row, ["image_url","cover_image","thumbnail","image","preview_url"]);
+        const card = document.createElement("article");
+        card.className = "project";
+        if (image && /^https:\/\//i.test(image)) {
+          const img = document.createElement("img");
+          img.src = image; img.alt = title; img.loading = "lazy";
+          img.style.cssText = "width:100%;height:190px;object-fit:cover;margin-bottom:18px";
+          card.appendChild(img);
+        }
+        const label = document.createElement("span");
+        label.textContent = category.toUpperCase();
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+        card.append(label, heading);
+        if (description) {
+          const p = document.createElement("p");
+          p.textContent = description;
+          p.style.cssText = "color:#999;font-size:13px;line-height:1.8;margin-top:12px";
+          card.appendChild(p);
+        }
+        if (!groupedProjects.has(category)) groupedProjects.set(category, []);
+        groupedProjects.get(category).push(card);
+      });
+      groupedProjects.forEach((cards, category) => {
+        const section=document.createElement("section");section.className="public-portfolio-category";
+        const heading=document.createElement("div");heading.className="public-portfolio-category-heading";
+        const name=document.createElement("h3");name.textContent=category;
+        const count=document.createElement("span");count.textContent=String(cards.length).padStart(2,"0");
+        heading.append(name,count);
+        const grid=document.createElement("div");grid.className="public-portfolio-category-grid";
+        cards.forEach(card=>grid.appendChild(card));section.append(heading,grid);list.appendChild(section);
+      });
+    } catch (error) {
+      console.error("KATANA portfolio load failed:", error);
+      const status = document.createElement("p");
+      status.className = "portfolio-status";
+      status.textContent = "Portfolio is temporarily unavailable.";
+      list.replaceChildren(status);
+    }
+  }
+  loadPortfolio();
 
   const selector = document.getElementById("language-select");
   if (selector) selector.value = lang;
@@ -138,7 +122,6 @@ function setLanguage(language) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  initPortfolioManager();
   // Initialize Supabase with the public publishable key only.
   if (window.supabase && window.KATANA_CONFIG) {
     window.katanaSupabase = window.supabase.createClient(window.KATANA_CONFIG.supabaseUrl, window.KATANA_CONFIG.supabasePublishableKey);
