@@ -1,4 +1,4 @@
-name: KATANA admin validation
+name: KATANA admin validation (corrected checks)
 
 on:
   push:
