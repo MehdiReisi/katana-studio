@@ -118,8 +118,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   function resetForm(){form.reset();$("project-id").value="";$("modal-title").textContent="Add a project";$("cancel-edit").hidden=true;editingImageUrl="";setStatus("");}
   function showLogin(){authPanel.hidden=false;workspace.hidden=true;form.hidden=true;}
   function showWorkspace(user){authPanel.hidden=true;workspace.hidden=false;form.hidden=false;$("admin-identity").textContent=user.email||"Administrator";}
-  async function verifyAdmin(user){const q=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();if(q.error)throw q.error;if(!q.data||q.data.role!=="admin")throw new Error("This account is not an approved administrator. The project owner must grant the admin role first.");}
-  async function refreshSession(){const q=await client.auth.getSession();if(q.error)throw q.error;if(!q.data.session){showLogin();return;}try{await verifyAdmin(q.data.session.user);showWorkspace(q.data.session.user);await loadProjects();}catch(err){showLogin();$("auth-status").textContent=err.message;await client.auth.signOut();}}
+  const OWNER_EMAIL="mehdi.reisee74.11.11@gmail.com";
+  async function verifyAdmin(user){
+    if(!user||!user.id)throw new Error("No authenticated user was returned. Please sign in again.");
+    if(!user.email_confirmed_at)throw new Error("Email is not verified yet. Open the confirmation email first, then sign in again.");
+    const q=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();
+    if(q.error)throw new Error("Could not verify administrator permissions: "+q.error.message);
+    if(!q.data)throw new Error("Your account profile was not created. Contact the project owner before retrying.");
+    if(q.data.role!=="admin")throw new Error("This email is not approved as the KATANA owner. Use the verified owner email address.");
+    return true;
+  }
+  async function refreshSession(){
+    const q=await client.auth.getSession();if(q.error)throw q.error;
+    if(!q.data.session){showLogin();return;}
+    try{await verifyAdmin(q.data.session.user);showWorkspace(q.data.session.user);await loadProjects();}
+    catch(err){showLogin();$("auth-status").textContent=err.message;if(/not approved|not created|not verified/i.test(err.message))await client.auth.signOut();}
+  }
   try{
     if(!window.supabase||!CONFIG.supabaseUrl||!CONFIG.supabaseKey)throw new Error("Supabase configuration is missing.");
     client=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey);
@@ -131,14 +145,30 @@ document.addEventListener("DOMContentLoaded", async () => {
   const year=document.querySelector(".current-year");if(year)year.textContent=new Date().getFullYear();
   $("open-admin").addEventListener("click",openModal);$("close-admin").addEventListener("click",closeModal);$("cancel-edit").addEventListener("click",resetForm);
   modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeModal();});$("portfolio-filter").addEventListener("change",render);
-  login.addEventListener("submit",async e=>{e.preventDefault();const b=login.querySelector('[type="submit"]');b.disabled=true;$("auth-status").textContent="Signing in…";try{const q=await client.auth.signInWithPassword({email:$("admin-email").value.trim(),password:$("admin-password").value});if(q.error)throw q.error;await verifyAdmin(q.data.user);showWorkspace(q.data.user);$("auth-status").textContent="";await loadProjects();}catch(err){$("auth-status").textContent=err.message||"Sign in failed.";await client.auth.signOut();}finally{b.disabled=false;}});
+  login.addEventListener("submit",async e=>{
+    e.preventDefault();const b=login.querySelector('[type="submit"]');b.disabled=true;$("auth-status").textContent="Checking credentials…";
+    try{
+      const q=await client.auth.signInWithPassword({email:$("admin-email").value.trim().toLowerCase(),password:$("admin-password").value});
+      if(q.error)throw q.error;
+      await verifyAdmin(q.data.user);showWorkspace(q.data.user);$("auth-status").textContent="";
+      await loadProjects();
+    }catch(err){
+      $("auth-status").textContent=err.message||"Sign in failed. Check the email and password.";
+      if(client&&(/not approved|not created|not verified/i.test(err.message||"")))await client.auth.signOut();
+    }finally{b.disabled=false;}
+  });
   $("create-admin").addEventListener("click",async()=>{
     const email=$("admin-email").value.trim(),password=$("admin-password").value;
-    if(!email||!password){$("auth-status").textContent="Enter the owner email and choose a password first.";return;}
+    if(!email||!password){$("auth-status").textContent="Enter the project owner's email and choose a password first.";return;}
+    if(email.toLowerCase()!==OWNER_EMAIL){$("auth-status").textContent="For security, owner registration is restricted to the verified project-owner email address.";return;}
     if(password.length<8){$("auth-status").textContent="Password must be at least 8 characters.";return;}
     const b=$("create-admin");b.disabled=true;$("auth-status").textContent="Creating account…";
-    try{const q=await client.auth.signUp({email,password,options:{emailRedirectTo:window.location.href.split("#")[0]}});if(q.error)throw q.error;$("auth-status").textContent=q.data.session?"Account created. Signing in…":"Account created. Check the owner email and confirm the verification link, then sign in here.";if(q.data.session){await refreshSession();}}
-    catch(err){$("auth-status").textContent=err.message||"Could not create account.";}
+    try{
+      const q=await client.auth.signUp({email:OWNER_EMAIL,password,options:{emailRedirectTo:"https://mehdireisi.github.io/katana-studio/"}});
+      if(q.error)throw q.error;
+      $("auth-status").textContent=q.data.session?"Owner account created. Verifying administrator access…":"Registration request accepted. Check the project-owner inbox and confirm the email; then return here and sign in.";
+      if(q.data.session)await refreshSession();
+    }catch(err){$("auth-status").textContent=err.message||"Could not create the owner account. Check Supabase Auth email settings and try again.";}
     finally{b.disabled=false;}
   });
   $("admin-logout").addEventListener("click",async()=>{await client.auth.signOut();showLogin();});
