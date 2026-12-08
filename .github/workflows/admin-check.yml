@@ -1,0 +1,43 @@
+name: KATANA admin validation
+
+on:
+  push:
+    branches:
+      - katana-admin-development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+      - name: Validate required files
+        run: |
+          test -s index.html
+          test -s admin.html
+          test -s script.js
+          test -s style.css
+          test -s supabase-config.js
+      - name: Validate admin features and configuration
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          admin = Path("admin.html").read_text(encoding="utf-8")
+          config = Path("supabase-config.js").read_text(encoding="utf-8")
+          checks = {
+              "Supabase authentication": "signInWithPassword" in admin,
+              "Sign out": "signOut" in admin,
+              "Portfolio CRUD": "portfolio" in admin and "upsert" in admin,
+              "Products CRUD": "products" in admin,
+              "Public Supabase configuration": "supabaseUrl" in config and "supabasePublishableKey" in config,
+              "No service-role key in client config": "service_role" not in config.lower(),
+          }
+          for label, passed in checks.items():
+              print(("PASS" if passed else "FAIL") + " - " + label)
+          if not all(checks.values()):
+              raise SystemExit(1)
+          PY
