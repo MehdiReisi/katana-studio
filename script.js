@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const categories=["Logo","Brand Identity","Web Design","Banner","Packaging","Other"];
   const grid=$("portfolio-grid"),list=$("admin-project-list"),modal=$("portfolio-modal"),form=$("portfolio-form");
   const authPanel=$("admin-auth"),workspace=$("admin-workspace"),login=$("admin-login");
-  let client=null,projects=[],productRows=[],editingImageUrl="";
+  let client=null,projects=[],productRows=[],contentRows=[],editingImageUrl="";
   const labels={en:{all:"All projects",empty:"No projects in this category yet.",about:"About",services:"Services",work:"Work",contact:"Contact",manage:"MANAGE PORTFOLIO"},fa:{all:"همه پروژه‌ها",empty:"هنوز پروژه‌ای در این دسته ثبت نشده است.",about:"درباره ما",services:"خدمات",work:"نمونه‌کارها",contact:"تماس",manage:"مدیریت نمونه‌کارها"},ja:{all:"すべての作品",empty:"このカテゴリーにはまだ作品がありません。",about:"概要",services:"サービス",work:"実績",contact:"お問い合わせ",manage:"ポートフォリオ管理"}};
   const pageText={
     en:{
@@ -282,6 +282,65 @@ document.addEventListener("DOMContentLoaded", async () => {
       const q=await client.from("products").delete().eq("id",p.id);if(q.error){$("product-status-message").textContent=q.error.message;return;}await loadProducts();
     }
   });
+  const languageMeta=[["en","🇬🇧 English"],["fa","🇮🇷 پارسی (Parsi)"],["ja","🇯🇵 日本語"],["ko","🇰🇷 한국어"],["ar","🇸🇦 العربية"],["hi","🇮🇳 हिन्दी"],["es","🇪🇸 Español"],["fr","🇫🇷 Français"],["ru","🇷🇺 Русский"],["sv","🇸🇪 Svenska"],["zh","🇨🇳 中文"],["de","🇩🇪 Deutsch"],["he","🇮🇱 עברית"]];
+  function buildContentEditor(){
+    const keySelect=$("content-key"),wrap=$("content-translations");
+    const keys=Object.keys(pageText.en).filter(k=>typeof pageText.en[k]==="string");
+    keySelect.innerHTML=keys.map(k=>'<option value="'+safe(k)+'">'+safe(k)+'</option>').join("");
+    wrap.innerHTML=languageMeta.map(([code,label])=>'<label>'+safe(label)+'<input type="text" data-content-language="'+code+'" maxlength="1200"></label>').join("");
+  }
+  function fillContentEditor(row){
+    $("content-id").value=row?.id||"";$("content-key").value=row?.content_key||$("content-key").value;
+    const values=row?.title||{};
+    document.querySelectorAll("[data-content-language]").forEach(input=>{input.value=values[input.dataset.contentLanguage]||"";});
+    $("content-status").value=row?.status||"published";
+  }
+  function renderContentRows(){
+    const target=$("admin-content-list");if(!target)return;
+    target.innerHTML=contentRows.length?contentRows.map(row=>'<div class="admin-row"><div><strong>'+safe(row.content_key)+'</strong><small>'+safe((row.status||"draft").toUpperCase())+'</small></div><div class="row-actions"><button type="button" data-content-edit="'+safe(row.id)+'">EDIT</button><button type="button" data-content-delete="'+safe(row.id)+'">DELETE</button></div></div>').join(""):'<p class="category-empty">No custom page text saved yet.</p>';
+  }
+  async function loadContent(){
+    const q=await client.from("site_content").select("id,content_key,title,body,status,sort_order").order("sort_order").order("created_at",{ascending:false});
+    if(q.error)throw q.error;contentRows=q.data||[];renderContentRows();
+  }
+  async function loadPublicContent(){
+    try{
+      const q=await client.from("site_content").select("content_key,title").eq("status","published");
+      if(q.error)throw q.error;
+      (q.data||[]).forEach(row=>{
+        if(!Object.prototype.hasOwnProperty.call(pageText.en,row.content_key))return;
+        for(const [code] of languageMeta){
+          const value=row.title?.[code];
+          if(typeof value==="string"&&value.trim())pageText[code][row.content_key]=value;
+        }
+      });
+    }catch(err){console.warn("KATANA optional page content:",err.message||err);}
+  }
+  buildContentEditor();
+  fillContentEditor(null);
+  $("content-clear").addEventListener("click",()=>fillContentEditor(null));
+  $("content-form").addEventListener("submit",async e=>{
+    e.preventDefault();const b=document.querySelector('#content-form [type="submit"]');b.disabled=true;$("content-status-message").textContent="Saving translations…";
+    try{
+      const title={};document.querySelectorAll("[data-content-language]").forEach(input=>{title[input.dataset.contentLanguage]=input.value.trim();});
+      const english=title.en||"";if(!english)throw new Error("Enter the English text so the field has a fallback.");
+      const key=$("content-key").value,id=$("content-id").value;
+      const payload={content_key:key,title,body:{},status:$("content-status").value,updated_at:new Date().toISOString()};
+      const q=id?await client.from("site_content").update(payload).eq("id",id):await client.from("site_content").insert(payload);
+      if(q.error)throw q.error;
+      fillContentEditor(null);await loadContent();await loadPublicContent();setLanguage(language);
+      $("content-status-message").textContent="Translations saved and the published page text refreshed.";
+    }catch(err){$("content-status-message").textContent=err.message||"Could not save translations.";}
+    finally{b.disabled=false;}
+  });
+  $("admin-content-list").addEventListener("click",async e=>{
+    const edit=e.target.closest("[data-content-edit]"),del=e.target.closest("[data-content-delete]");
+    if(edit){const row=contentRows.find(x=>x.id===edit.dataset.contentEdit);if(row)fillContentEditor(row);}
+    if(del){const row=contentRows.find(x=>x.id===del.dataset.contentDelete);if(!row||!confirm('Delete custom text for "'+row.content_key+'"?'))return;
+      const q=await client.from("site_content").delete().eq("id",row.id);if(q.error){$("content-status-message").textContent=q.error.message;return;}
+      await loadContent();await loadPublicContent();setLanguage(language);
+    }
+  });
   function openModal(){modal.hidden=false;document.body.classList.add("modal-open");}
   function closeModal(){modal.hidden=true;document.body.classList.remove("modal-open");resetForm();}
   function resetForm(){form.reset();$("project-id").value="";$("modal-title").textContent="Add a project";$("cancel-edit").hidden=true;editingImageUrl="";setStatus("");}
@@ -300,14 +359,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   async function refreshSession(){
     const q=await client.auth.getSession();if(q.error)throw q.error;
     if(!q.data.session){showLogin();return;}
-    try{await verifyAdmin(q.data.session.user);showWorkspace(q.data.session.user);await loadProjects();await loadProducts();}
+    try{await verifyAdmin(q.data.session.user);showWorkspace(q.data.session.user);await loadProjects();await loadProducts();await loadContent();}
     catch(err){showLogin();$("auth-status").textContent=err.message;if(/not approved|not created|not verified/i.test(err.message))await client.auth.signOut();}
   }
   try{
     if(!window.supabase||!CONFIG.supabaseUrl||!CONFIG.supabaseKey)throw new Error("Supabase configuration is missing.");
     client=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey);
     const header=document.querySelector("header"),lang=document.createElement("select");lang.id="site-language";lang.setAttribute("aria-label","Language");lang.innerHTML='<option value="fa">🇮🇷 پارسی (Parsi)</option><option value="en">🇬🇧 English</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option><option value="ar">🇸🇦 العربية</option><option value="hi">🇮🇳 हिन्दी</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="ru">🇷🇺 Русский</option><option value="sv">🇸🇪 Svenska</option><option value="zh">🇨🇳 中文</option><option value="de">🇩🇪 Deutsch</option><option value="he">🇮🇱 עברית</option>';lang.value=language;lang.style.cssText="background:#111;color:#eee;border:1px solid #444;padding:8px;max-width:100px";lang.addEventListener("change",()=>setLanguage(lang.value));header.querySelector(".header-tools").appendChild(lang);
-    setLanguage(language);await loadSiteSettings();await loadProjects();await refreshSession();
+    await loadPublicContent();setLanguage(language);await loadSiteSettings();await loadProjects();await refreshSession();
   }catch(err){console.error("KATANA initialization:",err);$("portfolio-empty").hidden=false;$("portfolio-empty").textContent="Portfolio connection unavailable. Please refresh later.";}
   document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",function(e){const t=document.querySelector(this.getAttribute("href"));if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth"});}}));
   const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");observer.unobserve(e.target);}}),{threshold:.15});document.querySelectorAll(".section,.service").forEach(el=>{el.classList.add("reveal");observer.observe(el);});
