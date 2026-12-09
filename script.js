@@ -249,6 +249,7 @@ function setLanguage(language) {
   loadPortfolio();
   loadPublishedProducts(lang);
   loadPublishedContent(lang);
+  if (window.katanaSupabase) loadSiteSettings();
 
   const picker = document.getElementById("language-picker");
   const current = document.getElementById("language-current");
