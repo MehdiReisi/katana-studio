@@ -318,3 +318,27 @@ html[lang="ja"] .hero-copy .hero-content,html[lang="ko"] .hero-copy .hero-conten
     background-color:#101010;
   }
 }
+
+
+/* 2026-12-09: elegant multilingual typography refresh */
+body{font-family:'Manrope','Vazirmatn',sans-serif}
+.hero h1,.hero-copy h1,.section h2,.section h3,.about h2,.contact h2{
+  font-family:'Cormorant Garamond','Manrope',serif;
+  font-weight:600;
+  letter-spacing:-.4px;
+}
+.logo,.logo-localized,nav,.eyebrow,.section-label,.cta,button,input,select,textarea{
+  font-family:'Manrope','Vazirmatn',sans-serif;
+}
+html[lang="fa"] body,html[lang="fa"] button,html[lang="fa"] input,html[lang="fa"] select,html[lang="fa"] textarea,
+html[lang="fa"] .hero h1,html[lang="fa"] .hero-copy h1,html[lang="fa"] .section h2,html[lang="fa"] .section h3{
+  font-family:'Estedad','Vazirmatn',sans-serif;
+  letter-spacing:0;
+}
+html[lang="ar"] body,html[lang="ar"] button,html[lang="ar"] input,html[lang="ar"] select,html[lang="ar"] textarea{
+  font-family:'Noto Sans Arabic','Manrope',sans-serif;
+}
+html[lang="ja"] body,html[lang="ja"] .hero h1,html[lang="ja"] .hero-copy h1,html[lang="ja"] .section h2,
+html[lang="ko"] body,html[lang="ko"] .hero h1,html[lang="ko"] .hero-copy h1,html[lang="ko"] .section h2{
+  font-family:'Noto Sans JP','Manrope',sans-serif;
+}
