@@ -92,3 +92,22 @@ html[dir="rtl"] nav{direction:rtl}
 body.high-contrast{--gray:#ddd;color:#fff}body.high-contrast .section,body.high-contrast .service,body.high-contrast .project{border-color:#777}
 html.reduce-motion *,html.reduce-motion *:before,html.reduce-motion *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 @media(max-width:700px){.settings-panel{padding:22px 18px}.settings-trigger{width:42px;height:42px}}
+
+
+/* KATANA profile and administrator visual controls */
+.profile-layout{display:grid;grid-template-columns:minmax(120px,220px) 1fr;gap:34px;align-items:center;max-width:1000px;margin:34px auto 0}
+.profile-avatar{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;border:1px solid rgba(255,255,255,.18)}
+.profile-layout h2{margin-bottom:10px}.profile-layout h3{font-size:clamp(15px,2vw,20px);color:var(--red);margin-bottom:16px}.profile-layout p{max-width:700px;line-height:1.9;color:#c5c5c5}
+.profile-socials{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.profile-socials a{border:1px solid #444;border-radius:30px;padding:9px 16px;font-size:12px}
+.admin-settings{margin:24px 0 30px;padding:22px;border:1px solid #393939;border-radius:16px;background:#151515}
+.admin-settings h3{font-size:20px;margin-bottom:8px}.admin-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.admin-settings-grid label{display:flex;flex-direction:column;gap:7px;font-size:12px;color:#cfcfcf}
+.admin-settings-grid label.wide{grid-column:1/-1}
+.admin-settings-grid input,.admin-settings-grid textarea,.admin-settings-grid select{width:100%;min-width:0;background:#0d0d0d;color:#f5f5f5;border:1px solid #444;border-radius:8px;padding:11px}
+.admin-settings-grid input[type=color]{height:44px;padding:4px}
+.settings-choice{display:flex;flex-wrap:wrap;gap:8px}
+.settings-choice button{border:1px solid #444;border-radius:20px;background:#171717;color:#eee;padding:8px 11px;font-size:12px}
+.settings-choice button.active{border-color:var(--red);background:#292020}
+body.template-minimal{--red:#d8d8d8}body.template-teal{--red:#0c9e9e}body.template-gold{--red:#b28a55}
+body.template-minimal .hero{filter:grayscale(.25)}
+@media(max-width:700px){.profile-layout{grid-template-columns:92px 1fr;gap:16px}.profile-avatar{border-radius:12px}.admin-settings{padding:14px}.admin-settings-grid{grid-template-columns:1fr}.admin-settings-grid label.wide{grid-column:auto}.settings-choice button{font-size:11px;padding:7px 9px}}
