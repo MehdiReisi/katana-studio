@@ -19,7 +19,7 @@ const assert = require("node:assert/strict");
       const url = request.url();
       let body = [];
       if (url.includes("/rest/v1/site_settings")) {
-        body = { settings: { default_language: "fa", background: { type: "original", value: "" }, appearance: {}, profile: { phone1: "+1234567890" }, contact: {} } };
+        body = { settings: { default_language: "fa", background: { type: "original", value: "" }, appearance: {}, profile: { phone1: "+1234567890" }, contact: null } };
       }
       return route.fulfill({ status: 200, contentType: "application/json",
         headers: { "access-control-allow-origin": "*", "content-range": "0-0/*" },
