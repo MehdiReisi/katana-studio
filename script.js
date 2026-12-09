@@ -113,15 +113,16 @@ async function loadPublishedProducts(language) {
       .select("slug,title,description,category,price,currency,images,is_featured,sort_order")
       .eq("status","published").order("sort_order",{ascending:true}).limit(18);
     if(error) throw error;
+    if(document.documentElement.lang!==language) return;
     if(!Array.isArray(data)||data.length===0){section.hidden=true;list.replaceChildren();const productsNav=document.getElementById("products-nav");if(productsNav)productsNav.hidden=true;return;}
     list.replaceChildren();
     data.forEach((row,index)=>{
       const pick=value=>{
         if(typeof value==="string") return value.trim();
-        if(value&&typeof value==="object") return String(value[language]||value.en||value.fa||value.ja||"").trim();
+        if(value&&typeof value==="object") return String(value[language]||"").trim();
         return "";
       };
-      const title=pick(row.title)||("KATANA "+(index+1));
+      const title=pick(row.title)||({fa:"کاتانا "+(index+1),en:"KATANA "+(index+1),ja:"KATANA "+(index+1)}[language]);
       const description=pick(row.description);
       const category=pick(row.category);
       const card=document.createElement("article");card.className="public-product-card";
@@ -144,12 +145,13 @@ async function loadPublishedContent(language) {
     const { data, error } = await window.katanaSupabase
       .from("site_content").select("content_key,title,body").eq("status", "published").order("sort_order", { ascending: true });
     if (error) throw error;
+    if (document.documentElement.lang !== language) return;
     (data || []).forEach(row => {
       const node = Array.from(document.querySelectorAll("[data-i18n]"))
         .find(element => element.dataset.i18n === row.content_key);
       if (!node) return;
-      const title = row.title && (row.title[language] || row.title.en || row.title.fa || row.title.ja);
-      const body = row.body && (row.body[language] || row.body.en || row.body.fa || row.body.ja);
+      const title = row.title && row.title[language];
+      const body = row.body && row.body[language];
       const value = typeof body === "string" && body.trim() ? body : title;
       if (typeof value === "string" && value.trim()) node.textContent = value;
     });
@@ -189,12 +191,13 @@ function setLanguage(language) {
         return;
       }
       const lang = document.documentElement.lang || "en";
+      if (lang !== document.documentElement.lang) return;
       const pick = (row, keys) => {
         for (const key of keys) {
           const value = row[key];
           if (typeof value === "string" && value.trim()) return value.trim();
           if (value && typeof value === "object" && !Array.isArray(value)) {
-            const localized = value[lang] || value.en || value.fa || value.ja;
+            const localized = value[lang];
             if (typeof localized === "string" && localized.trim()) return localized.trim();
           }
         }
@@ -203,9 +206,9 @@ function setLanguage(language) {
       list.innerHTML = "";
       const groupedProjects = new Map();
       data.forEach((row, index) => {
-        const title = pick(row, ["title","name","project_name","title_en","title_fa","title_ja"]) || ("Project " + (index + 1));
+        const title = pick(row, ["title","name","project_name","title_en","title_fa","title_ja"]) || ({fa:"پروژه "+(index+1),en:"Project "+(index+1),ja:"プロジェクト "+(index+1)}[lang]);
         const description = pick(row, ["description","summary","details","description_en","description_fa","description_ja"]);
-        const category = pick(row, ["service_type","category","type","role"]) || "KATANA PROJECT";
+        const category = pick(row, ["service_type","category","type","role"]) || ({fa:"پروژه کاتانا",en:"KATANA PROJECT",ja:"KATANA プロジェクト"}[lang]);
         const image = pick(row, ["image_url","cover_image","thumbnail","image","preview_url"]) || (Array.isArray(row.images) ? row.images.find(value => typeof value === "string" && /^https:\/\//i.test(value)) || "" : "");
         const card = document.createElement("article");
         card.className = "project";
