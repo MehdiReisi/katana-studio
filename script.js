@@ -130,16 +130,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   async function loadProjects(){const q=await client.from("portfolio").select("id,slug,title,description,category,cover_image,status,sort_order").eq("status","published").order("sort_order").order("created_at",{ascending:false});if(q.error)throw q.error;projects=(q.data||[]).map(projectFromRow);render();}
 
-  const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"hello@katanastudio.com",telegram:"https://t.me/Ka_tanaa",instagram:"",location:"Beverly Hills, California, United States."},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:""}};
+  const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:""}};
   let siteSettings=JSON.parse(JSON.stringify(defaultSiteSettings));
   function applySiteSettings(){
     const p={...defaultSiteSettings.profile,...(siteSettings.profile||{})},v={...defaultSiteSettings.appearance,...(siteSettings.appearance||{})};
     $("profile-name").textContent=p.name;$("profile-role").textContent=p.role;$("profile-bio").textContent=p.bio;
     const avatar=$("profile-avatar");if(p.avatar){avatar.src=p.avatar;avatar.hidden=false;}else{avatar.hidden=true;avatar.removeAttribute("src");}
-    const socials=[];if(p.email)socials.push('<a href="mailto:'+safe(p.email)+'">EMAIL ↗</a>');if(p.telegram)socials.push('<a href="'+safe(p.telegram)+'" target="_blank" rel="noopener noreferrer">TELEGRAM ↗</a>');if(p.instagram)socials.push('<a href="'+safe(p.instagram)+'" target="_blank" rel="noopener noreferrer">INSTAGRAM ↗</a>');$("profile-socials").innerHTML=socials.join("");
-    const contactEmail=document.querySelector('.contact a[href^="mailto:"]');if(contactEmail&&p.email)contactEmail.href="mailto:"+p.email;
-    const telegram=document.querySelector(".telegram-cta");if(telegram&&p.telegram)telegram.href=p.telegram;
-    const locationText=document.querySelector('[data-page-i18n="locationText"]');if(locationText&&p.location)locationText.textContent=p.location;
+    const entries=[];
+    const addLink=(label,mark,url)=>{if(url){const safeUrl=safe(url);entries.push('<a class="contact-chip" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"><span class="contact-mark">'+mark+'</span><span>'+label+'</span></a>');}};
+    const addPhone=(number)=>{if(number){const tel=String(number).replace(/[^+\\d]/g,"");entries.push('<a class="contact-chip" href="tel:'+safe(tel)+'"><span class="contact-mark">☎</span><span>'+safe(number)+'</span></a>');}};
+    addPhone(p.phone1);addPhone(p.phone2);addPhone(p.phone3);
+    if(p.email)entries.push('<a class="contact-chip" href="mailto:'+safe(p.email)+'"><span class="contact-mark">✉</span><span>EMAIL</span></a>');
+    addLink("TELEGRAM","➤",p.telegram);addLink("INSTAGRAM","◎",p.instagram);addLink("EITAA","E",p.eitaa);addLink("WHATSAPP","◉",p.whatsapp);addLink("RUBIKA","R",p.rubika);addLink("X / TWITTER","𝕏",p.twitter);addLink("FACEBOOK","f",p.facebook);addLink("YOUTUBE","▶",p.youtube);
+    if(p.address)entries.push('<span class="contact-chip contact-address"><span class="contact-mark">⌖</span><span>'+safe(p.address)+'</span></span>');
+    const linksHtml=entries.join("");
+    $("profile-socials").innerHTML=linksHtml;
+    $("contact-links").innerHTML=linksHtml;
+    $("contact-links").hidden=!entries.length;
+    const locationSection=$(".location");if(locationSection)locationSection.hidden=true;
     document.body.classList.remove("template-minimal","template-teal","template-gold");if(v.template!=="katana")document.body.classList.add("template-"+v.template);
     document.documentElement.style.setProperty("--red",v.accent||"#c62828");document.documentElement.style.setProperty("--black",v.backgroundColor||"#101010");
     document.body.style.backgroundColor=v.backgroundColor||"#101010";
@@ -155,7 +163,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("site-profile-name").value=p.name||"";$("site-profile-role").value=p.role||"";$("site-profile-bio").value=p.bio||"";
     $("site-avatar-url").value=p.avatar||"";$("site-background-url").value=v.backgroundImage||"";$("site-avatar-upload").value="";$("site-background-upload").value="";
     $("site-contact-email").value=p.email||"";$("site-telegram-url").value=p.telegram||"";$("site-instagram-url").value=p.instagram||"";
-    $("site-location-text").value=p.location||"";$("site-template").value=v.template||"katana";
+    $("site-location-text").value=p.address||p.location||"";$("site-phone-1").value=p.phone1||"";$("site-phone-2").value=p.phone2||"";$("site-phone-3").value=p.phone3||"";
+    $("site-eitaa-url").value=p.eitaa||"";$("site-whatsapp-url").value=p.whatsapp||"";$("site-rubika-url").value=p.rubika||"";
+    $("site-twitter-url").value=p.twitter||"";$("site-facebook-url").value=p.facebook||"";$("site-youtube-url").value=p.youtube||"";
+    $("site-template").value=v.template||"katana";
     $("site-accent-color").value=v.accent||"#c62828";$("site-background-color").value=v.backgroundColor||"#101010";
   }
   async function saveSiteSettings(e){
@@ -172,9 +183,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       };
       const avatarUpload=await uploadAdminImage($("site-avatar-upload").files[0],"profile");
       const backgroundUpload=await uploadAdminImage($("site-background-upload").files[0],"background");
-      siteSettings={...siteSettings,profile:{...(siteSettings.profile||{}),name:$("site-profile-name").value.trim(),role:$("site-profile-role").value.trim(),bio:$("site-profile-bio").value.trim(),avatar:avatarUpload||$("site-avatar-url").value.trim(),email:$("site-contact-email").value.trim(),telegram:$("site-telegram-url").value.trim(),instagram:$("site-instagram-url").value.trim(),location:$("site-location-text").value.trim()},appearance:{...(siteSettings.appearance||{}),template:$("site-template").value,accent:$("site-accent-color").value,backgroundColor:$("site-background-color").value,backgroundImage:backgroundUpload||$("site-background-url").value.trim()}};
-      const q=await client.from("site_settings").upsert({id:true,settings:siteSettings,updated_at:new Date().toISOString()},{onConflict:"id"});if(q.error)throw q.error;
-      applySiteSettings();$("site-settings-status").textContent="Saved. Changes are now live for all visitors.";
+      const nextSettings={...siteSettings,profile:{...(siteSettings.profile||{}),name:$("site-profile-name").value.trim(),role:$("site-profile-role").value.trim(),bio:$("site-profile-bio").value.trim(),avatar:avatarUpload||$("site-avatar-url").value.trim(),email:$("site-contact-email").value.trim(),telegram:$("site-telegram-url").value.trim(),instagram:$("site-instagram-url").value.trim(),phone1:$("site-phone-1").value.trim(),phone2:$("site-phone-2").value.trim(),phone3:$("site-phone-3").value.trim(),address:$("site-location-text").value.trim(),eitaa:$("site-eitaa-url").value.trim(),whatsapp:$("site-whatsapp-url").value.trim(),rubika:$("site-rubika-url").value.trim(),twitter:$("site-twitter-url").value.trim(),facebook:$("site-facebook-url").value.trim(),youtube:$("site-youtube-url").value.trim()},appearance:{...(siteSettings.appearance||{}),template:$("site-template").value,accent:$("site-accent-color").value,backgroundColor:$("site-background-color").value,backgroundImage:backgroundUpload||$("site-background-url").value.trim()}};
+      const saved=await client.from("site_settings").update({settings:nextSettings,updated_at:new Date().toISOString()}).eq("id",true).select("id,settings,updated_at").maybeSingle();
+      if(saved.error)throw saved.error;
+      if(!saved.data)throw new Error("ذخیره انجام نشد: ردیف تنظیمات سایت به‌روزرسانی نشد. دسترسی مدیر یا سیاست‌های دیتابیس را بررسی کنید.");
+      siteSettings={...defaultSiteSettings,...saved.data.settings,profile:{...defaultSiteSettings.profile,...(saved.data.settings.profile||{})},appearance:{...defaultSiteSettings.appearance,...(saved.data.settings.appearance||{})}};
+      await loadSiteSettings();
+      $("site-settings-status").textContent="ذخیره و بازخوانی از پایگاه داده با موفقیت انجام شد.";
     }catch(err){$("site-settings-status").textContent=err.message||"Could not save settings.";}finally{b.disabled=false;}
   }
   $("site-settings-form").addEventListener("submit",saveSiteSettings);
