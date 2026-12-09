@@ -114,3 +114,22 @@ body{
   .is-rtl .hero-content{width:min(88%,440px)}
   .is-rtl .hero h1{line-height:1.4}
 }
+
+
+/* KATANA custom language picker — branded, flag-based, no native Android select */
+.language-wrap{position:relative;z-index:20;flex:0 0 auto}
+.language-trigger{min-width:132px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 13px;background:rgba(17,17,17,.94);color:var(--white);border:1px solid #494949;border-radius:3px;font:inherit;font-size:13px;cursor:pointer;transition:border-color .2s,background .2s}
+.language-trigger:hover,.language-trigger[aria-expanded="true"]{border-color:var(--red);background:#191919}
+.language-current,.language-option{display:flex;align-items:center;gap:10px}
+.language-flag{font-family:"Noto Color Emoji",sans-serif;font-size:18px;line-height:1}
+.language-chevron{color:#aaa;font-size:18px;line-height:1;transition:transform .2s}
+.language-trigger[aria-expanded="true"] .language-chevron{transform:rotate(180deg)}
+.language-menu{position:absolute;top:calc(100% + 9px);inset-inline-end:0;width:190px;padding:6px;background:rgba(12,12,12,.98);border:1px solid #414141;box-shadow:0 14px 35px rgba(0,0,0,.55);backdrop-filter:blur(14px);border-radius:4px}
+.language-menu[hidden]{display:none}
+.language-option{width:100%;padding:12px 11px;border:0;border-bottom:1px solid #292929;background:transparent;color:#eee;font:inherit;font-size:13px;text-align:start;cursor:pointer}
+.language-option:last-child{border-bottom:0}
+.language-option:hover,.language-option[aria-checked="true"]{background:#242020;color:#fff}
+.language-check{margin-inline-start:auto;color:var(--red);opacity:0}
+.language-option[aria-checked="true"] .language-check{opacity:1}
+.is-rtl .language-menu{inset-inline-end:0}
+@media(max-width:700px){.language-trigger{min-width:118px;padding:9px 10px;font-size:12px}.language-menu{width:178px}.language-option{padding:13px 10px}}
