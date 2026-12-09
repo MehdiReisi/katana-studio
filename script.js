@@ -134,6 +134,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(settingText[language][key])el.textContent=settingText[language][key];});
     document.querySelectorAll("[data-language]").forEach(btn=>btn.classList.toggle("active",btn.dataset.language===language));
   }
+  const headerAdminButton=$("header-admin-link");
+  if(headerAdminButton)headerAdminButton.addEventListener("click",()=>{openModal();refreshSession().catch(error=>{showLogin();$("auth-status").textContent=error.message||"Please sign in.";});});
   settingsTrigger.addEventListener("click",openSettings);
   $("settings-close").addEventListener("click",closeSettings);
   settingsBackdrop.addEventListener("click",closeSettings);
@@ -304,7 +306,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         $("auth-status").textContent="You have signed out. Sign in again to manage the studio.";
       }
     });
-    const header=document.querySelector("header"),lang=document.createElement("select");lang.id="site-language";lang.setAttribute("aria-label","Language");lang.innerHTML='<option value="fa">فارسی</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="fr">Français</option><option value="ru">Русский</option><option value="sv">Svenska</option><option value="zh">中文</option><option value="de">Deutsch</option><option value="he">עברית</option>';lang.value=language;lang.style.cssText="background:#111;color:#eee;border:1px solid #444;padding:8px;max-width:100px";lang.addEventListener("change",()=>setLanguage(lang.value));header.querySelector(".header-tools").appendChild(lang);
+    const header=document.querySelector("header");
     setLanguage(language);await loadSiteSettings();await loadProjects();await refreshSession();
   }catch(err){console.error("KATANA initialization:",err);$("portfolio-empty").hidden=false;$("portfolio-empty").textContent="Portfolio connection unavailable. Please refresh later.";}
   document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",function(e){const t=document.querySelector(this.getAttribute("href"));if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth"});}}));
