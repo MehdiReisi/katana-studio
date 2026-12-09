@@ -75,6 +75,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   Object.entries(extraPageText).forEach(([code,dict])=>{pageText[code]={...pageText.en,...dict};labels[code]={...labels.en,all:dict.filterAll||labels.en.all,empty:dict.portfolioEmpty||labels.en.empty,about:dict.navAbout||labels.en.about,services:dict.navServices||labels.en.services,work:dict.navWork||labels.en.work,contact:dict.navContact||labels.en.contact,manage:dict.managePortfolio||labels.en.manage};});
 
   Object.keys(extraPageText).forEach(code=>{const names={hi:"भाषा",es:"Idioma",ar:"اللغة",fr:"Langue",ko:"언어",ru:"Язык",sv:"Språk",zh:"语言",de:"Sprache",he:"שפה"};settingText[code]={...settingText.en,languageSettings:names[code]||"Language"};});
+  const basePageText=Object.fromEntries(Object.entries(pageText).map(([code,dict])=>[code,{...dict}]));
   const settingsPanel=$("site-settings"),settingsTrigger=$("settings-trigger"),settingsBackdrop=$("settings-backdrop");
   const defaultPrefs={accent:"#c62828",density:"1",contrast:false,motion:false};
   let prefs={...defaultPrefs};
@@ -304,6 +305,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if(q.error)throw q.error;contentRows=q.data||[];renderContentRows();
   }
   async function loadPublicContent(){
+    Object.entries(basePageText).forEach(([code,dict])=>Object.assign(pageText[code],dict));
     try{
       const q=await client.from("site_content").select("content_key,title").eq("status","published");
       if(q.error)throw q.error;
