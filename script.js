@@ -170,7 +170,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("site-accent-color").value=v.accent||"#c62828";$("site-background-color").value=v.backgroundColor||"#101010";
   }
   async function saveSiteSettings(e){
-    e.preventDefault();const b=$('#site-settings-form [type="submit"]');b.disabled=true;$("site-settings-status").textContent="Saving design settings…";
+    e.preventDefault();const b=document.querySelector('#site-settings-form [type="submit"]');b.disabled=true;$("site-settings-status").textContent="Saving design settings…";
     try{
       const uploadAdminImage=async(file,prefix)=>{
         if(!file)return "";
