@@ -1,0 +1,187 @@
+{
+  "tables": {
+    "products": [],
+    "profiles": [
+      {
+        "id": "8c845e63-8f6b-4251-bbba-edebbe86f2e5",
+        "role": "admin",
+        "created_at": "2026-12-08T18:15:47.798378+00:00",
+        "updated_at": "2026-12-08T18:22:28.738809+00:00",
+        "display_name": "mehdi.reisee74.11.11"
+      }
+    ],
+    "portfolio": [],
+    "site_content": [],
+    "site_settings": [
+      {
+        "id": true,
+        "settings": {
+          "theme": {
+            "text": "#F5F5F5",
+            "accent": "#B51F2A",
+            "surface": "#1B1E21",
+            "background": "#111315"
+          },
+          "profile": {
+            "bio": "Brand identity, graphic design and digital experiences crafted with precision.",
+            "name": "KATANA Studio",
+            "role": "Independent Creative Studio",
+            "eitaa": "",
+            "email": "mehdi.reisee74.11.11@gmail.com",
+            "avatar": "https://bvxtycmqjqqrflwnvbcz.supabase.co/storage/v1/object/public/katana-portfolio/site/profile-05246bc1-16a9-4389-aa43-6a6658a619bd.png",
+            "phone1": "09162887330",
+            "phone2": "09215341374",
+            "phone3": "",
+            "rubika": "",
+            "address": "",
+            "twitter": "",
+            "youtube": "",
+            "facebook": "",
+            "telegram": "https://t.me/Ka_tanaa",
+            "whatsapp": "",
+            "instagram": "https://www.instagram.com/reisi_solar?hvrq=MTIwdmYwZXV1Y2E2Nw=="
+          },
+          "site_name": "KATANA Studio",
+          "appearance": {
+            "accent": "#ff0000",
+            "template": "katana",
+            "backgroundColor": "#000000",
+            "backgroundImage": "https://bvxtycmqjqqrflwnvbcz.supabase.co/storage/v1/object/public/katana-portfolio/site/background-9d5dc40e-984e-4e04-978c-639b37426a44.png"
+          },
+          "background": {
+            "type": "color",
+            "value": "#111315"
+          },
+          "default_language": "fa",
+          "supported_languages": [
+            "fa",
+            "en",
+            "ja"
+          ]
+        },
+        "updated_at": "2026-12-09T04:10:27.405923+00:00"
+      }
+    ]
+  },
+  "auth_users": [
+    {
+      "id": "8c845e63-8f6b-4251-bbba-edebbe86f2e5",
+      "email": "mehdi.reisee74.11.11@gmail.com",
+      "created_at": "2026-12-08T18:15:47.800897+00:00",
+      "updated_at": "2026-12-09T13:32:31.129049+00:00",
+      "last_sign_in_at": "2026-12-09T13:32:31.109593+00:00",
+      "raw_app_meta_data": {
+        "provider": "email",
+        "providers": [
+          "email"
+        ]
+      },
+      "email_confirmed_at": "2026-12-08T18:22:28.797981+00:00",
+      "raw_user_meta_data": {
+        "sub": "8c845e63-8f6b-4251-bbba-edebbe86f2e5",
+        "email": "mehdi.reisee74.11.11@gmail.com",
+        "email_verified": true,
+        "phone_verified": false
+      }
+    }
+  ],
+  "exported_at": "2026-12-09T13:50:52.774962+00:00",
+  "storage_objects": [
+    {
+      "id": "1bd99b19-4823-488e-bdef-aee1a4733e3c",
+      "name": "site/profile-a28b17c5-f9a2-407f-9b2c-96103cc912a2.png",
+      "metadata": {
+        "eTag": "\"9204a3d3cee50ab435166df7afb58f68\"",
+        "size": 2320579,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-09T04:07:04.000Z",
+        "contentLength": 2320579,
+        "httpStatusCode": 200
+      },
+      "bucket_id": "katana-portfolio",
+      "created_at": "2026-12-09T04:07:03.204076+00:00",
+      "updated_at": "2026-12-09T04:07:03.204076+00:00"
+    },
+    {
+      "id": "bf693b4c-a66c-4276-a5cd-1a7368a25e4a",
+      "name": "site/background-81250c2f-5eab-4846-a67f-6345ef0a1173.png",
+      "metadata": {
+        "eTag": "\"9204a3d3cee50ab435166df7afb58f68\"",
+        "size": 2320579,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-09T04:07:10.000Z",
+        "contentLength": 2320579,
+        "httpStatusCode": 200
+      },
+      "bucket_id": "katana-portfolio",
+      "created_at": "2026-12-09T04:07:09.816369+00:00",
+      "updated_at": "2026-12-09T04:07:09.816369+00:00"
+    },
+    {
+      "id": "e7ce26af-32b2-440f-89e1-f0c92e016573",
+      "name": "site/profile-9e786a94-ec28-47ec-b6ed-857d515d9472.png",
+      "metadata": {
+        "eTag": "\"9204a3d3cee50ab435166df7afb58f68\"",
+        "size": 2320579,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-09T04:08:30.000Z",
+        "contentLength": 2320579,
+        "httpStatusCode": 200
+      },
+      "bucket_id": "katana-portfolio",
+      "created_at": "2026-12-09T04:08:29.403782+00:00",
+      "updated_at": "2026-12-09T04:08:29.403782+00:00"
+    },
+    {
+      "id": "81aa3cdd-9c42-40e4-bf4b-c21136e5eaea",
+      "name": "site/background-17f21c98-00dd-45ea-8a31-a4d63ffca2bc.png",
+      "metadata": {
+        "eTag": "\"9204a3d3cee50ab435166df7afb58f68\"",
+        "size": 2320579,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-09T04:08:35.000Z",
+        "contentLength": 2320579,
+        "httpStatusCode": 200
+      },
+      "bucket_id": "katana-portfolio",
+      "created_at": "2026-12-09T04:08:34.192603+00:00",
+      "updated_at": "2026-12-09T04:08:34.192603+00:00"
+    },
+    {
+      "id": "70c0b4aa-4f57-472f-a08e-469827695c3f",
+      "name": "site/profile-05246bc1-16a9-4389-aa43-6a6658a619bd.png",
+      "metadata": {
+        "eTag": "\"9204a3d3cee50ab435166df7afb58f68\"",
+        "size": 2320579,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-09T04:08:50.000Z",
+        "contentLength": 2320579,
+        "httpStatusCode": 200
+      },
+      "bucket_id": "katana-portfolio",
+      "created_at": "2026-12-09T04:08:49.894845+00:00",
+      "updated_at": "2026-12-09T04:08:49.894845+00:00"
+    },
+    {
+      "id": "cf5bdf8f-420f-4347-8802-7228ef423c35",
+      "name": "site/background-9d5dc40e-984e-4e04-978c-639b37426a44.png",
+      "metadata": {
+        "eTag": "\"9204a3d3cee50ab435166df7afb58f68\"",
+        "size": 2320579,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-09T04:08:55.000Z",
+        "contentLength": 2320579,
+        "httpStatusCode": 200
+      },
+      "bucket_id": "katana-portfolio",
+      "created_at": "2026-12-09T04:08:54.331372+00:00",
+      "updated_at": "2026-12-09T04:08:54.331372+00:00"
+    }
+  ]
+}
