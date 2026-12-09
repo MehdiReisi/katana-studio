@@ -121,7 +121,32 @@
 <label>Rubika link<input id="site-rubika-url" type="url" placeholder="https://..."></label>
 <label>Twitter / X link<input id="site-twitter-url" type="url" placeholder="https://x.com/..."></label>
 <label>Facebook link<input id="site-facebook-url" type="url" placeholder="https://facebook.com/..."></label>
-<label>YouTube link<input id="site-youtube-url" type="url" placeholder="https://youtube.com/..."></label><label>Visual template<select id="site-template"><option value="katana">Katana luxury</option><option value="minimal">Minimal monochrome</option><option value="teal">Modern teal</option><option value="gold">Luxury gold</option></select></label><label>Accent color<input id="site-accent-color" type="color" value="#c62828"></label><label>Background color<input id="site-background-color" type="color" value="#101010"></label></div><div class="form-actions"><button class="cta form-save" type="submit">SAVE SITE DESIGN ↗</button><button class="cancel-button" id="site-settings-reset" type="button">RESET DESIGN</button></div><p class="form-status" id="site-settings-status" role="status"></p></form></section><form id="portfolio-form" hidden>
+<label>YouTube link<input id="site-youtube-url" type="url" placeholder="https://youtube.com/..."></label><label>Visual template<select id="site-template"><option value="katana">Katana luxury</option><option value="minimal">Minimal monochrome</option><option value="teal">Modern teal</option><option value="gold">Luxury gold</option></select></label><label>Accent color<input id="site-accent-color" type="color" value="#c62828"></label><label>Background color<input id="site-background-color" type="color" value="#101010"></label></div><div class="form-actions"><button class="cta form-save" type="submit">SAVE SITE DESIGN ↗</button><button class="cancel-button" id="site-settings-reset" type="button">RESET DESIGN</button></div><p class="form-status" id="site-settings-status" role="status"></p></form></section>
+<section class="admin-settings" id="admin-products">
+  <h3>Product manager</h3>
+  <p class="form-note">Create, edit, publish, feature or remove products. Product data is saved in Supabase.</p>
+  <form id="product-form">
+    <input type="hidden" id="product-id">
+    <div class="admin-settings-grid">
+      <label>Product title (English) *<input id="product-title-en" maxlength="100" required></label>
+      <label>Product title (Parsi)<input id="product-title-fa" maxlength="100" dir="rtl"></label>
+      <label>Product title (Japanese)<input id="product-title-ja" maxlength="100"></label>
+      <label>Category<input id="product-category" maxlength="60" placeholder="e.g. Design service"></label>
+      <label class="wide">Description (English)<textarea id="product-description-en" rows="2" maxlength="1000"></textarea></label>
+      <label class="wide">Description (Parsi)<textarea id="product-description-fa" rows="2" maxlength="1000" dir="rtl"></textarea></label>
+      <label class="wide">Description (Japanese)<textarea id="product-description-ja" rows="2" maxlength="1000"></textarea></label>
+      <label>Price<input id="product-price" type="number" min="0" step="0.01"></label>
+      <label>Currency<select id="product-currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="IRR">IRR</option></select></label>
+      <label class="wide">Image URLs (one URL per line)<textarea id="product-images" rows="3" placeholder="https://..."></textarea></label>
+      <label>Publication<select id="product-status"><option value="draft">Draft</option><option value="published">Published</option></select></label>
+      <label class="settings-toggle"><input id="product-featured" type="checkbox"> Featured product</label>
+    </div>
+    <div class="form-actions"><button class="cta form-save" type="submit">SAVE PRODUCT ↗</button><button class="cancel-button" id="product-cancel" type="button">CLEAR</button></div>
+    <p class="form-status" id="product-status-message" role="status"></p>
+  </form>
+  <div class="admin-list-wrap"><h3>Saved products</h3><div id="admin-product-list" class="admin-project-list"></div></div>
+</section>
+<form id="portfolio-form" hidden>
       <input type="hidden" id="project-id">
       <label for="project-title" data-page-i18n="projectTitleLabel">Project title (English) *</label><input id="project-title" maxlength="80" required placeholder="e.g. NOIR — Brand Identity">
       <label for="project-title-fa" data-page-i18n="projectTitleFaLabel">Project title (Persian, optional)</label><input id="project-title-fa" maxlength="80" dir="rtl">
