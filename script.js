@@ -53,16 +53,24 @@ async function loadSiteSettings() {
     if (error) throw error;
     const settings = data && data.settings ? data.settings : {};
     const background = settings.background || {};
+    const legacyBackground = settings.appearance && settings.appearance.backgroundImage;
+    const backgroundValue = background.type === "image" && background.value ? background.value : legacyBackground;
     const opacity = Number.isFinite(Number(settings.overlayOpacity)) ? Math.min(.92, Math.max(0, Number(settings.overlayOpacity))) : .68;
-    if (background.type === "image" && typeof background.value === "string" && background.value.trim()) {
-      const value = background.value.trim();
+    if (typeof backgroundValue === "string" && backgroundValue.trim() && /^https:\/\//i.test(backgroundValue.trim())) {
+      const value = backgroundValue.trim();
       if (/^(https:\/\/|\/)/i.test(value)) {
         document.body.style.backgroundImage = 'linear-gradient(rgba(0,0,0,' + opacity + '),rgba(0,0,0,' + Math.min(.96, opacity + .1) + ')),url("' + value.replace(/["\\\\]/g, "") + '")';
       }
     } else if (window.katanaOriginalBackgroundUrl) {
       document.body.style.backgroundImage = 'linear-gradient(rgba(0,0,0,' + opacity + '),rgba(0,0,0,' + Math.min(.96, opacity + .1) + ')),url("' + window.katanaOriginalBackgroundUrl + '")';
     }
-    const contact = settings.contact || {};
+    const legacyProfile = settings.profile || {};
+    const contact = settings.contact || {
+      email: legacyProfile.email || "",
+      phones: [legacyProfile.phone1, legacyProfile.phone2, legacyProfile.phone3].filter(Boolean),
+      address: legacyProfile.address || "",
+      socials: { instagram: legacyProfile.instagram || "", whatsapp: legacyProfile.whatsapp || "", eitaa: legacyProfile.eitaa || "", rubika: legacyProfile.rubika || "", x: legacyProfile.twitter || "", facebook: legacyProfile.facebook || "", telegram: legacyProfile.telegram || "" }
+    };
     const email = String(contact.email || "").trim();
     const emailLink = document.querySelector(".email-contact");
     if (emailLink && email) emailLink.href = "mailto:" + email;
@@ -162,7 +170,7 @@ function setLanguage(language) {
         const title = pick(row, ["title","name","project_name","title_en","title_fa","title_ja"]) || ("Project " + (index + 1));
         const description = pick(row, ["description","summary","details","description_en","description_fa","description_ja"]);
         const category = pick(row, ["service_type","category","type","role"]) || "KATANA PROJECT";
-        const image = pick(row, ["image_url","cover_image","thumbnail","image","preview_url"]);
+        const image = pick(row, ["image_url","cover_image","thumbnail","image","preview_url"]) || (Array.isArray(row.images) ? row.images.find(value => typeof value === "string" && /^https:\/\//i.test(value)) || "" : "");
         const card = document.createElement("article");
         card.className = "project";
         if (image && /^https:\/\//i.test(image)) {
@@ -220,7 +228,18 @@ function setLanguage(language) {
     option.setAttribute("aria-checked", String(selected));
   });
   try { localStorage.setItem("katana-language", lang); } catch (_) {}
-  document.title = lang === "fa" ? "KATANA — استودیوی خلاقیت" : lang === "ja" ? "KATANA — クリエイティブスタジオ" : "KATANA — Creative Studio";
+  const seo = {
+    fa: { title: "KATANA — استودیوی طراحی و هویت بصری", description: "استودیوی مستقل KATANA؛ طراحی لوگو، هویت بصری برند، طراحی وب‌سایت، بنر و بسته‌بندی با رویکردی دقیق و حرفه‌ای." },
+    en: { title: "KATANA — Brand Identity & Creative Design Studio", description: "KATANA is an independent creative studio for brand identity, logo design, websites, banners and packaging." },
+    ja: { title: "KATANA — ブランディング・デザインスタジオ", description: "KATANAはロゴ、ブランドアイデンティティ、ウェブサイト、バナー、パッケージを手がける独立系デザインスタジオです。" }
+  }[lang];
+  document.title = seo.title;
+  const descriptionMeta = document.querySelector('meta[name="description"]');
+  if (descriptionMeta) descriptionMeta.content = seo.description;
+  const ogTitle = document.querySelector('meta[property="og:title"]');
+  if (ogTitle) ogTitle.content = seo.title;
+  const ogDescription = document.querySelector('meta[property="og:description"]');
+  if (ogDescription) ogDescription.content = seo.description;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -274,10 +293,20 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("click", event => { if (!moreWrap.contains(event.target)) closeMoreMenu(); });
     document.addEventListener("keydown", event => { if (event.key === "Escape") closeMoreMenu(); });
   }
-  let savedLanguage = "en";
-  try { savedLanguage = localStorage.getItem("katana-language") || "en"; } catch (_) {}
-  loadBundledBackground().then(loadSiteSettings);
+  let savedLanguage = "fa";
+  let hasSavedLanguage = false;
+  try { const stored = localStorage.getItem("katana-language"); if (stored) { savedLanguage = stored; hasSavedLanguage = true; } } catch (_) {}
   setLanguage(savedLanguage);
+  loadBundledBackground().then(async () => {
+    await loadSiteSettings();
+    if (!hasSavedLanguage) {
+      try {
+        const { data } = await window.katanaSupabase.from("site_settings").select("settings").eq("id", true).maybeSingle();
+        const preferred = data && data.settings && data.settings.default_language;
+        if (preferred && translations[preferred]) setLanguage(preferred);
+      } catch (_) {}
+    }
+  });
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener("click", event => {
       const target = document.querySelector(link.getAttribute("href"));
