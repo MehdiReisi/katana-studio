@@ -29,7 +29,7 @@
   <title>KATANA Studio | Brand Identity & Web Design</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=katana-language-toolbar-1">
+  <link rel="stylesheet" href="style.css?v=20261209-recovery-1">
 </head>
 <body>
 <header>
@@ -37,7 +37,19 @@
   <nav aria-label="Main navigation">
     <a href="#profile" data-page-i18n="navProfile">Profile</a><a href="#about" data-page-i18n="navAbout">About</a><a href="#services" data-page-i18n="navServices">Services</a><a href="#work" data-page-i18n="navWork">Work</a><a href="#contact" data-page-i18n="navContact">Contact</a>
   </nav>
-  <div class="header-tools"><button class="settings-trigger" id="settings-trigger" type="button" aria-label="Open site settings" aria-expanded="false" aria-controls="site-settings">⋮</button></div>
+  <div class="header-tools">
+    <div class="language-wrap" id="language-picker">
+      <button class="language-trigger" id="language-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="language-menu">
+        <span class="language-current" id="language-current"><span class="language-flag" aria-hidden="true">🇬🇧</span><span>English</span></span><span class="language-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <div class="language-menu" id="language-menu" role="menu" aria-label="Select language" hidden>
+        <button type="button" class="language-option" role="menuitemradio" aria-checked="false" data-header-language="fa"><span class="language-flag" aria-hidden="true">🇮🇷</span><span>پارسی</span><span class="language-check" aria-hidden="true">✓</span></button>
+        <button type="button" class="language-option" role="menuitemradio" aria-checked="false" data-header-language="en"><span class="language-flag" aria-hidden="true">🇬🇧</span><span>English</span><span class="language-check" aria-hidden="true">✓</span></button>
+        <button type="button" class="language-option" role="menuitemradio" aria-checked="false" data-header-language="ja"><span class="language-flag" aria-hidden="true">🇯🇵</span><span>日本語</span><span class="language-check" aria-hidden="true">✓</span></button>
+      </div>
+    </div>
+    <button class="settings-trigger" id="settings-trigger" type="button" aria-label="Open site settings" aria-expanded="false" aria-controls="site-settings">⋮</button>
+  </div>
 </header>
 <main>
 <section class="hero">
@@ -98,7 +110,7 @@
     <button class="settings-link settings-action" id="settings-admin" type="button" data-i18n="adminLink">Portfolio manager ↗</button>
     <button class="settings-link settings-action" id="settings-admin-login" type="button" data-i18n="adminLoginLink">Administrator sign-in / account ↗</button>
   </div>
-  <div class="settings-group"><h3 data-i18n="languageSettings">Language</h3><div class="settings-choice"><button type="button" data-language="fa">فارسی</button><button type="button" data-language="en">English</button><button type="button" data-language="ja">日本語</button><button type="button" data-language="ko">한국어</button><button type="button" data-language="ar">العربية</button><button type="button" data-language="hi">हिन्दी</button><button type="button" data-language="es">Español</button><button type="button" data-language="fr">Français</button><button type="button" data-language="ru">Русский</button><button type="button" data-language="sv">Svenska</button><button type="button" data-language="zh">中文</button><button type="button" data-language="de">Deutsch</button><button type="button" data-language="he">עברית</button></div></div>
+  <div class="settings-group"><h3 data-i18n="languageSettings">Language</h3><div class="settings-choice"><button type="button" data-language="fa">🇮🇷 پارسی</button><button type="button" data-language="en">🇬🇧 English</button><button type="button" data-language="ja">🇯🇵 日本語</button></div></div>
   <div class="settings-group"><h3 data-i18n="appearance">Appearance</h3>
     <label class="settings-label" for="setting-accent" data-i18n="accentColor">Accent color</label><select id="setting-accent"><option value="#c62828">Katana red</option><option value="#0c9e9e">Teal</option><option value="#b28a55">Warm gold</option><option value="#777777">Graphite</option></select>
     <label class="settings-label" for="setting-density" data-i18n="textSize">Text size</label><select id="setting-density"><option value="1">Default</option><option value="1.08">Large</option><option value="1.16">Extra large</option></select>
