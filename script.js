@@ -174,6 +174,7 @@ function setLanguage(language) {
 
   // Load published portfolio entries from Supabase (public-read RLS policy required).
   async function loadPortfolio() {
+    const requestedLanguage = lang;
     const list = document.getElementById("portfolio-list");
     if (!window.katanaSupabase || !list) return;
     try {
@@ -184,14 +185,14 @@ function setLanguage(language) {
         .order("sort_order", { ascending: true })
         .limit(24);
       if (error) throw error;
+      if (document.documentElement.lang !== requestedLanguage) return;
       if (!Array.isArray(data) || data.length === 0) {
         const emptyText = { fa: "نمونه‌کارهای جدید به‌زودی در این بخش منتشر می‌شوند.", en: "New projects will be showcased here soon.", ja: "新しい制作実績を近日中に公開します。" }[document.documentElement.lang] || "New projects will be showcased here soon.";
         const empty = document.createElement("p"); empty.className = "portfolio-status"; empty.textContent = emptyText;
         list.replaceChildren(empty);
         return;
       }
-      const lang = document.documentElement.lang || "en";
-      if (lang !== document.documentElement.lang) return;
+      const lang = requestedLanguage;
       const pick = (row, keys) => {
         for (const key of keys) {
           const value = row[key];
