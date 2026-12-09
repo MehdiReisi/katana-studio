@@ -51,7 +51,7 @@ footer{padding:32px 10%;display:flex;justify-content:space-between;gap:16px;flex
 /* Original KATANA artwork — keep the supplied image unchanged */
 body{
   background-color:#080808;
-  background-image:linear-gradient(rgba(0,0,0,.68),rgba(0,0,0,.78)),url("assets/katana-background.webp");
+  background-image:linear-gradient(rgba(0,0,0,.68),rgba(0,0,0,.78));
   background-position:center top;
   background-size:cover;
   background-repeat:no-repeat;
