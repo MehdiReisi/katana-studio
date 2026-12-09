@@ -28,7 +28,7 @@ nav{display:flex;gap:35px;font-size:12px;letter-spacing:2px}nav a:hover{color:va
 .project-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72}
 .project-copy{position:relative;padding:30px;background:linear-gradient(transparent,rgba(0,0,0,.9));min-height:145px;display:flex;flex-direction:column;justify-content:flex-end}
 .project h3{font-size:clamp(19px,3vw,27px);margin-top:12px}.project-copy p{color:#bbb;font-size:12px;line-height:1.7;margin-top:8px}
-.portfolio-empty{color:#888;padding:30px 0}.contact{background:#171717;text-align:center}.contact p{color:#999;margin-top:15px;line-height:1.8}
+.portfolio-empty{color:#888;padding:30px 0}.location{background:#111}.location h2{max-width:850px}.location p{color:#999;margin-top:15px;line-height:1.9;font-size:14px}.contact{background:#171717;text-align:center}.contact p{color:#999;margin-top:15px;line-height:1.8}
 footer{padding:35px 10%;display:flex;justify-content:space-between;color:#777;font-size:11px;letter-spacing:2px}
 .reveal{opacity:0;transform:translateY(25px);transition:.7s ease}.reveal.visible{opacity:1;transform:translateY(0)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
