@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261209-3">
+  <link rel="stylesheet" href="style.css?v=20261209-4">
 </head>
 <body>
 <header>
@@ -32,6 +32,10 @@
       <button type="button" class="language-option" role="menuitemradio" aria-checked="false" data-language="en"><span class="language-flag" aria-hidden="true">🇬🇧</span><span>English</span><span class="language-check" aria-hidden="true">✓</span></button>
       <button type="button" class="language-option" role="menuitemradio" aria-checked="false" data-language="ja"><span class="language-flag" aria-hidden="true">🇯🇵</span><span>日本語</span><span class="language-check" aria-hidden="true">✓</span></button>
     </div>
+  </div>
+  <div class="site-more" id="site-more">
+    <button class="more-trigger" id="more-trigger" type="button" aria-label="More options" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">⋮</button>
+    <div class="more-menu" id="more-menu" hidden><a href="admin.html" data-i18n="adminLink">مدیریت سایت</a></div>
   </div>
 </header>
 <main>
@@ -83,6 +87,6 @@
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="script.js?v=20261209-3"></script>
+<script src="script.js?v=20261209-4"></script>
 </body>
 </html>
