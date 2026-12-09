@@ -296,3 +296,16 @@ header{position:relative;z-index:30}
   .hero-content{max-width:88%;padding:11px}
   .hero h1{font-size:29px!important}
 }
+
+
+/* Keep admin access and the three-dot control visible in every header layout */
+.header-tools{display:flex!important;align-items:center!important;gap:10px!important;flex:0 0 auto!important;visibility:visible!important}
+.header-admin-link{display:inline-flex!important;align-items:center;justify-content:center;min-height:40px;padding:0 13px;border:1px solid #6b2929;background:#171111;color:#f5f3ef;font-size:12px;white-space:nowrap;cursor:pointer}
+.header-admin-link:hover{border-color:var(--red);color:var(--red)}
+.settings-trigger{display:grid!important;visibility:visible!important;opacity:1!important;position:relative;z-index:50;flex:0 0 44px}
+@media(max-width:700px){
+ header{padding:0 4%!important;gap:8px!important}
+ .header-tools{gap:6px!important}
+ .header-admin-link{min-height:38px;padding:0 9px;font-size:11px}
+ .settings-trigger{width:40px;height:40px;flex-basis:40px;font-size:25px}
+}
