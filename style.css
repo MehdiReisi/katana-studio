@@ -194,3 +194,12 @@ html[lang="ja"] .hero-content,html[lang="ko"] .hero-content{font-family:'Noto Sa
  html[lang="fa"] .hero-description{font-size:12px;line-height:2}
  .eyebrow{font-size:9px;margin-bottom:12px}
 }
+
+
+/* Keep the three-dot settings menu at the outer edge of the mobile header */
+@media(max-width:900px){
+  header{direction:ltr}
+  .header-tools{direction:rtl;display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-left:auto}
+  .settings-trigger{order:0;flex:0 0 42px}
+  #site-language{order:1}
+}
