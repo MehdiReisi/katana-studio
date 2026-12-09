@@ -29,6 +29,60 @@ const translations = {
   }
 };
 
+
+async function loadBundledBackground() {
+  try {
+    const response = await fetch("assets/katana-background.webp.b64", { cache: "force-cache" });
+    if (!response.ok) throw new Error("Background asset request failed: " + response.status);
+    const encoded = (await response.text()).trim();
+    const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+    const imageUrl = URL.createObjectURL(new Blob([bytes], { type: "image/webp" }));
+    document.body.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.68),rgba(0,0,0,.78)),url("' + imageUrl + '")';
+    console.info("KATANA: original rose background loaded.");
+  } catch (error) {
+    console.error("KATANA background load failed:", error);
+  }
+}
+
+async function loadSiteSettings() {
+  if (!window.katanaSupabase) return;
+  try {
+    const { data, error } = await window.katanaSupabase
+      .from("site_settings").select("settings").eq("id", true).maybeSingle();
+    if (error) throw error;
+    const settings = data && data.settings ? data.settings : {};
+    const background = settings.background || {};
+    if (background.type === "image" && typeof background.value === "string" && background.value.trim()) {
+      const value = background.value.trim();
+      if (/^(https:\/\/|\/)/i.test(value)) {
+        document.body.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.68),rgba(0,0,0,.78)),url("' + value.replace(/["\\\\]/g, "") + '")';
+      }
+    }
+  } catch (error) {
+    console.error("KATANA site settings load failed:", error);
+  }
+}
+
+async function loadPublishedContent(language) {
+  if (!window.katanaSupabase) return;
+  try {
+    const { data, error } = await window.katanaSupabase
+      .from("site_content").select("content_key,title,body").eq("status", "published").order("sort_order", { ascending: true });
+    if (error) throw error;
+    (data || []).forEach(row => {
+      const node = Array.from(document.querySelectorAll("[data-i18n]"))
+        .find(element => element.dataset.i18n === row.content_key);
+      if (!node) return;
+      const title = row.title && (row.title[language] || row.title.en || row.title.fa || row.title.ja);
+      const body = row.body && (row.body[language] || row.body.en || row.body.fa || row.body.ja);
+      const value = typeof body === "string" && body.trim() ? body : title;
+      if (typeof value === "string" && value.trim()) node.textContent = value;
+    });
+  } catch (error) {
+    console.error("KATANA published content load failed:", error);
+  }
+}
+
 function setLanguage(language) {
   const lang = translations[language] ? language : "en";
   const dict = translations[lang];
@@ -114,6 +168,7 @@ function setLanguage(language) {
     }
   }
   loadPortfolio();
+  loadPublishedContent(lang);
 
   const selector = document.getElementById("language-select");
   if (selector) selector.value = lang;
@@ -131,6 +186,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const selector = document.getElementById("language-select");
   let savedLanguage = "en";
   try { savedLanguage = localStorage.getItem("katana-language") || "en"; } catch (_) {}
+  loadBundledBackground();
+  loadSiteSettings();
   setLanguage(savedLanguage);
   if (selector) selector.addEventListener("change", event => setLanguage(event.target.value));
 
