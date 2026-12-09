@@ -44,3 +44,17 @@ jobs:
           if not all(checks.values()):
               raise SystemExit(1)
           PY
+
+      - name: Validate JavaScript syntax
+        run: |
+          node --check script.js
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("admin.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
+          if not scripts:
+              raise SystemExit("No inline admin script found")
+          Path("/tmp/katana-admin-inline.js").write_text(scripts[-1], encoding="utf-8")
+          PY
+          node --check /tmp/katana-admin-inline.js
