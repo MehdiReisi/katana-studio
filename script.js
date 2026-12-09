@@ -6,7 +6,7 @@ const translations = {
     heroDescription:"We build powerful digital experiences. Strategic thinking, refined aesthetics, and precision in every detail.",heroCta:"START A PROJECT ↗",
     aboutLabel:"01 / WHO WE ARE",aboutTitle:"Beyond ordinary.",aboutText:"KATANA is an independent creative studio focused on digital design and modern brand experiences. We believe great design is not just about appearance. It is about clarity, purpose, and impact.",
     servicesLabel:"02 / WHAT WE DO",servicesTitle:"Our expertise.",service1Title:"Brand Identity",service1Text:"Distinctive visual identities, logos and brand systems.",service2Title:"Digital Design",service2Text:"Modern websites and intuitive digital experiences.",service3Title:"Creative Design",service3Text:"Banners, packaging and visual content with purpose.",
-    workLabel:"03 / SELECTED WORK",workTitle:"Selected projects.",projectType1:"CONCEPT PROJECT / 001",project1Title:"NOIR — Digital Experience",projectType2:"CONCEPT PROJECT / 002",project2Title:"ZENITH — Brand Identity",
+    workLabel:"03 / SELECTED WORK",workTitle:"Selected projects.",productsLabel:"04 / FEATURED SERVICES",productsTitle:"Services & offerings.",projectType1:"CONCEPT PROJECT / 001",project1Title:"NOIR — Digital Experience",projectType2:"CONCEPT PROJECT / 002",project2Title:"ZENITH — Brand Identity",
     contactLabel:"05 / GET IN TOUCH",contactTitle:"Let's create<br>something great.",contactText:"Have a project in mind? Let's make it happen.",contactCta:"CONTACT THE STUDIO ↗",footerStudio:"CREATIVE STUDIO",footerRights:"CRAFTED WITH PRECISION © ",adminLink:"مدیریت سایت"
   },
   fa: {
@@ -15,7 +15,7 @@ const translations = {
     heroDescription:"تجربه‌های دیجیتال قدرتمند می‌سازیم؛ با تفکر راهبردی، زیبایی‌شناسی دقیق و توجه به جزئیات.",heroCta:"شروع یک پروژه ↗",
     aboutLabel:"۰۱ / درباره ما",aboutTitle:"فراتر از معمول.",aboutText:"KATANA یک استودیوی مستقل خلاقیت است که بر طراحی دیجیتال و تجربه‌های نوین برند تمرکز دارد. از نگاه ما طراحی عالی فقط ظاهر زیبا نیست؛ بلکه شفافیت، هدف و تأثیرگذاری است.",
     servicesLabel:"۰۲ / خدمات ما",servicesTitle:"حوزه تخصص ما.",service1Title:"هویت بصری برند",service1Text:"طراحی هویت بصری متمایز، لوگو و سیستم یکپارچه برند.",service2Title:"طراحی دیجیتال",service2Text:"وب‌سایت‌های مدرن و تجربه‌های دیجیتال کاربرپسند.",service3Title:"طراحی خلاق",service3Text:"بنر، بسته‌بندی و محتوای بصری هدفمند.",
-    workLabel:"۰۳ / آثار منتخب",workTitle:"پروژه‌های منتخب.",projectType1:"پروژه مفهومی / ۰۰۱",project1Title:"NOIR — تجربه دیجیتال",projectType2:"پروژه مفهومی / ۰۰۲",project2Title:"ZENITH — هویت بصری",
+    workLabel:"۰۳ / آثار منتخب",workTitle:"پروژه‌های منتخب.",productsLabel:"۰۴ / خدمات و پیشنهادها",productsTitle:"خدمات منتخب KATANA.",projectType1:"پروژه مفهومی / ۰۰۱",project1Title:"NOIR — تجربه دیجیتال",projectType2:"پروژه مفهومی / ۰۰۲",project2Title:"ZENITH — هویت بصری",
     contactLabel:"۰۵ / ارتباط با ما",contactTitle:"بیایید اثری<br>ماندگار خلق کنیم.",contactText:"پروژه‌ای در ذهن دارید؟ بیایید آن را اجرا کنیم.",contactCta:"ارتباط با استودیو ↗",footerStudio:"استودیوی خلاقیت",footerRights:"ساخته‌شده با دقت © ",adminLink:"مدیریت سایت"
   },
   ja: {
@@ -104,6 +104,39 @@ async function loadSiteSettings() {
     console.error("KATANA site settings load failed:", error);
   }
 }
+async function loadPublishedProducts(language) {
+  const section=document.getElementById("products-section");
+  const list=document.getElementById("products-list");
+  if(!section||!list||!window.katanaSupabase) return;
+  try{
+    const {data,error}=await window.katanaSupabase.from("products")
+      .select("slug,title,description,category,price,currency,images,is_featured,sort_order")
+      .eq("status","published").order("sort_order",{ascending:true}).limit(18);
+    if(error) throw error;
+    if(!Array.isArray(data)||data.length===0){section.hidden=true;list.replaceChildren();return;}
+    list.replaceChildren();
+    data.forEach((row,index)=>{
+      const pick=value=>{
+        if(typeof value==="string") return value.trim();
+        if(value&&typeof value==="object") return String(value[language]||value.en||value.fa||value.ja||"").trim();
+        return "";
+      };
+      const title=pick(row.title)||("KATANA "+(index+1));
+      const description=pick(row.description);
+      const category=pick(row.category);
+      const card=document.createElement("article");card.className="public-product-card";
+      const image=Array.isArray(row.images)?row.images.find(x=>typeof x==="string"&&/^https:\/\//i.test(x)):"";
+      if(image){const img=document.createElement("img");img.src=image;img.alt=title;img.loading="lazy";card.appendChild(img);}
+      if(category){const label=document.createElement("span");label.className="product-category";label.textContent=category;card.appendChild(label);}
+      const heading=document.createElement("h3");heading.textContent=title;card.appendChild(heading);
+      if(description){const p=document.createElement("p");p.textContent=description;card.appendChild(p);}
+      if(row.price!==null&&row.price!==undefined){const price=document.createElement("div");price.className="product-price";price.textContent=Number(row.price).toLocaleString(language==="fa"?"fa-IR":language==="ja"?"ja-JP":"en-US")+" "+String(row.currency||"");card.appendChild(price);}
+      list.appendChild(card);
+    });
+    section.hidden=false;
+  }catch(error){console.error("KATANA products load failed:",error);section.hidden=true;}
+}
+
 async function loadPublishedContent(language) {
   if (!window.katanaSupabase) return;
   try {
@@ -211,6 +244,7 @@ function setLanguage(language) {
     }
   }
   loadPortfolio();
+  loadPublishedProducts(lang);
   loadPublishedContent(lang);
 
   const picker = document.getElementById("language-picker");
