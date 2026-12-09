@@ -289,7 +289,21 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   try{
     if(!window.supabase||!CONFIG.supabaseUrl||!CONFIG.supabaseKey)throw new Error("Supabase configuration is missing.");
-    client=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey);
+    client=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey,{
+      auth:{
+        persistSession:true,
+        autoRefreshToken:true,
+        detectSessionInUrl:true,
+        storage:window.localStorage,
+        storageKey:"katana-studio-admin-auth"
+      }
+    });
+    client.auth.onAuthStateChange((event)=>{
+      if(event==="SIGNED_OUT"){
+        showLogin();
+        $("auth-status").textContent="You have signed out. Sign in again to manage the studio.";
+      }
+    });
     const header=document.querySelector("header"),lang=document.createElement("select");lang.id="site-language";lang.setAttribute("aria-label","Language");lang.innerHTML='<option value="fa">فارسی</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="fr">Français</option><option value="ru">Русский</option><option value="sv">Svenska</option><option value="zh">中文</option><option value="de">Deutsch</option><option value="he">עברית</option>';lang.value=language;lang.style.cssText="background:#111;color:#eee;border:1px solid #444;padding:8px;max-width:100px";lang.addEventListener("change",()=>setLanguage(lang.value));header.querySelector(".header-tools").appendChild(lang);
     setLanguage(language);await loadSiteSettings();await loadProjects();await refreshSession();
   }catch(err){console.error("KATANA initialization:",err);$("portfolio-empty").hidden=false;$("portfolio-empty").textContent="Portfolio connection unavailable. Please refresh later.";}
