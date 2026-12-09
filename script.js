@@ -253,7 +253,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   $("product-cancel").addEventListener("click",resetProductForm);
   $("product-form").addEventListener("submit",async e=>{
-    e.preventDefault();const b=$('#product-form [type="submit"]');b.disabled=true;$("product-status-message").textContent="Saving product…";
+    e.preventDefault();const b=document.querySelector('#product-form [type="submit"]');b.disabled=true;$("product-status-message").textContent="Saving product…";
     try{
       const titleEn=$("product-title-en").value.trim();if(!titleEn)throw new Error("Enter the English product title.");
       const category=$("product-category").value.trim()||"Other";
