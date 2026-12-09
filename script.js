@@ -40,10 +40,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function slugify(v){return String(v).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||("project-"+Date.now());}
   function setStatus(v){$("form-status").textContent=v||"";}
+  const localizedBrand={fa:"کاتانا",en:"KATANA",ja:"カタナ",ko:"카타나",ar:"كاتانا",hi:"कटाना",es:"KATANA",fr:"KATANA",ru:"КАТАНА",sv:"KATANA"};
   function setLanguage(lang){
     language=labels[lang]?lang:"en";localStorage.setItem("katana_language",language);
     if(typeof translateSettings==="function")translateSettings();
     document.documentElement.lang=language;document.documentElement.dir=(language==="fa"||language==="ar")?"rtl":"ltr";
+    const localizedLogo=$("localized-brand");if(localizedLogo){localizedLogo.textContent=localizedBrand[language]||"KATANA";localizedLogo.lang=language;localizedLogo.dir=(language==="fa"||language==="ar")?"rtl":"ltr";}
     document.title=pageText[language].pageTitle;document.querySelector('meta[name="description"]').setAttribute("content",pageText[language].metaDescription);
     document.querySelectorAll("[data-page-i18n]").forEach(el=>{const key=el.dataset.pageI18n;const value=pageText[language][key];if(typeof value==="string")el.textContent=value;});
     document.querySelector("nav").setAttribute("aria-label",language==="fa"?"ناوبری اصلی":language==="ja"?"メインナビゲーション":"Main navigation");
