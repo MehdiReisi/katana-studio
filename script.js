@@ -170,8 +170,20 @@ function setLanguage(language) {
   loadPortfolio();
   loadPublishedContent(lang);
 
-  const selector = document.getElementById("language-select");
-  if (selector) selector.value = lang;
+  const picker = document.getElementById("language-picker");
+  const current = document.getElementById("language-current");
+  const languageMeta = {
+    fa: { flag: "🇮🇷", label: "پارسی" },
+    en: { flag: "🇬🇧", label: "English" },
+    ja: { flag: "🇯🇵", label: "日本語" }
+  };
+  if (current && languageMeta[lang]) {
+    current.innerHTML = '<span class="language-flag" aria-hidden="true">' + languageMeta[lang].flag + '</span><span>' + languageMeta[lang].label + '</span>';
+  }
+  if (picker) picker.querySelectorAll(".language-option").forEach(option => {
+    const selected = option.dataset.language === lang;
+    option.setAttribute("aria-checked", String(selected));
+  });
   try { localStorage.setItem("katana-language", lang); } catch (_) {}
   document.title = lang === "fa" ? "KATANA — استودیوی خلاقیت" : lang === "ja" ? "KATANA — クリエイティブスタジオ" : "KATANA — Creative Studio";
 }
@@ -183,14 +195,38 @@ document.addEventListener("DOMContentLoaded", () => {
     console.info("KATANA: Supabase client initialized.");
   } else console.warn("KATANA: Supabase configuration unavailable.");
 
-  const selector = document.getElementById("language-select");
+  const picker = document.getElementById("language-picker");
+  const trigger = document.getElementById("language-trigger");
+  const menu = document.getElementById("language-menu");
+  const closeLanguageMenu = () => {
+    if (!trigger || !menu) return;
+    menu.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+  };
+  if (trigger && menu) {
+    trigger.addEventListener("click", () => {
+      const opening = menu.hidden;
+      menu.hidden = !opening;
+      trigger.setAttribute("aria-expanded", String(opening));
+    });
+    menu.querySelectorAll(".language-option").forEach(option => {
+      option.addEventListener("click", () => {
+        setLanguage(option.dataset.language);
+        closeLanguageMenu();
+      });
+    });
+    document.addEventListener("click", event => {
+      if (picker && !picker.contains(event.target)) closeLanguageMenu();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeLanguageMenu();
+    });
+  }
   let savedLanguage = "en";
   try { savedLanguage = localStorage.getItem("katana-language") || "en"; } catch (_) {}
   loadBundledBackground();
   loadSiteSettings();
   setLanguage(savedLanguage);
-  if (selector) selector.addEventListener("change", event => setLanguage(event.target.value));
-
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener("click", event => {
       const target = document.querySelector(link.getAttribute("href"));
