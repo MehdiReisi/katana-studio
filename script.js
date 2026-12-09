@@ -154,12 +154,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const locationSection=document.querySelector(".location");
     if(locationSection){
       locationSection.hidden=false;
-      const locationValue=String(p.address||"").trim(),mapQuery=locationValue||"KATANA Studio";
+      const locationValue="Manhattan Beach, California, USA",mapQuery=locationValue;
       const locationTitle=document.querySelector("[data-page-i18n='locationTitle']");
       const locationText=document.querySelector("[data-page-i18n='locationText']");
       const mapFrame=$("location-map-frame"),mapLink=$("location-map-link"),encoded=encodeURIComponent(mapQuery);
-      if(locationTitle)locationTitle.textContent=locationValue||(language==="fa"?"نقشه و موقعیت استودیو":language==="ja"?"スタジオの所在地":"Studio location");
-      if(locationText)locationText.textContent=locationValue||(language==="fa"?"برای نمایش موقعیت دقیق، آدرس را از پنل مدیریت ثبت کنید.":language==="ja"?"正確な場所を表示するには、管理画面で住所を登録してください。":"Add the studio address in the admin panel to show the exact location.");
+      if(locationTitle)locationTitle.textContent=language==="fa"?"منهتن بیچ، کالیفرنیا":language==="ja"?"カリフォルニア州マンハッタンビーチ":language==="ko"?"캘리포니아 맨해튼 비치":"Manhattan Beach, California";
+      if(locationText)locationText.textContent=language==="fa"?"استودیو KATANA — منهتن بیچ، کالیفرنیا، ایالات متحده.":language==="ja"?"KATANA Studio — アメリカ合衆国カリフォルニア州マンハッタンビーチ。":"KATANA Studio — Manhattan Beach, California, United States.";
       if(mapFrame){mapFrame.src="https://maps.google.com/maps?q="+encoded+"&t=&z=13&ie=UTF8&iwloc=&output=embed";mapFrame.title="Map: "+mapQuery;}
       if(mapLink)mapLink.href="https://www.google.com/maps/search/?api=1&query="+encoded;
     }
