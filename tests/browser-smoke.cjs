@@ -19,7 +19,7 @@ const assert = require("node:assert/strict");
       const url = request.url();
       let body = [];
       if (url.includes("/rest/v1/site_settings")) {
-        body = { settings: { default_language: "fa", background: { type: "original", value: "" }, appearance: {}, profile: {}, contact: {} } };
+        body = { settings: { default_language: "fa", background: { type: "original", value: "" }, appearance: {}, profile: { phone1: "+1234567890" }, contact: {} } };
       }
       return route.fulfill({ status: 200, contentType: "application/json",
         headers: { "access-control-allow-origin": "*", "content-range": "0-0/*" },
@@ -30,23 +30,28 @@ const assert = require("node:assert/strict");
     await page.waitForFunction(() => document.documentElement.lang === "fa");
     assert.equal(await page.locator("html").getAttribute("dir"), "rtl");
     assert.match(await page.title(), /KATANA/);
+    await page.waitForFunction(() => document.querySelector("#dynamic-contact-details")?.textContent.includes("تلفن 1"));
 
     await page.locator("#language-trigger").click();
     await page.locator('[data-language="ja"]').click();
     await page.waitForFunction(() => document.documentElement.lang === "ja");
     assert.equal(await page.locator("html").getAttribute("dir"), "ltr");
     assert.match(await page.title(), /KATANA/);
+    await page.waitForFunction(() => document.querySelector("#dynamic-contact-details")?.textContent.includes("電話 1"));
     assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"), /lang=ja/);
 
     await page.locator("#language-trigger").click();
     await page.locator('[data-language="en"]').click();
     await page.waitForFunction(() => document.documentElement.lang === "en");
+    await page.waitForFunction(() => document.querySelector("#dynamic-contact-details")?.textContent.includes("Phone 1"));
     assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"), /lang=en/);
 
     await page.locator("#more-trigger").click();
     assert.equal(await page.locator("#more-menu").isVisible(), true);
     assert.equal(await page.locator('#more-menu a[href="admin.html"]').count(), 1);
     assert.equal(await page.locator("#products-section").isHidden(), true);
+    const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    assert.equal(desktopOverflow, false, "Public page must not scroll horizontally on desktop");
 
     await page.setViewportSize({ width: 375, height: 812 });
     await page.waitForTimeout(150);
