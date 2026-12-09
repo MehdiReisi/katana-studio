@@ -52,17 +52,41 @@ async function loadSiteSettings() {
     if (error) throw error;
     const settings = data && data.settings ? data.settings : {};
     const background = settings.background || {};
+    const opacity = Number.isFinite(Number(settings.overlayOpacity)) ? Math.min(.92, Math.max(0, Number(settings.overlayOpacity))) : .68;
     if (background.type === "image" && typeof background.value === "string" && background.value.trim()) {
       const value = background.value.trim();
       if (/^(https:\/\/|\/)/i.test(value)) {
-        document.body.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.68),rgba(0,0,0,.78)),url("' + value.replace(/["\\\\]/g, "") + '")';
+        document.body.style.backgroundImage = 'linear-gradient(rgba(0,0,0,' + opacity + '),rgba(0,0,0,' + Math.min(.96, opacity + .1) + ')),url("' + value.replace(/["\\\\]/g, "") + '")';
       }
+    }
+    const contact = settings.contact || {};
+    const email = String(contact.email || "").trim();
+    const emailLink = document.querySelector(".email-contact");
+    if (emailLink && email) emailLink.href = "mailto:" + email;
+    const details = document.getElementById("dynamic-contact-details");
+    if (details) {
+      details.replaceChildren();
+      const addLine = (label, value, href) => {
+        if (!value) return;
+        const row = document.createElement("a");
+        row.className = "dynamic-contact-item";
+        row.textContent = label + ": " + value;
+        if (href) { row.href = href; if (/^https?:/i.test(href)) { row.target = "_blank"; row.rel = "noopener noreferrer"; } }
+        else row.removeAttribute("href");
+        details.appendChild(row);
+      };
+      (Array.isArray(contact.phones) ? contact.phones : []).forEach((phone, index) => addLine("Phone " + (index + 1), String(phone || "").trim(), phone ? "tel:" + String(phone).replace(/[^+0-9]/g, "") : ""));
+      addLine("Address", String(contact.address || "").trim(), "");
+      const socials = contact.socials || {};
+      [["Instagram","instagram"],["WhatsApp","whatsapp"],["Eitaa","eitaa"],["Rubika","rubika"],["X","x"],["Facebook","facebook"],["Telegram","telegram"]].forEach(([label,key]) => {
+        const value = String(socials[key] || "").trim();
+        if (value) addLine(label, value.replace(/^https?:\/\//i, ""), /^https?:\/\//i.test(value) ? value : "");
+      });
     }
   } catch (error) {
     console.error("KATANA site settings load failed:", error);
   }
 }
-
 async function loadPublishedContent(language) {
   if (!window.katanaSupabase) return;
   try {
@@ -102,7 +126,9 @@ function setLanguage(language) {
     try {
       const { data, error } = await window.katanaSupabase
         .from("portfolio")
-        .select("*")
+        .select("slug,title,description,category,cover_image,images,is_featured,status,sort_order")
+        .eq("status", "published")
+        .order("sort_order", { ascending: true })
         .limit(24);
       if (error) throw error;
       if (!Array.isArray(data) || data.length === 0) {
