@@ -278,3 +278,21 @@ header{position:relative;z-index:30}
 .language-check{margin-inline-start:auto;color:var(--red);opacity:0}
 .language-option[aria-checked="true"] .language-check{opacity:1}
 @media(max-width:700px){header{padding:0 5%;gap:8px}.header-tools{gap:7px}.language-trigger{min-width:105px;padding:8px 8px;font-size:11px}.language-menu{width:165px}.settings-trigger{flex:0 0 40px}}
+
+
+/* Final responsive composition: keep the artwork dominant on narrow screens */
+.hero{background-position:center center!important}
+.hero-content{width:100%;max-width:720px}
+@media(max-width:700px){
+  .hero{min-height:min(680px,calc(100svh - 68px));padding:34px 5% 42px;background-position:center center!important}
+  .hero-content{width:100%;max-width:82%;margin-inline-start:auto;padding:14px 15px;background:rgba(0,0,0,.28);border-inline-start:1px solid rgba(198,40,40,.55)}
+  .hero h1{font-size:clamp(30px,7.2vw,43px)!important;line-height:1.35!important;letter-spacing:0!important}
+  html[lang="fa"] .hero h1{font-size:clamp(29px,7vw,41px)!important;line-height:1.55!important}
+  .hero-description{font-size:12px!important;line-height:1.95!important;margin-top:14px!important}
+  .eyebrow{font-size:9px;letter-spacing:1.5px;margin-bottom:12px}
+  .cta{margin-top:20px;padding:13px 17px;font-size:11px}
+}
+@media(max-width:380px){
+  .hero-content{max-width:88%;padding:11px}
+  .hero h1{font-size:29px!important}
+}
