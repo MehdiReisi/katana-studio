@@ -138,7 +138,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const avatar=$("profile-avatar");if(p.avatar){avatar.src=p.avatar;avatar.hidden=false;}else{avatar.hidden=true;avatar.removeAttribute("src");}
     const entries=[];
     const addLink=(label,mark,url)=>{if(url){const safeUrl=safe(url);entries.push('<a class="contact-chip" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"><span class="contact-mark">'+mark+'</span><span>'+label+'</span></a>');}};
-    const addPhone=(number)=>{if(number){const tel=String(number).replace(/[^+\\d]/g,"");entries.push('<a class="contact-chip" href="tel:'+safe(tel)+'"><span class="contact-mark">☎</span><span>'+safe(number)+'</span></a>');}};
+    const addPhone=(number)=>{if(number){const tel=String(number).replace(/[^+\d]/g,"");entries.push('<a class="contact-chip" href="tel:'+safe(tel)+'"><span class="contact-mark">☎</span><span>'+safe(number)+'</span></a>');}};
     addPhone(p.phone1);addPhone(p.phone2);addPhone(p.phone3);
     if(p.email)entries.push('<a class="contact-chip" href="mailto:'+safe(p.email)+'"><span class="contact-mark">✉</span><span>EMAIL</span></a>');
     addLink("TELEGRAM","➤",p.telegram);addLink("INSTAGRAM","◎",p.instagram);addLink("EITAA","E",p.eitaa);addLink("WHATSAPP","◉",p.whatsapp);addLink("RUBIKA","R",p.rubika);addLink("X / TWITTER","𝕏",p.twitter);addLink("FACEBOOK","f",p.facebook);addLink("YOUTUBE","▶",p.youtube);
