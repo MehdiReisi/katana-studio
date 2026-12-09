@@ -146,6 +146,21 @@
   </form>
   <div class="admin-list-wrap"><h3>Saved products</h3><div id="admin-product-list" class="admin-project-list"></div></div>
 </section>
+<section class="admin-settings" id="admin-content">
+  <h3>Multilingual page content</h3>
+  <p class="form-note">Edit any text field already used on the website. Each language is saved separately and published text updates the public page.</p>
+  <form id="content-form">
+    <input type="hidden" id="content-id">
+    <label class="settings-label" for="content-key">Website text field</label>
+    <select id="content-key"></select>
+    <div id="content-translations" class="admin-settings-grid"></div>
+    <label class="settings-label" for="content-status">Publication</label>
+    <select id="content-status"><option value="published">Published</option><option value="draft">Draft</option></select>
+    <div class="form-actions"><button class="cta form-save" type="submit">SAVE TRANSLATIONS ↗</button><button class="cancel-button" id="content-clear" type="button">CLEAR</button></div>
+    <p class="form-status" id="content-status-message" role="status"></p>
+  </form>
+  <div class="admin-list-wrap"><h3>Saved page text</h3><div id="admin-content-list" class="admin-project-list"></div></div>
+</section>
 <form id="portfolio-form" hidden>
       <input type="hidden" id="project-id">
       <label for="project-title" data-page-i18n="projectTitleLabel">Project title (English) *</label><input id="project-title" maxlength="80" required placeholder="e.g. NOIR — Brand Identity">
