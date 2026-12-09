@@ -49,7 +49,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.title=pageText[language].pageTitle;document.querySelector('meta[name="description"]').setAttribute("content",pageText[language].metaDescription);
     document.querySelectorAll("[data-page-i18n]").forEach(el=>{const key=el.dataset.pageI18n;const value=pageText[language][key];if(typeof value==="string")el.textContent=value;});
     document.querySelector("nav").setAttribute("aria-label",language==="fa"?"ناوبری اصلی":language==="ja"?"メインナビゲーション":"Main navigation");
-    const languageSelect=$("site-language");if(languageSelect)languageSelect.value=language;
+    const current=$("language-current");
+    if(current&&languageMeta[language])current.innerHTML='<span class="language-flag" aria-hidden="true">'+languageMeta[language].flag+'</span><span>'+languageMeta[language].name+'</span>';
+    if(languageMenu)languageMenu.querySelectorAll("[data-header-language]").forEach(button=>button.setAttribute("aria-checked",String(button.dataset.headerLanguage===language)));
     settingsTrigger.setAttribute("aria-label",language==="fa"?"باز کردن تنظیمات سایت":language==="ja"?"サイト設定を開く":"Open site settings");
     $("portfolio-filter").options[0].textContent=pageText[language].filterAll;render();if(typeof applySiteSettings==="function")applySiteSettings();
   }
@@ -101,6 +103,33 @@ document.addEventListener("DOMContentLoaded", async () => {
     settingsTrigger.setAttribute("aria-expanded","false");settingsBackdrop.hidden=true;
     if(modal.hidden)document.body.classList.remove("modal-open");settingsTrigger.focus();
   }
+  const languagePicker = $("language-picker");
+  const languageTrigger = $("language-trigger");
+  const languageMenu = $("language-menu");
+  const languageMeta = {
+    fa:{flag:"🇮🇷",name:"پارسی"},
+    en:{flag:"🇬🇧",name:"English"},
+    ja:{flag:"🇯🇵",name:"日本語"}
+  };
+  function closeLanguageMenu(){
+    if(!languageTrigger||!languageMenu)return;
+    languageMenu.hidden=true;
+    languageTrigger.setAttribute("aria-expanded","false");
+  }
+  if(languageTrigger&&languageMenu){
+    languageTrigger.addEventListener("click",()=>{
+      const opening=languageMenu.hidden;
+      languageMenu.hidden=!opening;
+      languageTrigger.setAttribute("aria-expanded",String(opening));
+    });
+    languageMenu.querySelectorAll("[data-header-language]").forEach(button=>button.addEventListener("click",()=>{
+      setLanguage(button.dataset.headerLanguage);
+      closeLanguageMenu();
+    }));
+    document.addEventListener("click",event=>{if(languagePicker&&!languagePicker.contains(event.target))closeLanguageMenu();});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape")closeLanguageMenu();});
+  }
+
   function translateSettings(){
     document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(settingText[language][key])el.textContent=settingText[language][key];});
     document.querySelectorAll("[data-language]").forEach(btn=>btn.classList.toggle("active",btn.dataset.language===language));
@@ -311,5 +340,20 @@ document.addEventListener("DOMContentLoaded", async () => {
       const id=$("project-id").value,q=id?await client.from("portfolio").update(payload).eq("id",id):await client.from("portfolio").insert(payload);if(q.error)throw q.error;resetForm();await loadProjects();setStatus("Saved successfully to Supabase.");
     }catch(err){setStatus(err.message||"Could not save project.");}finally{b.disabled=false;}
   });
+
+  async function restoreRoseBackground(){
+    try{
+      const response=await fetch("assets/katana-background.webp.b64?v=20261209-rose-1",{cache:"no-store"});
+      if(!response.ok)throw new Error("Background asset unavailable: "+response.status);
+      const encoded=(await response.text()).trim();
+      const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
+      const blobUrl=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}));
+      const hero=document.querySelector(".hero");
+      if(hero)hero.style.backgroundImage='linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.34)),url("'+blobUrl+'")';
+      console.info("KATANA original rose artwork restored.");
+    }catch(error){console.error("KATANA rose background could not be loaded:",error);}
+  }
+  restoreRoseBackground();
+
   console.log("KATANA Supabase portfolio initialized.");
 });
