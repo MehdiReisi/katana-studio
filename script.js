@@ -1,7 +1,7 @@
 // KATANA Studio — multilingual interface and Supabase foundation
 const translations = {
   en: {
-    navAbout:"About",navServices:"Services",navWork:"Work",navLocation:"Location",navContact:"Contact",languageLabel:"Language",locationLabel:"04 / OUR LOCATION",locationTitle:"Beverly Hills, California.",locationText:"KATANA Studio — Beverly Hills, California, United States.",locationDirections:"VIEW ON MAP ↗",
+    navAbout:"About",navServices:"Services",navWork:"Work",navProducts:"Offerings",navLocation:"Location",navContact:"Contact",languageLabel:"Language",locationLabel:"04 / OUR LOCATION",locationTitle:"Beverly Hills, California.",locationText:"KATANA Studio — Beverly Hills, California, United States.",locationDirections:"VIEW ON MAP ↗",
     eyebrow:"INDEPENDENT CREATIVE STUDIO",heroTitle:"DESIGN<br>WITH<br><span>PRECISION.</span>",
     heroDescription:"We build powerful digital experiences. Strategic thinking, refined aesthetics, and precision in every detail.",heroCta:"START A PROJECT ↗",
     aboutLabel:"01 / WHO WE ARE",aboutTitle:"Beyond ordinary.",aboutText:"KATANA is an independent creative studio focused on digital design and modern brand experiences. We believe great design is not just about appearance. It is about clarity, purpose, and impact.",
@@ -10,7 +10,7 @@ const translations = {
     contactLabel:"05 / GET IN TOUCH",contactTitle:"Let's create<br>something great.",contactText:"Have a project in mind? Let's make it happen.",contactCta:"CONTACT THE STUDIO ↗",footerStudio:"CREATIVE STUDIO",footerRights:"CRAFTED WITH PRECISION © ",adminLink:"مدیریت سایت"
   },
   fa: {
-    navAbout:"درباره ما",navServices:"خدمات",navWork:"نمونه‌کارها",navLocation:"موقعیت مکانی",navContact:"ارتباط",languageLabel:"زبان",locationLabel:"۰۴ / موقعیت استودیو",locationTitle:"بورلی هیلز، کالیفرنیا.",locationText:"استودیوی KATANA — بورلی هیلز، کالیفرنیا، ایالات متحده.",locationDirections:"نمایش روی نقشه ↗",
+    navAbout:"درباره ما",navServices:"خدمات",navWork:"نمونه‌کارها",navProducts:"خدمات ویژه",navLocation:"موقعیت مکانی",navContact:"ارتباط",languageLabel:"زبان",locationLabel:"۰۴ / موقعیت استودیو",locationTitle:"بورلی هیلز، کالیفرنیا.",locationText:"استودیوی KATANA — بورلی هیلز، کالیفرنیا، ایالات متحده.",locationDirections:"نمایش روی نقشه ↗",
     eyebrow:"استودیوی مستقل خلاقیت",heroTitle:"طراحی<br>با <br><span>دقت.</span>",
     heroDescription:"تجربه‌های دیجیتال قدرتمند می‌سازیم؛ با تفکر راهبردی، زیبایی‌شناسی دقیق و توجه به جزئیات.",heroCta:"شروع یک پروژه ↗",
     aboutLabel:"۰۱ / درباره ما",aboutTitle:"فراتر از معمول.",aboutText:"KATANA یک استودیوی مستقل خلاقیت است که بر طراحی دیجیتال و تجربه‌های نوین برند تمرکز دارد. از نگاه ما طراحی عالی فقط ظاهر زیبا نیست؛ بلکه شفافیت، هدف و تأثیرگذاری است.",
@@ -19,7 +19,7 @@ const translations = {
     contactLabel:"۰۵ / ارتباط با ما",contactTitle:"بیایید اثری<br>ماندگار خلق کنیم.",contactText:"پروژه‌ای در ذهن دارید؟ بیایید آن را اجرا کنیم.",contactCta:"ارتباط با استودیو ↗",footerStudio:"استودیوی خلاقیت",footerRights:"ساخته‌شده با دقت © ",adminLink:"مدیریت سایت"
   },
   ja: {
-    navAbout:"私たちについて",navServices:"サービス",navWork:"実績",navLocation:"所在地",navContact:"お問い合わせ",languageLabel:"言語",locationLabel:"04 / 所在地",locationTitle:"カリフォルニア州ビバリーヒルズ。",locationText:"KATANA Studio — アメリカ合衆国、カリフォルニア州ビバリーヒルズ。",locationDirections:"地図で見る ↗",
+    navAbout:"私たちについて",navServices:"サービス",navWork:"実績",navProducts:"サービス一覧",navLocation:"所在地",navContact:"お問い合わせ",languageLabel:"言語",locationLabel:"04 / 所在地",locationTitle:"カリフォルニア州ビバリーヒルズ。",locationText:"KATANA Studio — アメリカ合衆国、カリフォルニア州ビバリーヒルズ。",locationDirections:"地図で見る ↗",
     eyebrow:"独立系クリエイティブスタジオ",heroTitle:"精密な<br>デザインで<br><span>未来を創る。</span>",
     heroDescription:"戦略的な思考と洗練された美しさ、細部へのこだわりで力強いデジタル体験を創造します。",heroCta:"プロジェクトを始める ↗",
     aboutLabel:"01 / 私たちについて",aboutTitle:"常識を超えて。",aboutText:"KATANAはデジタルデザインと現代的なブランド体験に取り組む独立系クリエイティブスタジオです。優れたデザインは見た目だけでなく、明確さ、目的、そして影響力を生み出すものだと考えています。",
@@ -113,7 +113,7 @@ async function loadPublishedProducts(language) {
       .select("slug,title,description,category,price,currency,images,is_featured,sort_order")
       .eq("status","published").order("sort_order",{ascending:true}).limit(18);
     if(error) throw error;
-    if(!Array.isArray(data)||data.length===0){section.hidden=true;list.replaceChildren();return;}
+    if(!Array.isArray(data)||data.length===0){section.hidden=true;list.replaceChildren();const productsNav=document.getElementById("products-nav");if(productsNav)productsNav.hidden=true;return;}
     list.replaceChildren();
     data.forEach((row,index)=>{
       const pick=value=>{
@@ -134,7 +134,8 @@ async function loadPublishedProducts(language) {
       list.appendChild(card);
     });
     section.hidden=false;
-  }catch(error){console.error("KATANA products load failed:",error);section.hidden=true;}
+    const productsNav=document.getElementById("products-nav");if(productsNav)productsNav.hidden=false;
+  }catch(error){console.error("KATANA products load failed:",error);section.hidden=true;const productsNav=document.getElementById("products-nav");if(productsNav)productsNav.hidden=true;}
 }
 
 async function loadPublishedContent(language) {
@@ -182,7 +183,9 @@ function setLanguage(language) {
         .limit(24);
       if (error) throw error;
       if (!Array.isArray(data) || data.length === 0) {
-        list.innerHTML = '<p class="portfolio-status" data-i18n="portfolioEmpty">New projects will be showcased here soon.</p>';
+        const emptyText = { fa: "نمونه‌کارهای جدید به‌زودی در این بخش منتشر می‌شوند.", en: "New projects will be showcased here soon.", ja: "新しい制作実績を近日中に公開します。" }[document.documentElement.lang] || "New projects will be showcased here soon.";
+        const empty = document.createElement("p"); empty.className = "portfolio-status"; empty.textContent = emptyText;
+        list.replaceChildren(empty);
         return;
       }
       const lang = document.documentElement.lang || "en";
@@ -239,7 +242,7 @@ function setLanguage(language) {
       console.error("KATANA portfolio load failed:", error);
       const status = document.createElement("p");
       status.className = "portfolio-status";
-      status.textContent = "Portfolio is temporarily unavailable.";
+      status.textContent = ({fa:"بارگذاری نمونه‌کارها موقتاً ممکن نیست.",en:"Portfolio is temporarily unavailable.",ja:"実績を一時的に読み込めません。"}[document.documentElement.lang] || "Portfolio is temporarily unavailable.");
       list.replaceChildren(status);
     }
   }
