@@ -265,6 +265,19 @@ function setLanguage(language) {
     option.setAttribute("aria-checked", String(selected));
   });
   try { localStorage.setItem("katana-language", lang); } catch (_) {}
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set("lang", lang);
+    window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.href = url.origin + url.pathname + url.search;
+    ["fa","en","ja"].forEach(code => {
+      const alternate = document.querySelector('link[hreflang="' + code + '"]');
+      if (alternate) { const target = new URL(url.origin + url.pathname); target.searchParams.set("lang", code); alternate.href = target.href; }
+    });
+    const ogLocale = document.querySelector('meta[property="og:locale"]');
+    if (ogLocale) ogLocale.content = lang === "fa" ? "fa_IR" : lang === "ja" ? "ja_JP" : "en_US";
+  } catch (_) {}
   const seo = {
     fa: { title: "KATANA — استودیوی طراحی و هویت بصری", description: "استودیوی مستقل KATANA؛ طراحی لوگو، هویت بصری برند، طراحی وب‌سایت، بنر و بسته‌بندی با رویکردی دقیق و حرفه‌ای." },
     en: { title: "KATANA — Brand Identity & Creative Design Studio", description: "KATANA is an independent creative studio for brand identity, logo design, websites, banners and packaging." },
@@ -332,7 +345,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   let savedLanguage = "fa";
   let hasSavedLanguage = false;
-  try { const stored = localStorage.getItem("katana-language"); if (stored) { savedLanguage = stored; hasSavedLanguage = true; } } catch (_) {}
+  try {
+    const requested = new URLSearchParams(window.location.search).get("lang");
+    const stored = localStorage.getItem("katana-language");
+    if (translations[requested]) { savedLanguage = requested; hasSavedLanguage = true; }
+    else if (stored && translations[stored]) { savedLanguage = stored; hasSavedLanguage = true; }
+  } catch (_) {}
   setLanguage(savedLanguage);
   loadBundledBackground().then(async () => {
     await loadSiteSettings();
