@@ -23,14 +23,17 @@
     <a href="#location" data-i18n="navLocation">Location</a>
     <a href="#contact" data-i18n="navContact">Contact</a>
   </nav>
-  <label class="language-wrap">
-    <span class="sr-only" data-i18n="languageLabel">Language</span>
-    <select id="language-select" aria-label="Select language">
-      <option value="en">EN</option>
-      <option value="fa">FA</option>
-      <option value="ja">日本語</option>
-    </select>
-  </label>
+  <div class="language-wrap" id="language-picker">
+    <button class="language-trigger" id="language-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="language-menu">
+      <span class="language-current" id="language-current"><span class="language-flag" aria-hidden="true">🇬🇧</span><span>English</span></span>
+      <span class="language-chevron" aria-hidden="true">⌄</span>
+    </button>
+    <div class="language-menu" id="language-menu" role="menu" aria-label="Select language" hidden>
+      <button type="button" class="language-option" role="menuitemradio" aria-checked="false" data-language="fa"><span class="language-flag" aria-hidden="true">🇮🇷</span><span>پارسی</span><span class="language-check" aria-hidden="true">✓</span></button>
+      <button type="button" class="language-option" role="menuitemradio" aria-checked="false" data-language="en"><span class="language-flag" aria-hidden="true">🇬🇧</span><span>English</span><span class="language-check" aria-hidden="true">✓</span></button>
+      <button type="button" class="language-option" role="menuitemradio" aria-checked="false" data-language="ja"><span class="language-flag" aria-hidden="true">🇯🇵</span><span>日本語</span><span class="language-check" aria-hidden="true">✓</span></button>
+    </div>
+  </div>
 </header>
 <main>
 <section class="hero">
