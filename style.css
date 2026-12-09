@@ -352,3 +352,25 @@ html[lang="ko"] body,html[lang="ko"] .hero h1,html[lang="ko"] .hero-copy h1,html
 @media(max-width:380px){
   #site-language{width:104px!important;max-width:104px!important;min-width:104px!important;font-size:11px!important}
 }
+
+
+/* KATANA hero artwork: larger, brighter and clearly visible on phones and desktop. */
+.hero{
+  height:clamp(480px,72vw,900px)!important;
+  min-height:0!important;
+  padding:0!important;
+  display:block!important;
+  background-size:contain!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+  background-color:#171513!important;
+}
+@media(max-width:700px){
+  .hero{
+    height:clamp(320px,92vw,560px)!important;
+    min-height:0!important;
+    background-size:contain!important;
+    background-position:center center!important;
+    background-repeat:no-repeat!important;
+  }
+}
