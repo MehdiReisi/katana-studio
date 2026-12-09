@@ -301,3 +301,20 @@ html[lang="ja"] .hero-copy .hero-content,html[lang="ko"] .hero-copy .hero-conten
   html[lang="fa"] .hero-copy h1{font-size:clamp(29px,7.5vw,43px);line-height:1.65}
   html[lang="fa"] .hero-copy .hero-description{font-size:13px;line-height:2.15}
 }
+
+
+/* 2026-12-09: show the complete hero background image without cropping */
+.hero{
+  background-size:contain !important;
+  background-position:center center !important;
+  background-repeat:no-repeat !important;
+  background-color:#101010;
+}
+@media(max-width:700px){
+  .hero{
+    background-size:contain !important;
+    background-position:center center !important;
+    background-repeat:no-repeat !important;
+    background-color:#101010;
+  }
+}
