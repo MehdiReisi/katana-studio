@@ -49,7 +49,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.title=pageText[language].pageTitle;document.querySelector('meta[name="description"]').setAttribute("content",pageText[language].metaDescription);
     document.querySelectorAll("[data-page-i18n]").forEach(el=>{const key=el.dataset.pageI18n;const value=pageText[language][key];if(typeof value==="string")el.textContent=value;});
     document.querySelector("nav").setAttribute("aria-label",language==="fa"?"ناوبری اصلی":language==="ja"?"メインナビゲーション":"Main navigation");
-    const languageSelect=$("site-language");if(languageSelect)languageSelect.value=language;
+    const current=$("language-current");
+    if(current&&languageMeta[language])current.innerHTML='<span class="language-flag" aria-hidden="true">'+languageMeta[language].flag+'</span><span>'+languageMeta[language].name+'</span>';
+    if(languageMenu)languageMenu.querySelectorAll("[data-header-language]").forEach(button=>button.setAttribute("aria-checked",String(button.dataset.headerLanguage===language)));
     settingsTrigger.setAttribute("aria-label",language==="fa"?"باز کردن تنظیمات سایت":language==="ja"?"サイト設定を開く":"Open site settings");
     $("portfolio-filter").options[0].textContent=pageText[language].filterAll;render();if(typeof applySiteSettings==="function")applySiteSettings();
   }
@@ -101,10 +103,39 @@ document.addEventListener("DOMContentLoaded", async () => {
     settingsTrigger.setAttribute("aria-expanded","false");settingsBackdrop.hidden=true;
     if(modal.hidden)document.body.classList.remove("modal-open");settingsTrigger.focus();
   }
+  const languagePicker = $("language-picker");
+  const languageTrigger = $("language-trigger");
+  const languageMenu = $("language-menu");
+  const languageMeta = {
+    fa:{flag:"🇮🇷",name:"پارسی"},
+    en:{flag:"🇬🇧",name:"English"},
+    ja:{flag:"🇯🇵",name:"日本語"}
+  };
+  function closeLanguageMenu(){
+    if(!languageTrigger||!languageMenu)return;
+    languageMenu.hidden=true;
+    languageTrigger.setAttribute("aria-expanded","false");
+  }
+  if(languageTrigger&&languageMenu){
+    languageTrigger.addEventListener("click",()=>{
+      const opening=languageMenu.hidden;
+      languageMenu.hidden=!opening;
+      languageTrigger.setAttribute("aria-expanded",String(opening));
+    });
+    languageMenu.querySelectorAll("[data-header-language]").forEach(button=>button.addEventListener("click",()=>{
+      setLanguage(button.dataset.headerLanguage);
+      closeLanguageMenu();
+    }));
+    document.addEventListener("click",event=>{if(languagePicker&&!languagePicker.contains(event.target))closeLanguageMenu();});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape")closeLanguageMenu();});
+  }
+
   function translateSettings(){
     document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(settingText[language][key])el.textContent=settingText[language][key];});
     document.querySelectorAll("[data-language]").forEach(btn=>btn.classList.toggle("active",btn.dataset.language===language));
   }
+  const headerAdminButton=$("header-admin-link");
+  if(headerAdminButton)headerAdminButton.addEventListener("click",()=>{openModal();refreshSession().catch(error=>{showLogin();$("auth-status").textContent=error.message||"Please sign in.";});});
   settingsTrigger.addEventListener("click",openSettings);
   $("settings-close").addEventListener("click",closeSettings);
   settingsBackdrop.addEventListener("click",closeSettings);
@@ -153,13 +184,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     const locationSection=document.querySelector(".location");
     if(locationSection){
       locationSection.hidden=false;
-      const locationValue=String(p.address||"").trim(),mapQuery=locationValue||"KATANA Studio";
+      const locationValue=String(p.address||"").trim(),mapQuery=locationValue||"Beverly Hills, California";
       const locationTitle=document.querySelector("[data-page-i18n='locationTitle']");
       const locationText=document.querySelector("[data-page-i18n='locationText']");
       const mapFrame=$("location-map-frame"),mapLink=$("location-map-link"),encoded=encodeURIComponent(mapQuery);
-      if(locationTitle)locationTitle.textContent=locationValue||(language==="fa"?"نقشه و موقعیت استودیو":language==="ja"?"スタジオの所在地":"Studio location");
-      if(locationText)locationText.textContent=locationValue||(language==="fa"?"برای نمایش موقعیت دقیق، آدرس را از پنل مدیریت ثبت کنید.":language==="ja"?"正確な場所を表示するには、管理画面で住所を登録してください。":"Add the studio address in the admin panel to show the exact location.");
-      if(mapFrame){mapFrame.src="https://maps.google.com/maps?q="+encoded+"&t=&z=13&ie=UTF8&iwloc=&output=embed";mapFrame.title="Map: "+mapQuery;}
+      if(locationTitle)locationTitle.textContent=locationValue||(language==="fa"?"بورلی هیلز، کالیفرنیا":language==="ja"?"カリフォルニア州ビバリーヒルズ":"Beverly Hills, California");
+      if(locationText)locationText.textContent=locationValue||(language==="fa"?"KATANA Studio — بورلی هیلز، کالیفرنیا، ایالات متحده.":language==="ja"?"KATANA Studio — アメリカ合衆国、カリフォルニア州ビバリーヒルズ。":"KATANA Studio — Beverly Hills, California, United States.");
+      if(mapFrame){mapFrame.src="https://maps.google.com/maps?q="+encoded+"&t=&z=14&ie=UTF8&iwloc=&output=embed";mapFrame.title="Map: "+mapQuery;}
       if(mapLink)mapLink.href="https://www.google.com/maps/search/?api=1&query="+encoded;
     }
     document.body.classList.remove("template-minimal","template-teal","template-gold");if(v.template!=="katana")document.body.classList.add("template-"+v.template);
@@ -260,8 +291,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   try{
     if(!window.supabase||!CONFIG.supabaseUrl||!CONFIG.supabaseKey)throw new Error("Supabase configuration is missing.");
-    client=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey);
-    const header=document.querySelector("header"),lang=document.createElement("select");lang.id="site-language";lang.setAttribute("aria-label","Language");lang.innerHTML='<option value="fa">فارسی</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="fr">Français</option><option value="ru">Русский</option><option value="sv">Svenska</option><option value="zh">中文</option><option value="de">Deutsch</option><option value="he">עברית</option>';lang.value=language;lang.style.cssText="background:#111;color:#eee;border:1px solid #444;padding:8px;max-width:100px";lang.addEventListener("change",()=>setLanguage(lang.value));header.querySelector(".header-tools").appendChild(lang);
+    client=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey,{
+      auth:{
+        persistSession:true,
+        autoRefreshToken:true,
+        detectSessionInUrl:true,
+        storage:window.localStorage,
+        storageKey:"katana-studio-admin-auth"
+      }
+    });
+    client.auth.onAuthStateChange((event)=>{
+      if(event==="SIGNED_OUT"){
+        showLogin();
+        $("auth-status").textContent="You have signed out. Sign in again to manage the studio.";
+      }
+    });
+    const header=document.querySelector("header");
     setLanguage(language);await loadSiteSettings();await loadProjects();await refreshSession();
   }catch(err){console.error("KATANA initialization:",err);$("portfolio-empty").hidden=false;$("portfolio-empty").textContent="Portfolio connection unavailable. Please refresh later.";}
   document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",function(e){const t=document.querySelector(this.getAttribute("href"));if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth"});}}));
@@ -311,5 +356,20 @@ document.addEventListener("DOMContentLoaded", async () => {
       const id=$("project-id").value,q=id?await client.from("portfolio").update(payload).eq("id",id):await client.from("portfolio").insert(payload);if(q.error)throw q.error;resetForm();await loadProjects();setStatus("Saved successfully to Supabase.");
     }catch(err){setStatus(err.message||"Could not save project.");}finally{b.disabled=false;}
   });
+
+  async function restoreRoseBackground(){
+    try{
+      const response=await fetch("assets/katana-background.webp.b64?v=20261209-rose-1",{cache:"no-store"});
+      if(!response.ok)throw new Error("Background asset unavailable: "+response.status);
+      const encoded=(await response.text()).trim();
+      const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
+      const blobUrl=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}));
+      const hero=document.querySelector(".hero");
+      if(hero)hero.style.backgroundImage='linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.34)),url("'+blobUrl+'")';
+      console.info("KATANA original rose artwork restored.");
+    }catch(error){console.error("KATANA rose background could not be loaded:",error);}
+  }
+  restoreRoseBackground();
+
   console.log("KATANA Supabase portfolio initialized.");
 });
