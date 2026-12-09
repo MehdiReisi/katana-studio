@@ -255,3 +255,44 @@ html[lang="ja"] .hero-content,html[lang="ko"] .hero-content{font-family:'Noto Sa
 .profile-socials .contact-chip{font-size:10px;padding:6px 10px;min-height:36px}
 #contact-links:empty{display:none}
 @media(max-width:600px){.contact-links{gap:8px}.contact-chip{font-size:10px;padding:7px 10px}.contact-address{width:100%;justify-content:flex-start}}
+
+
+/* KATANA recovery: restore the original rose artwork and remove the oversized decorative glyph */
+.hero:after{display:none!important}
+.hero{background-image:linear-gradient(90deg,rgba(0,0,0,.60),rgba(0,0,0,.36))!important;background-size:cover;background-position:center;background-repeat:no-repeat}
+@media(max-width:700px){.hero{min-height:500px;padding:48px 7% 56px}.hero-content{max-width:100%}.hero h1{max-width:100%;overflow-wrap:normal}.hero-description{max-width:100%}}
+header{position:relative;z-index:30}
+.header-tools{display:flex;align-items:center;gap:12px}
+.language-wrap{position:relative;z-index:40}
+.language-trigger{min-width:122px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;background:linear-gradient(145deg,#1d1d1d,#111);color:#f5f3ef;border:1px solid #494949;border-radius:3px;font:inherit;font-size:12px;cursor:pointer}
+.language-trigger:hover,.language-trigger[aria-expanded="true"]{border-color:var(--red)}
+.language-current,.language-option{display:flex;align-items:center;gap:9px}
+.language-flag{font-family:"Noto Color Emoji",sans-serif;font-size:17px;line-height:1}
+.language-chevron{color:#aaa;font-size:18px;transition:transform .2s}
+.language-trigger[aria-expanded="true"] .language-chevron{transform:rotate(180deg)}
+.language-menu{position:absolute;top:calc(100% + 8px);inset-inline-end:0;width:180px;padding:5px;background:rgba(12,12,12,.98);border:1px solid #454545;box-shadow:0 14px 35px #0009;backdrop-filter:blur(14px);border-radius:4px}
+.language-menu[hidden]{display:none}
+.language-option{width:100%;padding:12px 10px;border:0;border-bottom:1px solid #292929;background:transparent;color:#eee;font:inherit;font-size:13px;text-align:start;cursor:pointer}
+.language-option:last-child{border-bottom:0}
+.language-option:hover,.language-option[aria-checked="true"]{background:#242020;color:#fff}
+.language-check{margin-inline-start:auto;color:var(--red);opacity:0}
+.language-option[aria-checked="true"] .language-check{opacity:1}
+@media(max-width:700px){header{padding:0 5%;gap:8px}.header-tools{gap:7px}.language-trigger{min-width:105px;padding:8px 8px;font-size:11px}.language-menu{width:165px}.settings-trigger{flex:0 0 40px}}
+
+
+/* Final responsive composition: keep the artwork dominant on narrow screens */
+.hero{background-position:center center!important}
+.hero-content{width:100%;max-width:720px}
+@media(max-width:700px){
+  .hero{min-height:min(680px,calc(100svh - 68px));padding:34px 5% 42px;background-position:center center!important}
+  .hero-content{width:100%;max-width:82%;margin-inline-start:auto;padding:14px 15px;background:rgba(0,0,0,.28);border-inline-start:1px solid rgba(198,40,40,.55)}
+  .hero h1{font-size:clamp(30px,7.2vw,43px)!important;line-height:1.35!important;letter-spacing:0!important}
+  html[lang="fa"] .hero h1{font-size:clamp(29px,7vw,41px)!important;line-height:1.55!important}
+  .hero-description{font-size:12px!important;line-height:1.95!important;margin-top:14px!important}
+  .eyebrow{font-size:9px;letter-spacing:1.5px;margin-bottom:12px}
+  .cta{margin-top:20px;padding:13px 17px;font-size:11px}
+}
+@media(max-width:380px){
+  .hero-content{max-width:88%;padding:11px}
+  .hero h1{font-size:29px!important}
+}
