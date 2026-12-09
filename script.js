@@ -147,7 +147,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("profile-socials").innerHTML=linksHtml;
     $("contact-links").innerHTML=linksHtml;
     $("contact-links").hidden=!entries.length;
-    const locationSection=document.querySelector(".location");if(locationSection)locationSection.hidden=true;
+    const locationSection=document.querySelector(".location");
+    if(locationSection){
+      locationSection.hidden=false;
+      const locationValue=String(p.address||"").trim(),mapQuery=locationValue||"KATANA Studio";
+      const locationTitle=document.querySelector("[data-page-i18n='locationTitle']");
+      const locationText=document.querySelector("[data-page-i18n='locationText']");
+      const mapFrame=$("location-map-frame"),mapLink=$("location-map-link"),encoded=encodeURIComponent(mapQuery);
+      if(locationTitle)locationTitle.textContent=locationValue||(language==="fa"?"نقشه و موقعیت استودیو":language==="ja"?"スタジオの所在地":"Studio location");
+      if(locationText)locationText.textContent=locationValue||(language==="fa"?"برای نمایش موقعیت دقیق، آدرس را از پنل مدیریت ثبت کنید.":language==="ja"?"正確な場所を表示するには、管理画面で住所を登録してください。":"Add the studio address in the admin panel to show the exact location.");
+      if(mapFrame){mapFrame.src="https://maps.google.com/maps?q="+encoded+"&t=&z=13&ie=UTF8&iwloc=&output=embed";mapFrame.title="Map: "+mapQuery;}
+      if(mapLink)mapLink.href="https://www.google.com/maps/search/?api=1&query="+encoded;
+    }
     document.body.classList.remove("template-minimal","template-teal","template-gold");if(v.template!=="katana")document.body.classList.add("template-"+v.template);
     document.documentElement.style.setProperty("--red",v.accent||"#c62828");document.documentElement.style.setProperty("--black",v.backgroundColor||"#101010");
     document.body.style.backgroundColor=v.backgroundColor||"#101010";
@@ -155,7 +166,35 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   async function loadSiteSettings(){
     const q=await client.from("site_settings").select("settings").eq("id",true).maybeSingle();if(q.error)throw q.error;
-    if(q.data&&q.data.settings)siteSettings={...defaultSiteSettings,...q.data.settings,profile:{...defaultSiteSettings.profile,...(q.data.settings.profile||{})},appearance:{...defaultSiteSettings.appearance,...(q.data.settings.appearance||{})}};
+    if(q.data&&q.data.settings){
+      const raw=q.data.settings,oldContact=raw.contact||raw.contacts||{},oldTheme=raw.theme||{},oldBackground=raw.background||{},oldProfile=raw.profile||{},oldAppearance=raw.appearance||{};
+      siteSettings={
+        ...defaultSiteSettings,...raw,
+        profile:{
+          ...defaultSiteSettings.profile,...oldProfile,
+          name:oldProfile.name||raw.site_name||defaultSiteSettings.profile.name,
+          email:oldProfile.email||oldContact.email||raw.email||"",
+          telegram:oldProfile.telegram||oldContact.telegram||raw.telegram||"",
+          instagram:oldProfile.instagram||oldContact.instagram||raw.instagram||"",
+          phone1:oldProfile.phone1||oldContact.phone1||raw.phone1||"",
+          phone2:oldProfile.phone2||oldContact.phone2||raw.phone2||"",
+          phone3:oldProfile.phone3||oldContact.phone3||raw.phone3||"",
+          address:oldProfile.address||oldProfile.location||oldContact.address||raw.address||"",
+          eitaa:oldProfile.eitaa||oldContact.eitaa||raw.eitaa||"",
+          whatsapp:oldProfile.whatsapp||oldContact.whatsapp||raw.whatsapp||"",
+          rubika:oldProfile.rubika||oldContact.rubika||raw.rubika||"",
+          twitter:oldProfile.twitter||oldContact.twitter||raw.twitter||"",
+          facebook:oldProfile.facebook||oldContact.facebook||raw.facebook||"",
+          youtube:oldProfile.youtube||oldContact.youtube||raw.youtube||""
+        },
+        appearance:{
+          ...defaultSiteSettings.appearance,...oldAppearance,
+          accent:oldAppearance.accent||oldTheme.accent||defaultSiteSettings.appearance.accent,
+          backgroundColor:oldAppearance.backgroundColor||(oldBackground.type==="color"?oldBackground.value:"")||oldTheme.background||defaultSiteSettings.appearance.backgroundColor,
+          backgroundImage:oldAppearance.backgroundImage||(oldBackground.type==="image"?oldBackground.value:"")||""
+        }
+      };
+    }
     applySiteSettings();
   }
   function fillSiteSettingsForm(){
