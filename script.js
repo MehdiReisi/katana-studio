@@ -170,13 +170,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       };
       const avatarUpload=await uploadAdminImage($("site-avatar-upload").files[0],"profile");
       const backgroundUpload=await uploadAdminImage($("site-background-upload").files[0],"background");
-      siteSettings={profile:{name:$("site-profile-name").value.trim(),role:$("site-profile-role").value.trim(),bio:$("site-profile-bio").value.trim(),avatar:avatarUpload||$("site-avatar-url").value.trim(),email:$("site-contact-email").value.trim(),telegram:$("site-telegram-url").value.trim(),instagram:$("site-instagram-url").value.trim(),location:$("site-location-text").value.trim()},appearance:{template:$("site-template").value,accent:$("site-accent-color").value,backgroundColor:$("site-background-color").value,backgroundImage:backgroundUpload||$("site-background-url").value.trim()}};
+      siteSettings={...siteSettings,profile:{...(siteSettings.profile||{}),name:$("site-profile-name").value.trim(),role:$("site-profile-role").value.trim(),bio:$("site-profile-bio").value.trim(),avatar:avatarUpload||$("site-avatar-url").value.trim(),email:$("site-contact-email").value.trim(),telegram:$("site-telegram-url").value.trim(),instagram:$("site-instagram-url").value.trim(),location:$("site-location-text").value.trim()},appearance:{...(siteSettings.appearance||{}),template:$("site-template").value,accent:$("site-accent-color").value,backgroundColor:$("site-background-color").value,backgroundImage:backgroundUpload||$("site-background-url").value.trim()}};
       const q=await client.from("site_settings").upsert({id:true,settings:siteSettings,updated_at:new Date().toISOString()},{onConflict:"id"});if(q.error)throw q.error;
       applySiteSettings();$("site-settings-status").textContent="Saved. Changes are now live for all visitors.";
     }catch(err){$("site-settings-status").textContent=err.message||"Could not save settings.";}finally{b.disabled=false;}
   }
   $("site-settings-form").addEventListener("submit",saveSiteSettings);
-  $("site-settings-reset").addEventListener("click",()=>{if(!confirm("Reset profile and appearance settings to the KATANA defaults?"))return;siteSettings=JSON.parse(JSON.stringify(defaultSiteSettings));fillSiteSettingsForm();$("site-settings-form").requestSubmit();});
+  $("site-settings-reset").addEventListener("click",()=>{if(!confirm("Reset profile and appearance settings to the KATANA defaults?"))return;siteSettings={...siteSettings,profile:{...defaultSiteSettings.profile},appearance:{...defaultSiteSettings.appearance}};fillSiteSettingsForm();$("site-settings-form").requestSubmit();});
 
   function openModal(){modal.hidden=false;document.body.classList.add("modal-open");}
   function closeModal(){modal.hidden=true;document.body.classList.remove("modal-open");resetForm();}
