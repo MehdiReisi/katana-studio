@@ -15,7 +15,7 @@
 <label class="field"><span>عنوان ژاپنی</span><input id="titleJa"></label><label class="field"><span>شناسه (slug) انگلیسی</span><input id="slug" required></label>
 <label class="field" id="categoryPresetField"><span>دسته‌بندی نمونه‌کار</span><select id="categoryPreset"><option value="logo">لوگو / Logo</option><option value="brand-identity">هویت بصری / Brand Identity</option><option value="web-design">طراحی وب‌سایت / Web Design</option><option value="banner">بنر / Banner</option><option value="packaging">بسته‌بندی / Packaging</option><option value="other">سایر / Other</option></select></label>
 <label class="field hidden" id="customCatFaField"><span>دسته‌بندی فارسی</span><input id="catFa"></label><label class="field hidden" id="customCatEnField"><span>دسته‌بندی انگلیسی</span><input id="catEn"></label><label class="field hidden" id="customCatJaField"><span>دسته‌بندی ژاپنی</span><input id="catJa"></label><label class="field"><span>وضعیت</span><select id="status"><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option><option value="archived">بایگانی</option></select></label>
-<label class="field"><span>تصویر اصلی (URL)</span><input id="cover" type="url"></label><label class="field"><span>آدرس تصاویر (هر خط یک URL)</span><textarea id="images"></textarea></label>
+<label class="field"><span>تصویر اصلی (URL)</span><input id="cover" type="url" placeholder="https://..."></label><label class="field"><span>یا انتخاب تصویر اصلی از گوشی (حداکثر ۵ مگابایت)</span><input id="coverFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label class="field"><span>آدرس تصاویر (هر خط یک URL)</span><textarea id="images"></textarea></label><label class="field"><span>افزودن تصاویر گالری از گوشی (حداکثر ۵ مگابایت برای هر تصویر)</span><input id="galleryFiles" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label>
 <label class="field"><span>توضیحات فارسی</span><textarea id="descFa"></textarea></label><label class="field"><span>توضیحات انگلیسی</span><textarea id="descEn"></textarea></label>
 <label class="field"><span>توضیحات ژاپنی</span><textarea id="descJa"></textarea></label><label class="field"><span>ترتیب نمایش</span><input id="sort" type="number" value="0"></label>
 <div id="productFields" class="hidden"><label class="field"><span>قیمت</span><input id="price" type="number" step="0.01" min="0"></label><label class="field"><span>واحد پول</span><input id="currency" placeholder="USD"></label></div>
@@ -30,7 +30,7 @@
 <div class="tablewrap"><table><thead><tr><th>کلید</th><th>عنوان</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="contentRows"></tbody></table></div><div class="status" id="contentListMsg"></div></section>
 <section id="settingsPanel" class="panel hidden"><h2>ظاهر سایت و اطلاعات تماس</h2><p>تغییرات این بخش در جدول site_settings ذخیره می‌شود و در سایت عمومی خوانده خواهد شد.</p>
 <h3>پس‌زمینه و ظاهر</h3>
-<label class="field"><span>آدرس تصویر پس‌زمینه (خالی = تصویر اصلی KATANA)</span><input id="backgroundUrl" type="url" placeholder="https://..."></label>
+<label class="field"><span>آدرس تصویر پس‌زمینه</span><input id="backgroundUrl" type="url" placeholder="https://..."></label><label class="field"><span>یا تصویر پس‌زمینه را از گوشی انتخاب کن (حداکثر ۵ مگابایت)</span><input id="backgroundFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label class="field"><span>زبان پیش‌فرض سایت</span><select id="defaultLanguage"><option value="fa">فارسی</option><option value="en">English</option><option value="ja">日本語</option></select></label>
 <label class="field"><span>میزان تیرگی روی تصویر (۰ تا ۰٫۹۲)</span><input id="overlayOpacity" type="number" min="0" max="0.92" step="0.01" value="0.68"></label>
 <h3>راه‌های ارتباطی</h3>
 <div class="formgrid">
@@ -70,6 +70,19 @@ async function load(){msg('listStatus','در حال دریافت اطلاعات�
 function resetForm(){ $('itemForm').reset();$('itemId').value='';$('sort').value='0';if(table==='portfolio')setCategoryFields('logo');msg('formStatus','');$('itemForm').classList.add('hidden')}
 function openForm(categoryKeyValue){resetForm();$('itemForm').classList.remove('hidden');$('productFields').classList.toggle('hidden',!current().hasPrice);if(table==='portfolio')setCategoryFields(categoryKeyValue||'logo')}
 function editItem(r){openForm();$('itemId').value=r.id;const t=parse(r.title),d=parse(r.description),c=parse(r.category);$('titleFa').value=t.fa||'';$('titleEn').value=t.en||'';$('titleJa').value=t.ja||'';$('descFa').value=d.fa||'';$('descEn').value=d.en||'';$('descJa').value=d.ja||'';$('catFa').value=c.fa||'';$('catEn').value=c.en||'';$('catJa').value=c.ja||'';$('categoryPreset').value=categoryKey(c.en||c.fa||c.ja);$('slug').value=r.slug||'';$('cover').value=r.cover_image||'';$('images').value=Array.isArray(r.images)?r.images.join('\n'):'';$('status').value=r.status||'draft';$('sort').value=r.sort_order??0;$('featured').checked=!!r.is_featured;if(current().hasPrice){$('price').value=r.price??'';$('currency').value=r.currency||'USD'}}
+async function uploadImageFile(file,folder){
+  if(!file) return "";
+  const allowed=['image/jpeg','image/png','image/webp','image/gif'];
+  if(!allowed.includes(file.type)) throw new Error('فرمت تصویر باید JPG، PNG، WEBP یا GIF باشد.');
+  if(file.size>5*1024*1024) throw new Error('حجم هر تصویر باید حداکثر ۵ مگابایت باشد.');
+  const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'image';
+  const path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'-'+safeName;
+  const {error}=await db.storage.from('katana-portfolio').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+  if(error) throw error;
+  const {data}=db.storage.from('katana-portfolio').getPublicUrl(path);
+  if(!data||!data.publicUrl) throw new Error('لینک عمومی تصویر ساخته نشد.');
+  return data.publicUrl;
+}
 function payload(){const p={slug:$('slug').value.trim(),title:obj($('titleFa').value,$('titleEn').value,$('titleJa').value),description:obj($('descFa').value,$('descEn').value,$('descJa').value),category:obj($('catFa').value,$('catEn').value,$('catJa').value),images:$('images').value.split('\n').map(x=>x.trim()).filter(Boolean),is_featured:$('featured').checked,status:$('status').value,sort_order:Number($('sort').value)||0,updated_at:new Date().toISOString()};if(!current().hasPrice){p.cover_image=$('cover').value.trim()||null}if(current().hasPrice){p.price=$('price').value===''?null:Number($('price').value);p.currency=$('currency').value.trim()||null}return p}
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;msg('loginStatus','در حال ورود…');const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){msg('loginStatus',error.message);return}show(data.user)};
 async function show(user){const {data:prof,error:pe}=await db.from('profiles').select('display_name,role').eq('id',user.id).maybeSingle();if(pe){msg('loginStatus','بررسی نقش مدیر ممکن نشد: '+pe.message);await db.auth.signOut();return}if(!prof||String(prof.role).toLowerCase()!=='admin'){msg('loginStatus','این حساب نقش مدیر ندارد. دسترسی پنل داده نشد.');await db.auth.signOut();return}activeUser=user;$('loginBox').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent='مدیر: '+(prof.display_name||user.email);load()}
@@ -84,8 +97,11 @@ $('contentForm').onsubmit=async e=>{e.preventDefault();$('saveContent').disabled
 async function deleteContent(r){if(!confirm('این بخش محتوا حذف شود؟'))return;const {error}=await db.from('site_content').delete().eq('id',r.id);if(error){msg('contentListMsg',error.message);return}loadContent()}
 let settingsRowId=null,settingsCache={};
 function fillSettingsForm(settings){
-  const bg=settings.background||{},contact=settings.contact||{},socials=contact.socials||{},phones=Array.isArray(contact.phones)?contact.phones:[];
-  $('backgroundUrl').value=bg.type==='image'?(bg.value||''):'';
+  const bg=settings.background||{},profile=settings.profile||{},appearance=settings.appearance||{};
+  const contact=settings.contact||{email:profile.email||"",phones:[profile.phone1,profile.phone2,profile.phone3].filter(Boolean),address:profile.address||"",socials:{instagram:profile.instagram||"",whatsapp:profile.whatsapp||"",eitaa:profile.eitaa||"",rubika:profile.rubika||"",x:profile.twitter||"",facebook:profile.facebook||"",telegram:profile.telegram||""}};
+  const socials=contact.socials||{},phones=Array.isArray(contact.phones)?contact.phones:[];
+  $('backgroundUrl').value=bg.type==='image'?(bg.value||''):(appearance.backgroundImage||'');
+  $('defaultLanguage').value=settings.default_language||'fa';
   $('overlayOpacity').value=Number.isFinite(Number(settings.overlayOpacity))?settings.overlayOpacity:0.68;
   $('contactEmail').value=contact.email||'';
   $('phone1').value=phones[0]||'';$('phone2').value=phones[1]||'';$('phone3').value=phones[2]||'';
@@ -112,7 +128,15 @@ $('saveSettings').onclick=async()=>{
   const opacity=Math.min(.92,Math.max(0,Number($('overlayOpacity').value)||0));
   const phones=[$('phone1').value,$('phone2').value,$('phone3').value].map(clean).filter(Boolean);
   const socials={instagram:clean($('socialInstagram').value),whatsapp:clean($('socialWhatsapp').value),eitaa:clean($('socialEitaa').value),rubika:clean($('socialRubika').value),x:clean($('socialX').value),facebook:clean($('socialFacebook').value),telegram:clean($('socialTelegram').value)};
-  const next={...settingsCache,overlayOpacity:opacity,background:url?{type:'image',value:url}:{type:'original',value:''},contact:{...(settingsCache.contact||{}),email:clean($('contactEmail').value),phones,address:clean($('textAddress').value),socials}};
+  const backgroundFile=$('backgroundFile').files[0];
+  let finalBackgroundUrl=url;
+  if(backgroundFile){
+    try{finalBackgroundUrl=await uploadImageFile(backgroundFile,'site/background');$('backgroundUrl').value=finalBackgroundUrl;}
+    catch(error){msg('settingsMsg','بارگذاری تصویر پس‌زمینه ناموفق بود: '+error.message);return}
+  }
+  const appearance={...(settingsCache.appearance||{})};
+  if(finalBackgroundUrl) appearance.backgroundImage=finalBackgroundUrl;
+  const next={...settingsCache,default_language:$('defaultLanguage').value,overlayOpacity:opacity,appearance,background:finalBackgroundUrl?{type:'image',value:finalBackgroundUrl}:{type:'original',value:''},contact:{...(settingsCache.contact||{}),email:clean($('contactEmail').value),phones,address:clean($('textAddress').value),socials}};
   $('saveSettings').disabled=true;msg('settingsMsg','در حال ذخیره…');
   const {data,error}=await db.from('site_settings').update({settings:next,updated_at:new Date().toISOString()}).eq('id',true).select('id,settings').maybeSingle();
   $('saveSettings').disabled=false;
@@ -121,7 +145,33 @@ $('saveSettings').onclick=async()=>{
   settingsCache=data.settings||next;fillSettingsForm(settingsCache);msg('settingsMsg','ذخیره تأیید شد؛ سایت عمومی با بارگذاری مجدد تنظیمات جدید را دریافت می‌کند.');
 };
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.tab==='portfolio'||b.dataset.tab==='products'){showPanel('crud');table=b.dataset.tab;msg('heading',current().title);msg('subheading',current().sub);resetForm();load()}else if(b.dataset.tab==='content'){showPanel('contentPanel');loadContent()}else if(b.dataset.tab==='settings'){showPanel('settingsPanel');loadSettings()}else{showPanel('profilePanel');msg('profileInfo',activeUser?activeUser.email+' — شناسه حساب: '+activeUser.id:'حسابی وارد نشده است')}});
-$('itemForm').onsubmit=async e=>{e.preventDefault();const title=obj($('titleFa').value,$('titleEn').value,$('titleJa').value);if(!title.fa&&!title.en&&!title.ja){msg('formStatus','حداقل عنوان را به یکی از سه زبان وارد کنید.');return}if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test($('slug').value.trim())){msg('formStatus','شناسه باید انگلیسی و فقط شامل حروف کوچک، عدد و خط تیره باشد.');return}$('saveBtn').disabled=true;msg('formStatus','در حال ذخیره…');const p=payload();const id=$('itemId').value;let q=id?db.from(table).update(p).eq('id',id):db.from(table).insert(p);const {data,error}=await q.select('id').maybeSingle();$('saveBtn').disabled=false;if(error){msg('formStatus','خطا: '+error.message);return}if(!data){msg('formStatus','هیچ ردیفی ذخیره نشد؛ دسترسی مدیر و RLS را بررسی کنید.');return}msg('formStatus','ذخیره در دیتابیس تأیید شد.');resetForm();await load()};
+$('itemForm').onsubmit=async e=>{
+  e.preventDefault();
+  const title=obj($('titleFa').value,$('titleEn').value,$('titleJa').value);
+  if(!title.fa&&!title.en&&!title.ja){msg('formStatus','حداقل عنوان را به یکی از سه زبان وارد کنید.');return}
+  const slug=$('slug').value.trim();
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){msg('formStatus','شناسه باید انگلیسی و فقط شامل حروف کوچک، عدد و خط تیره باشد.');return}
+  $('saveBtn').disabled=true;msg('formStatus','در حال آماده‌سازی تصاویر و ذخیره…');
+  try{
+    const p=payload(),folder=table+'/'+slug;
+    const coverFile=$('coverFile').files[0];
+    if(coverFile){
+      const coverUrl=await uploadImageFile(coverFile,folder);
+      if(table==='portfolio') p.cover_image=coverUrl;
+      else p.images=[coverUrl,...(p.images||[])];
+    }
+    const galleryFiles=Array.from($('galleryFiles').files||[]);
+    for(const file of galleryFiles){p.images.push(await uploadImageFile(file,folder+'/gallery'));}
+    const id=$('itemId').value;
+    const q=id?db.from(table).update(p).eq('id',id):db.from(table).insert(p);
+    const {data,error}=await q.select('id').maybeSingle();
+    if(error) throw error;
+    if(!data) throw new Error('هیچ ردیفی ذخیره نشد؛ دسترسی مدیر و RLS را بررسی کنید.');
+    msg('formStatus','تصاویر بارگذاری و اطلاعات در دیتابیس ذخیره شد.');
+    resetForm();await load();
+  }catch(error){msg('formStatus','خطا: '+error.message);}
+  finally{$('saveBtn').disabled=false;}
+};
 async function deleteItem(r){if(!confirm('این مورد حذف شود؟'))return;const {error}=await db.from(table).delete().eq('id',r.id);if(error){msg('listStatus',error.message);return}await load()}
 db.auth.getSession().then(({data})=>{if(data.session)show(data.session.user)});
 })();
