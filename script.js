@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   async function loadProjects(){const q=await client.from("portfolio").select("id,slug,title,description,category,cover_image,status,sort_order").eq("status","published").order("sort_order").order("created_at",{ascending:false});if(q.error)throw q.error;projects=(q.data||[]).map(projectFromRow);render();}
 
-  const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:""}};
+  const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",mapLocation:"Manhattan Beach, California, USA",eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:""}};
   let siteSettings=JSON.parse(JSON.stringify(defaultSiteSettings));
   function applySiteSettings(){
     const p={...defaultSiteSettings.profile,...(siteSettings.profile||{})},v={...defaultSiteSettings.appearance,...(siteSettings.appearance||{})};
@@ -154,12 +154,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const locationSection=document.querySelector(".location");
     if(locationSection){
       locationSection.hidden=false;
-      const locationValue="Manhattan Beach, California, USA",mapQuery=locationValue;
+      const mapQuery=(p.mapLocation||"Manhattan Beach, California, USA").trim()||"Manhattan Beach, California, USA";
       const locationTitle=document.querySelector("[data-page-i18n='locationTitle']");
       const locationText=document.querySelector("[data-page-i18n='locationText']");
       const mapFrame=$("location-map-frame"),mapLink=$("location-map-link"),encoded=encodeURIComponent(mapQuery);
-      if(locationTitle)locationTitle.textContent=language==="fa"?"منهتن بیچ، کالیفرنیا":language==="ja"?"カリフォルニア州マンハッタンビーチ":language==="ko"?"캘리포니아 맨해튼 비치":"Manhattan Beach, California";
-      if(locationText)locationText.textContent=language==="fa"?"استودیو KATANA — منهتن بیچ، کالیفرنیا، ایالات متحده.":language==="ja"?"KATANA Studio — アメリカ合衆国カリフォルニア州マンハッタンビーチ。":"KATANA Studio — Manhattan Beach, California, United States.";
+      if(locationTitle)locationTitle.textContent=language==="fa"?"موقعیت استودیو: "+mapQuery:language==="ja"?"スタジオ所在地: "+mapQuery:language==="ko"?"스튜디오 위치: "+mapQuery:mapQuery;
+      if(locationText)locationText.textContent=language==="fa"?"موقعیت انتخاب‌شده برای استودیو KATANA: "+mapQuery:language==="ja"?"KATANA Studio — "+mapQuery:language==="ko"?"KATANA Studio — "+mapQuery:"KATANA Studio — "+mapQuery;
       if(mapFrame){mapFrame.src="https://maps.google.com/maps?q="+encoded+"&t=&z=13&ie=UTF8&iwloc=&output=embed";mapFrame.title="Map: "+mapQuery;}
       if(mapLink)mapLink.href="https://www.google.com/maps/search/?api=1&query="+encoded;
     }
@@ -184,6 +184,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           phone2:oldProfile.phone2||oldContact.phone2||raw.phone2||"",
           phone3:oldProfile.phone3||oldContact.phone3||raw.phone3||"",
           address:oldProfile.address||oldProfile.location||oldContact.address||raw.address||"",
+          mapLocation:oldProfile.mapLocation||"Manhattan Beach, California, USA",
           eitaa:oldProfile.eitaa||oldContact.eitaa||raw.eitaa||"",
           whatsapp:oldProfile.whatsapp||oldContact.whatsapp||raw.whatsapp||"",
           rubika:oldProfile.rubika||oldContact.rubika||raw.rubika||"",
@@ -206,14 +207,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("site-profile-name").value=p.name||"";$("site-profile-role").value=p.role||"";$("site-profile-bio").value=p.bio||"";
     $("site-avatar-url").value=p.avatar||"";$("site-background-url").value=v.backgroundImage||"";$("site-avatar-upload").value="";$("site-background-upload").value="";
     $("site-contact-email").value=p.email||"";$("site-telegram-url").value=p.telegram||"";$("site-instagram-url").value=p.instagram||"";
-    $("site-location-text").value=p.address||p.location||"";$("site-phone-1").value=p.phone1||"";$("site-phone-2").value=p.phone2||"";$("site-phone-3").value=p.phone3||"";
+    $("site-location-text").value=p.address||p.location||"";$("site-map-location").value=p.mapLocation||"Manhattan Beach, California, USA";$("site-phone-1").value=p.phone1||"";$("site-phone-2").value=p.phone2||"";$("site-phone-3").value=p.phone3||"";
     $("site-eitaa-url").value=p.eitaa||"";$("site-whatsapp-url").value=p.whatsapp||"";$("site-rubika-url").value=p.rubika||"";
     $("site-twitter-url").value=p.twitter||"";$("site-facebook-url").value=p.facebook||"";$("site-youtube-url").value=p.youtube||"";
     $("site-template").value=v.template||"katana";
     $("site-accent-color").value=v.accent||"#c62828";$("site-background-color").value=v.backgroundColor||"#101010";
   }
   async function saveSiteSettings(e){
-    e.preventDefault();const b=document.querySelector('#site-settings-form [type="submit"]');b.disabled=true;$("site-settings-status").textContent="Saving design settings…";
+    e.preventDefault();const previousMapLocation=(siteSettings.profile?.mapLocation||"Manhattan Beach, California, USA").trim();const requestedMapLocation=$("site-map-location").value.trim();if(!requestedMapLocation){$("site-settings-status").textContent="Enter a map location before saving.";return;}if(requestedMapLocation!==previousMapLocation&&!confirm("Confirm changing the public KATANA map location to:\n\n"+requestedMapLocation+"\n\nSave and publish this location?"))return;const b=document.querySelector('#site-settings-form [type="submit"]');b.disabled=true;$("site-settings-status").textContent="Saving design settings…";
     try{
       const uploadAdminImage=async(file,prefix)=>{
         if(!file)return "";
@@ -226,7 +227,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       };
       const avatarUpload=await uploadAdminImage($("site-avatar-upload").files[0],"profile");
       const backgroundUpload=await uploadAdminImage($("site-background-upload").files[0],"background");
-      const nextSettings={...siteSettings,profile:{...(siteSettings.profile||{}),name:$("site-profile-name").value.trim(),role:$("site-profile-role").value.trim(),bio:$("site-profile-bio").value.trim(),avatar:avatarUpload||$("site-avatar-url").value.trim(),email:$("site-contact-email").value.trim(),telegram:$("site-telegram-url").value.trim(),instagram:$("site-instagram-url").value.trim(),phone1:$("site-phone-1").value.trim(),phone2:$("site-phone-2").value.trim(),phone3:$("site-phone-3").value.trim(),address:$("site-location-text").value.trim(),eitaa:$("site-eitaa-url").value.trim(),whatsapp:$("site-whatsapp-url").value.trim(),rubika:$("site-rubika-url").value.trim(),twitter:$("site-twitter-url").value.trim(),facebook:$("site-facebook-url").value.trim(),youtube:$("site-youtube-url").value.trim()},appearance:{...(siteSettings.appearance||{}),template:$("site-template").value,accent:$("site-accent-color").value,backgroundColor:$("site-background-color").value,backgroundImage:backgroundUpload||$("site-background-url").value.trim()}};
+      const nextSettings={...siteSettings,profile:{...(siteSettings.profile||{}),name:$("site-profile-name").value.trim(),role:$("site-profile-role").value.trim(),bio:$("site-profile-bio").value.trim(),avatar:avatarUpload||$("site-avatar-url").value.trim(),email:$("site-contact-email").value.trim(),telegram:$("site-telegram-url").value.trim(),instagram:$("site-instagram-url").value.trim(),phone1:$("site-phone-1").value.trim(),phone2:$("site-phone-2").value.trim(),phone3:$("site-phone-3").value.trim(),address:$("site-location-text").value.trim(),mapLocation:$("site-map-location").value.trim(),eitaa:$("site-eitaa-url").value.trim(),whatsapp:$("site-whatsapp-url").value.trim(),rubika:$("site-rubika-url").value.trim(),twitter:$("site-twitter-url").value.trim(),facebook:$("site-facebook-url").value.trim(),youtube:$("site-youtube-url").value.trim()},appearance:{...(siteSettings.appearance||{}),template:$("site-template").value,accent:$("site-accent-color").value,backgroundColor:$("site-background-color").value,backgroundImage:backgroundUpload||$("site-background-url").value.trim()}};
       const saved=await client.from("site_settings").update({settings:nextSettings,updated_at:new Date().toISOString()}).eq("id",true).select("id,settings,updated_at").maybeSingle();
       if(saved.error)throw saved.error;
       if(!saved.data)throw new Error("ذخیره انجام نشد: ردیف تنظیمات سایت به‌روزرسانی نشد. دسترسی مدیر یا سیاست‌های دیتابیس را بررسی کنید.");
