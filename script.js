@@ -258,7 +258,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const titleEn=$("product-title-en").value.trim();if(!titleEn)throw new Error("Enter the English product title.");
       const category=$("product-category").value.trim()||"Other";
       const priceValue=$("product-price").value.trim();
-      const images=$("product-images").value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+      const images=$("product-images").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
       const payload={slug:slugify(titleEn),title:{en:titleEn,fa:$("product-title-fa").value.trim()||titleEn,ja:$("product-title-ja").value.trim()||titleEn},description:{en:$("product-description-en").value.trim(),fa:$("product-description-fa").value.trim()||$("product-description-en").value.trim(),ja:$("product-description-ja").value.trim()||$("product-description-en").value.trim()},category:{en:category,fa:category,ja:category},price:priceValue===""?null:Number(priceValue),currency:$("product-currency").value,images,is_featured:$("product-featured").checked,status:$("product-status").value,updated_at:new Date().toISOString()};
       const id=$("product-id").value;
       const q=id?await client.from("products").update(payload).eq("id",id):await client.from("products").insert(payload);
@@ -274,7 +274,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       $("product-id").value=p.id;$("product-title-en").value=p.title?.en||"";$("product-title-fa").value=p.title?.fa||"";$("product-title-ja").value=p.title?.ja||"";
       $("product-description-en").value=p.description?.en||"";$("product-description-fa").value=p.description?.fa||"";$("product-description-ja").value=p.description?.ja||"";
       $("product-category").value=p.category?.en||"";$("product-price").value=p.price??"";$("product-currency").value=p.currency||"USD";
-      $("product-images").value=(p.images||[]).join("\\n");$("product-featured").checked=!!p.is_featured;$("product-status").value=p.status||"draft";
+      $("product-images").value=(p.images||[]).join("\n");$("product-featured").checked=!!p.is_featured;$("product-status").value=p.status||"draft";
       $("product-status-message").textContent="Editing: "+(p.title?.en||"product");$("product-title-en").focus();
     }
     if(del){
