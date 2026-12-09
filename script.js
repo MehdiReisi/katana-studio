@@ -136,9 +136,24 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",mapLocation:"Manhattan Beach, California, USA",eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:""}};
   let siteSettings=JSON.parse(JSON.stringify(defaultSiteSettings));
+  const localizedProfileCopy={
+    en:{role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision."},
+    fa:{role:"استودیوی خلاق مستقل",bio:"طراحی هویت برند، گرافیک و تجربه‌های دیجیتال با دقت و ظرافت."},
+    ja:{role:"独立系クリエイティブスタジオ",bio:"精密さを大切に、ブランドアイデンティティ、グラフィック、デジタル体験をデザインします。"},
+    ko:{role:"독립 크리에이티브 스튜디오",bio:"정교함을 바탕으로 브랜드 아이덴티티, 그래픽 디자인 및 디지털 경험을 만듭니다."},
+    ar:{role:"استوديو إبداعي مستقل",bio:"نصمم هويات العلامات التجارية والتصميمات المرئية والتجارب الرقمية بدقة واحتراف."},
+    hi:{role:"स्वतंत्र रचनात्मक स्टूडियो",bio:"हम सटीकता के साथ ब्रांड पहचान, ग्राफ़िक डिज़ाइन और डिजिटल अनुभव तैयार करते हैं।"},
+    es:{role:"Estudio creativo independiente",bio:"Creamos identidades de marca, diseño gráfico y experiencias digitales con precisión."},
+    fr:{role:"Studio créatif indépendant",bio:"Identités de marque, design graphique et expériences numériques conçus avec précision."},
+    ru:{role:"Независимая креативная студия",bio:"Создаём айдентику брендов, графический дизайн и цифровые решения с точностью к деталям."},
+    sv:{role:"Oberoende kreativ studio",bio:"Vi skapar varumärkesidentiteter, grafisk design och digitala upplevelser med precision."},
+    zh:{role:"独立创意工作室",bio:"以精准工艺打造品牌形象、平面设计与数字体验。"},
+    de:{role:"Unabhängiges Kreativstudio",bio:"Markenidentitäten, Grafikdesign und digitale Erlebnisse – präzise und durchdacht gestaltet."},
+    he:{role:"סטודיו יצירתי עצמאי",bio:"אנו יוצרים זהויות מותג, עיצוב גרפי וחוויות דיגיטליות תוך הקפדה על דיוק."}
+  };
   function applySiteSettings(){
     const p={...defaultSiteSettings.profile,...(siteSettings.profile||{})},v={...defaultSiteSettings.appearance,...(siteSettings.appearance||{})};
-    $("profile-name").textContent=p.name;$("profile-role").textContent=p.role;$("profile-bio").textContent=p.bio;
+    const profileCopy=localizedProfileCopy[language]||localizedProfileCopy.en;const defaultRole=p.role==="Independent Creative Studio";const defaultBio=p.bio==="Brand identity, graphic design and digital experiences crafted with precision."; $("profile-name").textContent=p.name;$("profile-role").textContent=defaultRole?profileCopy.role:p.role;$("profile-bio").textContent=defaultBio?profileCopy.bio:p.bio;
     const avatar=$("profile-avatar");if(p.avatar){avatar.src=p.avatar;avatar.hidden=false;}else{avatar.hidden=true;avatar.removeAttribute("src");}
     const entries=[];
     const addLink=(label,mark,url)=>{if(url){const safeUrl=safe(url);entries.push('<a class="contact-chip" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"><span class="contact-mark">'+mark+'</span><span>'+label+'</span></a>');}};
