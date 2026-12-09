@@ -7,24 +7,32 @@ const assert = require("node:assert/strict");
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     page.on("pageerror", error => errors.push(error.message));
-    await page.route("https://bvxtycmqjqqrflwnvbcz.supabase.co/**", async route => {
-      const request = route.request();
-      if (request.method() === "OPTIONS") {
-        return route.fulfill({ status: 204, headers: {
-          "access-control-allow-origin": "*",
-          "access-control-allow-methods": "GET,POST,PATCH,DELETE,OPTIONS",
-          "access-control-allow-headers": "*"
-        }});
-      }
-      const url = request.url();
-      let body = [];
-      if (url.includes("/rest/v1/site_settings")) {
-        body = { settings: { default_language: "fa", background: { type: "original", value: "" }, appearance: {}, profile: { phone1: "+1234567890" }, contact: null } };
-      }
-      return route.fulfill({ status: 200, contentType: "application/json",
-        headers: { "access-control-allow-origin": "*", "content-range": "0-0/*" },
-        body: JSON.stringify(body) });
+    await page.addInitScript(() => {
+      const settings = {
+        default_language: "fa",
+        background: { type: "original", value: "" },
+        appearance: {},
+        profile: { phone1: "+1234567890" },
+        contact: null
+      };
+      const client = {
+        from(table) {
+          return {
+            select() { return this; },
+            eq() { return this; },
+            order() { return this; },
+            limit() { return this; },
+            maybeSingle() { return Promise.resolve({ data: { settings }, error: null }); },
+            then(resolve, reject) {
+              return Promise.resolve({ data: [], error: null }).then(resolve, reject);
+            }
+          };
+        },
+        auth: { getSession: () => Promise.resolve({ data: { session: null }, error: null }) }
+      };
+      window.supabase = { createClient: () => client };
     });
+    await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2*", route => route.fulfill({ status: 200, body: "" }));
 
     await page.goto("http://127.0.0.1:4173/?lang=fa", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => document.documentElement.lang === "fa");
@@ -70,7 +78,7 @@ const assert = require("node:assert/strict");
     assert.equal(adminOverflow, false, "Admin login must not scroll horizontally on mobile");
 
     assert.deepEqual(errors, [], "No uncaught browser JavaScript errors");
-    console.log("PASS: language switching, RTL/LTR, canonical URLs, menu, products visibility, mobile layout, and admin login/upload controls");
+    console.log("PASS: language switching, RTL/LTR, localized contacts, canonical URLs, menu, mobile/desktop layout, and admin login/upload controls");
   } finally {
     await browser.close();
   }
