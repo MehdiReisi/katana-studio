@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://mehdireisi.github.io/katana-studio/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://mehdireisi.github.io/katana-studio/?lang=fa</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://mehdireisi.github.io/katana-studio/?lang=fa"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mehdireisi.github.io/katana-studio/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://mehdireisi.github.io/katana-studio/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mehdireisi.github.io/katana-studio/?lang=en"/>
+    <changefreq>weekly</changefreq><priority>1.0</priority>
+  </url>
 </urlset>
