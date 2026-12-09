@@ -147,7 +147,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("profile-socials").innerHTML=linksHtml;
     $("contact-links").innerHTML=linksHtml;
     $("contact-links").hidden=!entries.length;
-    const locationSection=document.querySelector(".location");if(locationSection)locationSection.hidden=true;
+    const locationText=document.querySelector(".location [data-page-i18n='locationText']");if(locationText&&p.address)locationText.textContent=p.address;
+    const locationSection=document.querySelector(".location");if(locationSection)locationSection.hidden=false;
     document.body.classList.remove("template-minimal","template-teal","template-gold");if(v.template!=="katana")document.body.classList.add("template-"+v.template);
     document.documentElement.style.setProperty("--red",v.accent||"#c62828");document.documentElement.style.setProperty("--black",v.backgroundColor||"#101010");
     document.body.style.backgroundColor=v.backgroundColor||"#101010";
