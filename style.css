@@ -125,3 +125,28 @@ html[lang="hi"] .logo-localized{font-family:'Noto Sans Devanagari',sans-serif}
 html[lang="fa"] body,html[lang="fa"] button,html[lang="fa"] input,html[lang="fa"] select,html[lang="fa"] textarea{font-family:'Vazirmatn','Inter',sans-serif}
 html[lang="ar"] body,html[lang="ar"] button,html[lang="ar"] input,html[lang="ar"] select,html[lang="ar"] textarea{font-family:'Noto Sans Arabic','Inter',sans-serif}
 @media(max-width:700px){header{position:sticky;top:0;min-height:68px;flex-wrap:nowrap;gap:8px}.logo-lockup{gap:7px}.logo-lockup .logo{font-size:19px;letter-spacing:3px}.logo-localized{font-size:10px}.logo-localized[lang="fa"],.logo-localized[lang="ar"]{font-size:11px}header nav{min-width:0;flex:1;justify-content:center;flex-wrap:wrap;gap:7px 10px}.header-tools{flex:0 0 auto}}
+
+
+/* Refined hero typography: restrained scale, clear hierarchy */
+.hero{min-height:640px;padding:92px 10% 100px}
+.hero-content{max-width:760px}
+.hero h1{font-size:clamp(46px,7.2vw,88px);line-height:1.12;letter-spacing:-1.5px;font-weight:650;max-width:760px;margin:0}
+.hero h1 .hero-line{display:inline}
+.hero h1 .hero-line:not(:last-child)::after{content:" "}
+.hero-description{max-width:560px;font-size:15px;line-height:2;margin-top:24px;color:#c0bbb6}
+.eyebrow{font-size:12px;letter-spacing:2.5px;margin-bottom:22px}
+html[lang="fa"] .hero-content{direction:rtl;text-align:right}
+html[lang="fa"] .hero h1{font-family:'Vazirmatn','Inter',sans-serif;font-size:clamp(42px,6.4vw,76px);font-weight:600;line-height:1.45;letter-spacing:0}
+html[lang="fa"] .hero-description{font-family:'Vazirmatn',sans-serif;font-size:15px;line-height:2.15}
+html[lang="en"] .hero h1{font-family:'Inter',sans-serif;font-size:clamp(48px,7vw,82px);font-weight:700;letter-spacing:-2px;line-height:1.05}
+html[lang="en"] .hero-description{font-family:'Inter',sans-serif;font-size:14px;letter-spacing:.1px}
+html[lang="ja"] .hero-content,html[lang="ko"] .hero-content{font-family:'Noto Sans JP','Noto Sans KR',sans-serif}
+@media(max-width:700px){
+ .hero{min-height:620px;padding:82px 7% 76px;justify-content:center}
+ .hero h1{font-size:clamp(40px,10vw,62px);line-height:1.25;letter-spacing:-.5px}
+ .hero-description{font-size:13px;line-height:2;margin-top:20px;max-width:100%}
+ html[lang="fa"] .hero h1{font-size:clamp(39px,9vw,54px);line-height:1.55;letter-spacing:0}
+ html[lang="fa"] .hero-description{font-size:13px;line-height:2.2}
+ html[lang="en"] .hero h1{font-size:clamp(42px,10vw,58px);letter-spacing:-1px;line-height:1.1}
+ .eyebrow{font-size:10px;letter-spacing:1.5px;margin-bottom:18px}
+}
