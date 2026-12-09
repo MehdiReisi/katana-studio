@@ -1,0 +1,450 @@
+// KATANA Studio — Supabase-backed portfolio and administrator access
+document.addEventListener("DOMContentLoaded", async () => {
+  const CONFIG=window.KATANA_CONFIG||{}, $=id=>document.getElementById(id);
+  const categories=["Logo","Brand Identity","Web Design","Banner","Packaging","Other"];
+  const grid=$("portfolio-grid"),list=$("admin-project-list"),modal=$("portfolio-modal"),form=$("portfolio-form");
+  const authPanel=$("admin-auth"),workspace=$("admin-workspace"),login=$("admin-login");
+  let client=null,projects=[],productRows=[],contentRows=[],editingImageUrl="";
+  const labels={en:{all:"All projects",empty:"No projects in this category yet.",about:"About",services:"Services",work:"Work",contact:"Contact",manage:"MANAGE PORTFOLIO"},fa:{all:"همه پروژه‌ها",empty:"هنوز پروژه‌ای در این دسته ثبت نشده است.",about:"درباره ما",services:"خدمات",work:"نمونه‌کارها",contact:"تماس",manage:"مدیریت نمونه‌کارها"},ja:{all:"すべての作品",empty:"このカテゴリーにはまだ作品がありません。",about:"概要",services:"サービス",work:"実績",contact:"お問い合わせ",manage:"ポートフォリオ管理"}};
+  const pageText={
+    en:{
+      pageTitle:"KATANA Studio | Brand Identity & Web Design",metaDescription:"KATANA Studio — premium brand identity, graphic design and responsive web experiences.",
+      navAbout:"About",navServices:"Services",navWork:"Work",navLocation:"Location",navContact:"Contact",eyebrow:"INDEPENDENT CREATIVE STUDIO",heroLine1:"DESIGN",heroLine2:"THAT",heroLine3:"ENDURES",heroDescription:"From distinctive brand identities to refined digital experiences—crafted for businesses ready to stand apart.",startProject:"START A PROJECT ↗",
+      aboutLabel:"01 / WHO WE ARE",aboutTitle:"Beyond ordinary.",aboutText:"KATANA is an independent creative studio focused on digital design and modern brand experiences. We believe great design is not just about appearance. It is about clarity, purpose, and impact.",
+      servicesLabel:"02 / WHAT WE DO",servicesTitle:"Our expertise.",serviceWebTitle:"Web Design",serviceWebText:"Modern, responsive and memorable websites designed to elevate brands.",serviceUiTitle:"UI / UX Design",serviceUiText:"Intuitive digital interfaces built around user experience and clarity.",serviceBrandTitle:"Brand Identity",serviceBrandText:"Distinctive visual identities that communicate personality and value.",
+      workLabel:"03 / SELECTED WORK",workTitle:"Our portfolio.",managePortfolio:"MANAGE PORTFOLIO",filterPortfolio:"Filter portfolio",filterAll:"All projects",categoryLogo:"Logo",categoryBrand:"Brand Identity",categoryWeb:"Web Design",categoryBanner:"Banner",categoryPackaging:"Packaging",categoryOther:"Other",portfolioEmpty:"No projects in this category yet.",projectCount:n=>n+" project"+(n===1?"":"s"),
+      locationLabel:"04 / OUR LOCATION",locationTitle:"Manhattan Beach, California.",locationText:"KATANA Studio — Manhattan Beach, California, United States.",locationMapLink:"VIEW AREA ON MAP ↗",contactLabel:"05 / GET IN TOUCH",contactTitle1:"Let's create",contactTitle2:"something great.",contactText:"Have a project in mind? Let's make it happen.",contactCta:"CONTACT THE STUDIO ↗",footerBrand:"KATANA CREATIVE STUDIO",footerTagline:"CRAFTED WITH PRECISION ©",
+      emailLabel:"Email",passwordLabel:"Password",signIn:"SIGN IN ↗",createOwner:"CREATE OWNER ACCOUNT",projectTitleLabel:"Project title (English) *",projectTitleFaLabel:"Project title (Persian, optional)",projectTitleJaLabel:"Project title (Japanese, optional)",projectCategoryLabel:"Category *",projectDescriptionLabel:"Description (English)",projectDescriptionFaLabel:"Description (Persian, optional)",projectDescriptionJaLabel:"Description (Japanese, optional)",imageUrlLabel:"Image URL",uploadLabel:"Choose an image from your phone (max 5 MB)",saveProject:"SAVE PROJECT ↗",cancel:"CANCEL"
+    },
+    fa:{
+      pageTitle:"استودیو KATANA | هویت برند و طراحی وب",metaDescription:"استودیو KATANA؛ طراحی هویت بصری، گرافیک و تجربه‌های وب واکنش‌گرا.",
+      navAbout:"درباره ما",navServices:"خدمات",navWork:"نمونه‌کارها",navLocation:"موقعیت مکانی",navContact:"تماس",eyebrow:"استودیوی خلاق مستقل",heroLine1:"هویت",heroLine2:"ماندگار",heroLine3:"برند شما",heroDescription:"هویت بصری و تجربه‌های دیجیتال متمایز؛ برای برندی که می‌خواهد حرفه‌ای دیده شود و در ذهن‌ها بماند.",startProject:"شروع یک پروژه ↗",
+      aboutLabel:"۰۱ / درباره ما",aboutTitle:"فراتر از معمول.",aboutText:"KATANA یک استودیوی خلاق مستقل در زمینه طراحی دیجیتال و تجربه‌های نوین برند است. باور داریم طراحی خوب فقط ظاهر زیبا نیست؛ بلکه شفافیت، هدف و اثرگذاری است.",
+      servicesLabel:"۰۲ / خدمات ما",servicesTitle:"حوزه تخصص ما.",serviceWebTitle:"طراحی وب‌سایت",serviceWebText:"وب‌سایت‌های مدرن، واکنش‌گرا و ماندگار برای ارتقای برندها.",serviceUiTitle:"طراحی UI / UX",serviceUiText:"رابط‌های دیجیتال ساده و کاربردی با تمرکز بر تجربه کاربری و وضوح.",serviceBrandTitle:"هویت بصری برند",serviceBrandText:"هویت‌های بصری متمایز برای انتقال شخصیت و ارزش برند.",
+      workLabel:"۰۳ / آثار منتخب",workTitle:"نمونه‌کارهای ما.",managePortfolio:"مدیریت نمونه‌کارها",filterPortfolio:"فیلتر نمونه‌کارها",filterAll:"همه پروژه‌ها",categoryLogo:"لوگو",categoryBrand:"هویت بصری",categoryWeb:"طراحی وب",categoryBanner:"بنر",categoryPackaging:"بسته‌بندی",categoryOther:"سایر",portfolioEmpty:"در این دسته هنوز نمونه‌کاری ثبت نشده است.",projectCount:n=>n+" پروژه",
+      locationLabel:"۰۴ / موقعیت مکانی",locationTitle:"منهتن بیچ، کالیفرنیا.",locationText:"استودیو KATANA — منهتن بیچ، کالیفرنیا، ایالات متحده.",locationMapLink:"مشاهده محدوده روی نقشه ↗",contactLabel:"۰۵ / ارتباط با ما",contactTitle1:"بیایید خلق کنیم",contactTitle2:"چیزی متفاوت.",contactText:"پروژه‌ای در ذهن دارید؟ بیایید آن را عملی کنیم.",contactCta:"ارتباط با استودیو ↗",footerBrand:"استودیوی خلاق KATANA",footerTagline:"ساخته‌شده با دقت ©",
+      emailLabel:"ایمیل",passwordLabel:"رمز عبور",signIn:"ورود ↗",createOwner:"ایجاد حساب مالک",projectTitleLabel:"عنوان پروژه (انگلیسی) *",projectTitleFaLabel:"عنوان فارسی (اختیاری)",projectTitleJaLabel:"عنوان ژاپنی (اختیاری)",projectCategoryLabel:"دسته‌بندی *",projectDescriptionLabel:"توضیحات (انگلیسی)",projectDescriptionFaLabel:"توضیحات فارسی (اختیاری)",projectDescriptionJaLabel:"توضیحات ژاپنی (اختیاری)",imageUrlLabel:"نشانی تصویر",uploadLabel:"انتخاب تصویر از گوشی (حداکثر ۵ مگابایت)",saveProject:"ذخیره پروژه ↗",cancel:"انصراف"
+    },
+    ja:{
+      pageTitle:"KATANA Studio | ブランドデザイン・ウェブデザイン",metaDescription:"KATANA Studio — ブランドアイデンティティ、グラフィックデザイン、レスポンシブなウェブ体験。",
+      navAbout:"スタジオについて",navServices:"サービス",navWork:"実績",navLocation:"所在地",navContact:"お問い合わせ",eyebrow:"独立系クリエイティブスタジオ",heroLine1:"記憶に残る",heroLine2:"ブランドを",heroLine3:"デザイン",heroDescription:"ブランドの個性を際立たせるビジュアルアイデンティティと、洗練されたデジタル体験を創ります。",startProject:"プロジェクトを始める ↗",
+      aboutLabel:"01 / 私たちについて",aboutTitle:"常識を超えて。",aboutText:"KATANAは、デジタルデザインと現代的なブランド体験に取り組む独立系クリエイティブスタジオです。優れたデザインは見た目だけでなく、明確さ、目的、そして影響力を生み出すと考えています。",
+      servicesLabel:"02 / サービス",servicesTitle:"私たちの専門分野。",serviceWebTitle:"ウェブデザイン",serviceWebText:"ブランド価値を高める、モダンでレスポンシブなウェブサイト。",serviceUiTitle:"UI / UX デザイン",serviceUiText:"使いやすさと明快さを重視した直感的なデジタルインターフェース。",serviceBrandTitle:"ブランドアイデンティティ",serviceBrandText:"ブランドの個性と価値を伝える独自のビジュアルアイデンティティ。",
+      workLabel:"03 / 制作実績",workTitle:"ポートフォリオ。",managePortfolio:"作品を管理",filterPortfolio:"作品を絞り込む",filterAll:"すべての作品",categoryLogo:"ロゴ",categoryBrand:"ブランド",categoryWeb:"ウェブデザイン",categoryBanner:"バナー",categoryPackaging:"パッケージ",categoryOther:"その他",portfolioEmpty:"このカテゴリーにはまだ作品がありません。",projectCount:n=>n+" 件の作品",
+      locationLabel:"04 / 所在地",locationTitle:"カリフォルニア州マンハッタンビーチ。",locationText:"KATANA Studio — アメリカ合衆国、カリフォルニア州マンハッタンビーチ。",locationMapLink:"地図で周辺を見る ↗",contactLabel:"05 / お問い合わせ",contactTitle1:"一緒に創りましょう",contactTitle2:"新しい価値を。",contactText:"プロジェクトのアイデアがありますか？実現しましょう。",contactCta:"スタジオに問い合わせる ↗",footerBrand:"KATANA クリエイティブスタジオ",footerTagline:"精密さを追求して ©",
+      emailLabel:"メールアドレス",passwordLabel:"パスワード",signIn:"ログイン ↗",createOwner:"オーナーアカウントを作成",projectTitleLabel:"プロジェクト名（英語）*",projectTitleFaLabel:"ペルシャ語のタイトル（任意）",projectTitleJaLabel:"日本語のタイトル（任意）",projectCategoryLabel:"カテゴリー *",projectDescriptionLabel:"説明（英語）",projectDescriptionFaLabel:"ペルシャ語の説明（任意）",projectDescriptionJaLabel:"日本語の説明（任意）",imageUrlLabel:"画像URL",uploadLabel:"端末から画像を選択（最大5MB）",saveProject:"作品を保存 ↗",cancel:"キャンセル"
+    }
+  };
+  let language=localStorage.getItem("katana_language")||"en";
+  function localized(v){return v&&typeof v==="object"?(v[language]||v.en||v.fa||Object.values(v)[0]||""):(v||"");}
+  function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function slugify(v){return String(v).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||("project-"+Date.now());}
+  function setStatus(v){$("form-status").textContent=v||"";}
+  const localizedBrand={fa:"کاتانا",en:"KATANA",ja:"カタナ",ko:"카타나",ar:"كاتانا",hi:"कटाना",es:"KATANA",fr:"KATANA",ru:"КАТАНА",sv:"KATANA",zh:"KATANA",de:"KATANA",he:"קטאנה"};
+  function setLanguage(lang){
+    language=labels[lang]?lang:"en";localStorage.setItem("katana_language",language);
+    if(typeof translateSettings==="function")translateSettings();
+    document.documentElement.lang=language;document.documentElement.dir=(language==="fa"||language==="ar"||language==="he")?"rtl":"ltr";
+    const localizedLogo=$("localized-brand");if(localizedLogo){localizedLogo.textContent=localizedBrand[language]||"KATANA";localizedLogo.lang=language;localizedLogo.dir=(language==="fa"||language==="ar"||language==="he")?"rtl":"ltr";}
+    document.title=pageText[language].pageTitle;document.querySelector('meta[name="description"]').setAttribute("content",pageText[language].metaDescription);
+    document.querySelectorAll("[data-page-i18n]").forEach(el=>{const key=el.dataset.pageI18n;const value=pageText[language][key];if(typeof value==="string")el.textContent=value;});
+    document.querySelector("nav").setAttribute("aria-label",language==="fa"?"ناوبری اصلی":language==="ja"?"メインナビゲーション":"Main navigation");
+    const languageSelect=$("site-language");if(languageSelect)languageSelect.value=language;
+    settingsTrigger.setAttribute("aria-label",language==="fa"?"باز کردن تنظیمات سایت":language==="ja"?"サイト設定を開く":"Open site settings");
+    $("portfolio-filter").options[0].textContent=pageText[language].filterAll;render();if(typeof applySiteSettings==="function")applySiteSettings();
+  }
+
+  const settingText={
+    en:{settingsTitle:"Settings",settingsIntro:"Control your browsing experience and reach every site section.",quickAccess:"Quick access",aboutLink:"About the studio ↗",servicesLink:"Services ↗",portfolioLink:"Portfolio ↗",locationLink:"Location ↗",contactLink:"Contact ↗",adminLink:"Portfolio manager ↗",adminLoginLink:"Administrator sign-in / create account ↗",languageSettings:"Language",appearance:"Appearance",accentColor:"Accent color",textSize:"Text size",highContrast:"Higher contrast",reduceMotion:"Reduce motion",privacyDevice:"Device preferences",deviceNote:"Your display preferences are saved on this device only.",resetSettings:"Reset preferences",saved:"Preferences saved on this device.",resetDone:"Preferences reset."},
+    fa:{settingsTitle:"تنظیمات",settingsIntro:"تجربه نمایش سایت را تنظیم کنید و به همه بخش‌ها دسترسی داشته باشید.",quickAccess:"دسترسی سریع",aboutLink:"درباره استودیو ↗",servicesLink:"خدمات ↗",portfolioLink:"نمونه‌کارها ↗",locationLink:"موقعیت مکانی ↗",contactLink:"تماس ↗",adminLink:"مدیریت نمونه‌کارها ↗",adminLoginLink:"ورود مدیر / ساخت حساب ↗",languageSettings:"زبان",appearance:"ظاهر سایت",accentColor:"رنگ تأکیدی",textSize:"اندازه نوشته",highContrast:"کنتراست بیشتر",reduceMotion:"کاهش حرکت و انیمیشن",privacyDevice:"تنظیمات این دستگاه",deviceNote:"تنظیمات ظاهری فقط روی همین دستگاه ذخیره می‌شوند.",resetSettings:"بازنشانی تنظیمات",saved:"تنظیمات روی این دستگاه ذخیره شد.",resetDone:"تنظیمات بازنشانی شد."},
+    ja:{settingsTitle:"設定",settingsIntro:"表示方法を調整し、サイト内の各セクションへ移動できます。",quickAccess:"クイックアクセス",aboutLink:"スタジオについて ↗",servicesLink:"サービス ↗",portfolioLink:"ポートフォリオ ↗",locationLink:"所在地 ↗",contactLink:"お問い合わせ ↗",adminLink:"作品管理 ↗",adminLoginLink:"管理者ログイン・アカウント作成 ↗",languageSettings:"言語",appearance:"外観",accentColor:"アクセントカラー",textSize:"文字サイズ",highContrast:"コントラストを高める",reduceMotion:"アニメーションを減らす",privacyDevice:"この端末の設定",deviceNote:"表示設定はこの端末にのみ保存されます。",resetSettings:"設定をリセット",saved:"この端末に設定を保存しました。",resetDone:"設定をリセットしました。"}
+  };
+
+  const extraPageText={
+    hi:{profileLabel:"01 / रचनात्मक प्रोफ़ाइल",navProfile:"प्रोफ़ाइल",navAbout:"हमारे बारे में",navServices:"सेवाएँ",navWork:"कार्य",navLocation:"स्थान",navContact:"संपर्क",eyebrow:"स्वतंत्र रचनात्मक स्टूडियो",heroLine1:"डिज़ाइन",heroLine2:"के साथ",heroLine3:"सटीकता",heroDescription:"रणनीतिक सोच और परिष्कृत सौंदर्य के साथ प्रभावशाली डिजिटल अनुभव बनाते हैं।",startProject:"प्रोजेक्ट शुरू करें ↗",aboutTitle:"सामान्य से आगे।",aboutText:"KATANA डिजिटल डिज़ाइन और आधुनिक ब्रांड अनुभवों पर केंद्रित स्वतंत्र स्टूडियो है।",servicesTitle:"हमारी विशेषज्ञता।",serviceWebTitle:"वेब डिज़ाइन",serviceUiTitle:"UI / UX डिज़ाइन",serviceBrandTitle:"ब्रांड पहचान",workTitle:"हमारा पोर्टफोलियो।",managePortfolio:"पोर्टफोलियो प्रबंधित करें",filterAll:"सभी प्रोजेक्ट",categoryLogo:"लोगो",categoryBrand:"ब्रांड पहचान",categoryWeb:"वेब डिज़ाइन",categoryBanner:"बैनर",categoryPackaging:"पैकेजिंग",categoryOther:"अन्य",portfolioEmpty:"इस श्रेणी में अभी कोई प्रोजेक्ट नहीं है।",locationTitle:"मैनहट्टन बीच, कैलिफ़ोर्निया।",locationText:"KATANA Studio — मैनहट्टन बीच, कैलिफ़ोर्निया, संयुक्त राज्य।",locationMapLink:"मानचित्र पर क्षेत्र देखें ↗",contactTitle1:"आइए कुछ",contactTitle2:"बेहतरीन बनाएँ।",contactText:"क्या आपके पास कोई प्रोजेक्ट है? इसे साकार करें।",contactCta:"स्टूडियो से संपर्क करें ↗",footerTagline:"सटीकता के साथ निर्मित ©"},
+    es:{profileLabel:"01 / PERFIL CREATIVO",navProfile:"Perfil",navAbout:"Nosotros",navServices:"Servicios",navWork:"Trabajos",navLocation:"Ubicación",navContact:"Contacto",eyebrow:"ESTUDIO CREATIVO INDEPENDIENTE",heroLine1:"DISEÑO",heroLine2:"CON",heroLine3:"PRECISIÓN",heroDescription:"Creamos experiencias digitales con pensamiento estratégico, estética refinada y atención al detalle.",startProject:"INICIAR UN PROYECTO ↗",aboutTitle:"Más allá de lo común.",aboutText:"KATANA es un estudio creativo independiente enfocado en diseño digital y experiencias de marca.",servicesTitle:"Nuestra experiencia.",serviceWebTitle:"Diseño web",serviceUiTitle:"Diseño UI / UX",serviceBrandTitle:"Identidad de marca",workTitle:"Nuestro portafolio.",managePortfolio:"GESTIONAR PORTAFOLIO",filterAll:"Todos los proyectos",categoryLogo:"Logotipo",categoryBrand:"Identidad de marca",categoryWeb:"Diseño web",categoryBanner:"Banner",categoryPackaging:"Packaging",categoryOther:"Otros",portfolioEmpty:"Aún no hay proyectos en esta categoría.",locationTitle:"Manhattan Beach, California.",locationText:"KATANA Studio — Manhattan Beach, California, Estados Unidos.",locationMapLink:"VER ZONA EN EL MAPA ↗",contactTitle1:"Creemos",contactTitle2:"algo extraordinario.",contactText:"¿Tienes un proyecto en mente? Hagámoslo realidad.",contactCta:"CONTACTAR CON EL ESTUDIO ↗",footerTagline:"CREADO CON PRECISIÓN ©"},
+    ar:{profileLabel:"٠١ / الملف الإبداعي",navProfile:"الملف الشخصي",navAbout:"من نحن",navServices:"الخدمات",navWork:"الأعمال",navLocation:"الموقع",navContact:"اتصل بنا",eyebrow:"استوديو إبداعي مستقل",heroLine1:"تصميم",heroLine2:"بدقة",heroLine3:"متناهية",heroDescription:"نصنع تجارب رقمية مميزة بفكر استراتيجي وجمال متقن واهتمام بالتفاصيل.",startProject:"ابدأ مشروعاً ↗",aboutTitle:"ما وراء المألوف.",aboutText:"KATANA استوديو إبداعي مستقل يركز على التصميم الرقمي وتجارب العلامات التجارية.",servicesTitle:"خبراتنا.",serviceWebTitle:"تصميم المواقع",serviceUiTitle:"تصميم UI / UX",serviceBrandTitle:"هوية العلامة التجارية",workTitle:"أعمالنا المختارة.",managePortfolio:"إدارة الأعمال",filterAll:"كل المشاريع",categoryLogo:"شعار",categoryBrand:"هوية العلامة",categoryWeb:"تصميم ويب",categoryBanner:"لافتة",categoryPackaging:"تغليف",categoryOther:"أخرى",portfolioEmpty:"لا توجد مشاريع في هذا التصنيف بعد.",locationTitle:"منهتن بیچ، کالیفرنیا.",locationText:"KATANA Studio — منهتن بیچ، کالیفرنیا، الولايات المتحدة.",locationMapLink:"عرض المنطقة على الخريطة ↗",contactTitle1:"لنصنع",contactTitle2:"شيئاً رائعاً.",contactText:"هل لديك مشروع؟ لنجعله حقيقة.",contactCta:"تواصل مع الاستوديو ↗",footerTagline:"صُنع بدقة ©"},
+    fr:{profileLabel:"01 / PROFIL CRÉATIF",navProfile:"Profil",navAbout:"À propos",navServices:"Services",navWork:"Réalisations",navLocation:"Localisation",navContact:"Contact",eyebrow:"STUDIO CRÉATIF INDÉPENDANT",heroLine1:"CRÉER",heroLine2:"AVEC",heroLine3:"PRÉCISION",heroDescription:"Nous créons des expériences numériques grâce à une stratégie claire, une esthétique raffinée et le souci du détail.",startProject:"DÉMARRER UN PROJET ↗",aboutTitle:"Au-delà de l’ordinaire.",aboutText:"KATANA est un studio créatif indépendant spécialisé dans le design numérique et l’expérience de marque.",servicesTitle:"Notre expertise.",serviceWebTitle:"Design web",serviceUiTitle:"Design UI / UX",serviceBrandTitle:"Identité de marque",workTitle:"Nos réalisations.",managePortfolio:"GÉRER LE PORTFOLIO",filterAll:"Tous les projets",categoryLogo:"Logo",categoryBrand:"Identité de marque",categoryWeb:"Design web",categoryBanner:"Bannière",categoryPackaging:"Emballage",categoryOther:"Autre",portfolioEmpty:"Aucun projet dans cette catégorie pour le moment.",locationTitle:"Manhattan Beach, Californie.",locationText:"KATANA Studio — Manhattan Beach, Californie, États-Unis.",locationMapLink:"VOIR LA ZONE SUR LA CARTE ↗",contactTitle1:"Créons",contactTitle2:"quelque chose d’unique.",contactText:"Un projet en tête ? Réalisons-le.",contactCta:"CONTACTER LE STUDIO ↗",footerTagline:"CRÉÉ AVEC PRÉCISION ©"},
+    ko:{profileLabel:"01 / 크리에이티브 프로필",navProfile:"프로필",navAbout:"소개",navServices:"서비스",navWork:"작업",navLocation:"위치",navContact:"문의",eyebrow:"독립 크리에이티브 스튜디오",heroLine1:"정교한",heroLine2:"감각의",heroLine3:"디자인",heroDescription:"전략적 사고와 세련된 미학, 디테일에 대한 집념으로 강력한 디지털 경험을 만듭니다.",startProject:"프로젝트 시작 ↗",aboutLabel:"01 / 스튜디오 소개",aboutTitle:"평범함을 넘어.",aboutText:"KATANA는 디지털 디자인과 현대적인 브랜드 경험을 만드는 독립 크리에이티브 스튜디오입니다.",servicesLabel:"02 / 제공 서비스",servicesTitle:"전문 분야.",serviceWebTitle:"웹 디자인",serviceWebText:"브랜드의 가치를 높이는 현대적이고 반응형인 웹사이트.",serviceUiTitle:"UI / UX 디자인",serviceUiText:"사용자 경험과 명확성을 중심으로 설계한 직관적인 인터페이스.",serviceBrandTitle:"브랜드 아이덴티티",serviceBrandText:"브랜드의 개성과 가치를 전달하는 독창적인 시각 아이덴티티.",workLabel:"03 / 주요 작업",workTitle:"포트폴리오.",managePortfolio:"포트폴리오 관리",filterPortfolio:"포트폴리오 필터",filterAll:"전체 프로젝트",categoryLogo:"로고",categoryBrand:"브랜드 아이덴티티",categoryWeb:"웹 디자인",categoryBanner:"배너",categoryPackaging:"패키지",categoryOther:"기타",portfolioEmpty:"이 카테고리에는 아직 프로젝트가 없습니다.",locationLabel:"04 / 위치",locationTitle:"캘리포니아주 맨해튼비치.",locationText:"KATANA Studio — 미국 캘리포니아주 맨해튼비치.",locationMapLink:"지도에서 주변 보기 ↗",contactLabel:"05 / 문의하기",contactTitle1:"함께 만들어",contactTitle2:"보겠습니다.",contactText:"프로젝트 아이디어가 있으신가요? 현실로 만들어 보세요.",contactCta:"스튜디오에 문의 ↗",footerTagline:"정밀함으로 완성 ©"},
+    ru:{profileLabel:"01 / ТВОРЧЕСКИЙ ПРОФИЛЬ",navProfile:"Профиль",navAbout:"О студии",navServices:"Услуги",navWork:"Работы",navLocation:"Местоположение",navContact:"Контакты",eyebrow:"НЕЗАВИСИМАЯ КРЕАТИВНАЯ СТУДИЯ",heroLine1:"ДИЗАЙН",heroLine2:"С",heroLine3:"ТОЧНОСТЬЮ",heroDescription:"Создаём сильные цифровые решения, сочетая стратегическое мышление, утончённую эстетику и внимание к деталям.",startProject:"НАЧАТЬ ПРОЕКТ ↗",aboutLabel:"01 / О СТУДИИ",aboutTitle:"За пределами обычного.",aboutText:"KATANA — независимая креативная студия, специализирующаяся на цифровом дизайне и современном брендинге.",servicesLabel:"02 / НАШИ УСЛУГИ",servicesTitle:"Наша экспертиза.",serviceWebTitle:"Веб-дизайн",serviceWebText:"Современные адаптивные сайты, которые усиливают бренд.",serviceUiTitle:"UI / UX-дизайн",serviceUiText:"Интуитивные интерфейсы с акцентом на удобство и ясность.",serviceBrandTitle:"Айдентика бренда",serviceBrandText:"Уникальный визуальный стиль, передающий характер и ценность бренда.",workLabel:"03 / ИЗБРАННЫЕ РАБОТЫ",workTitle:"Портфолио.",managePortfolio:"УПРАВЛЕНИЕ ПОРТФОЛИО",filterPortfolio:"Фильтр портфолио",filterAll:"Все проекты",categoryLogo:"Логотип",categoryBrand:"Айдентика",categoryWeb:"Веб-дизайн",categoryBanner:"Баннер",categoryPackaging:"Упаковка",categoryOther:"Другое",portfolioEmpty:"В этой категории пока нет проектов.",locationLabel:"04 / МЕСТОПОЛОЖЕНИЕ",locationTitle:"Беверли-Хиллз, Калифорния.",locationText:"KATANA Studio — Беверли-Хиллз, Калифорния, США.",locationMapLink:"ПОСМОТРЕТЬ НА КАРТЕ ↗",contactLabel:"05 / СВЯЗАТЬСЯ",contactTitle1:"Давайте создадим",contactTitle2:"что-то выдающееся.",contactText:"Есть идея проекта? Воплотим её в жизнь.",contactCta:"СВЯЗАТЬСЯ СО СТУДИЕЙ ↗",footerTagline:"СОЗДАНО С ТОЧНОСТЬЮ ©"},
+    zh:{profileLabel:"01 / 创意简介",navProfile:"简介",navAbout:"关于",navServices:"服务",navWork:"作品",navLocation:"位置",navContact:"联系",eyebrow:"独立创意工作室",heroLine1:"以设计",heroLine2:"塑造",heroLine3:"持久价值",heroDescription:"以策略思维、精致美学和对细节的专注，打造鲜明的品牌形象与数字体验。",startProject:"开始项目 ↗",aboutLabel:"01 / 关于我们",aboutTitle:"超越平凡。",aboutText:"KATANA 是一家专注于数字设计与现代品牌体验的独立创意工作室。优秀的设计不仅关乎外观，更关乎清晰、目标与影响力。",servicesLabel:"02 / 我们的服务",servicesTitle:"专业领域。",serviceWebTitle:"网页设计",serviceWebText:"提升品牌形象的现代化响应式网站。",serviceUiTitle:"UI / UX 设计",serviceUiText:"以用户体验和清晰易用为核心的数字界面。",serviceBrandTitle:"品牌识别",serviceBrandText:"传达品牌个性与价值的独特视觉形象。",workLabel:"03 / 精选作品",workTitle:"作品集。",managePortfolio:"管理作品集",filterPortfolio:"筛选作品",filterAll:"所有项目",categoryLogo:"标志设计",categoryBrand:"品牌识别",categoryWeb:"网页设计",categoryBanner:"横幅",categoryPackaging:"包装",categoryOther:"其他",portfolioEmpty:"此类别暂无项目。",locationLabel:"04 / 工作室位置",locationTitle:"工作室位置",locationText:"请在管理面板中添加工作室地址以显示准确位置。",locationMapLink:"在地图上查看 ↗",contactLabel:"05 / 联系我们",contactTitle1:"一起创造",contactTitle2:"出色的作品。",contactText:"有项目想法吗？让我们一起实现。",contactCta:"联系工作室 ↗",footerTagline:"以精准匠心打造 ©"},
+    de:{profileLabel:"01 / KREATIVES PROFIL",navProfile:"Profil",navAbout:"Über uns",navServices:"Leistungen",navWork:"Projekte",navLocation:"Standort",navContact:"Kontakt",eyebrow:"UNABHÄNGIGES KREATIVSTUDIO",heroLine1:"DESIGN",heroLine2:"MIT",heroLine3:"PRÄZISION",heroDescription:"Wir gestalten unverwechselbare Markenidentitäten und anspruchsvolle digitale Erlebnisse – strategisch, klar und detailbewusst.",startProject:"PROJEKT STARTEN ↗",aboutLabel:"01 / ÜBER UNS",aboutTitle:"Mehr als gewöhnlich.",aboutText:"KATANA ist ein unabhängiges Kreativstudio für digitales Design und moderne Markenerlebnisse. Gutes Design bedeutet nicht nur Ästhetik, sondern auch Klarheit, Ziel und Wirkung.",servicesLabel:"02 / UNSERE LEISTUNGEN",servicesTitle:"Unsere Expertise.",serviceWebTitle:"Webdesign",serviceWebText:"Moderne, responsive Websites, die Marken stärken.",serviceUiTitle:"UI / UX Design",serviceUiText:"Intuitive digitale Oberflächen mit Fokus auf Nutzererlebnis und Klarheit.",serviceBrandTitle:"Markenidentität",serviceBrandText:"Eigenständige visuelle Identitäten, die Persönlichkeit und Werte vermitteln.",workLabel:"03 / AUSGEWÄHLTE ARBEITEN",workTitle:"Unser Portfolio.",managePortfolio:"PORTFOLIO VERWALTEN",filterPortfolio:"Portfolio filtern",filterAll:"Alle Projekte",categoryLogo:"Logo",categoryBrand:"Markenidentität",categoryWeb:"Webdesign",categoryBanner:"Banner",categoryPackaging:"Verpackung",categoryOther:"Sonstiges",portfolioEmpty:"In dieser Kategorie gibt es noch keine Projekte.",locationLabel:"04 / STANDORT",locationTitle:"Studio-Standort",locationText:"Bitte hinterlegen Sie die genaue Adresse im Administrationsbereich.",locationMapLink:"AUF DER KARTE ANSEHEN ↗",contactLabel:"05 / KONTAKT",contactTitle1:"Lassen Sie uns",contactTitle2:"etwas Besonderes schaffen.",contactText:"Sie haben ein Projekt im Kopf? Lassen Sie es uns verwirklichen.",contactCta:"STUDIO KONTAKTIEREN ↗",footerTagline:"Mit Präzision gestaltet ©"},
+    he:{profileLabel:"01 / פרופיל יצירתי",navProfile:"פרופיל",navAbout:"אודות",navServices:"שירותים",navWork:"עבודות",navLocation:"מיקום",navContact:"יצירת קשר",eyebrow:"סטודיו יצירתי עצמאי",heroLine1:"עיצוב",heroLine2:"עם",heroLine3:"דיוק",heroDescription:"אנו יוצרים זהויות מותג ייחודיות וחוויות דיגיטליות מוקפדות באמצעות חשיבה אסטרטגית ותשומת לב לפרטים.",startProject:"התחלת פרויקט ↗",aboutLabel:"01 / אודותינו",aboutTitle:"מעבר למקובל.",aboutText:"KATANA הוא סטודיו יצירתי עצמאי המתמקד בעיצוב דיגיטלי ובחוויות מותג מודרניות. עיצוב מצוין משלב אסתטיקה, בהירות, מטרה והשפעה.",servicesLabel:"02 / השירותים שלנו",servicesTitle:"תחומי המומחיות שלנו.",serviceWebTitle:"עיצוב אתרים",serviceWebText:"אתרים מודרניים ורספונסיביים שמעצימים מותגים.",serviceUiTitle:"עיצוב UI / UX",serviceUiText:"ממשקים דיגיטליים אינטואיטיביים המתמקדים בחוויית המשתמש ובבהירות.",serviceBrandTitle:"זהות מותג",serviceBrandText:"שפה חזותית ייחודית המבטאת אישיות וערך.",workLabel:"03 / עבודות נבחרות",workTitle:"הפורטפוליו שלנו.",managePortfolio:"ניהול תיק עבודות",filterPortfolio:"סינון עבודות",filterAll:"כל הפרויקטים",categoryLogo:"לוגו",categoryBrand:"זהות מותג",categoryWeb:"עיצוב אתרים",categoryBanner:"באנר",categoryPackaging:"אריזה",categoryOther:"אחר",portfolioEmpty:"אין עדיין פרויקטים בקטגוריה זו.",locationLabel:"04 / מיקום הסטודיו",locationTitle:"מיקום הסטודיו",locationText:"יש להוסיף את כתובת הסטודיו בלוח הניהול כדי להציג מיקום מדויק.",locationMapLink:"צפייה במפה ↗",contactLabel:"05 / דברו איתנו",contactTitle1:"בואו ניצור",contactTitle2:"משהו יוצא דופן.",contactText:"יש לכם רעיון לפרויקט? בואו נהפוך אותו למציאות.",contactCta:"יצירת קשר עם הסטודיו ↗",footerTagline:"נוצר בדיוק ©"},
+    sv:{profileLabel:"01 / KREATIV PROFIL",navProfile:"Profil",navAbout:"Om oss",navServices:"Tjänster",navWork:"Arbeten",navLocation:"Plats",navContact:"Kontakt",eyebrow:"OBEROENDE KREATIV STUDIO",heroLine1:"DESIGN",heroLine2:"MED",heroLine3:"PRECISION.",heroDescription:"Vi skapar starka digitala upplevelser med strategiskt tänkande, förfinad estetik och känsla för detaljer.",startProject:"STARTA ETT PROJEKT ↗",aboutLabel:"01 / OM OSS",aboutTitle:"Bortom det vanliga.",aboutText:"KATANA är en oberoende kreativ studio med fokus på digital design och moderna varumärkesupplevelser.",servicesLabel:"02 / VÅRA TJÄNSTER",servicesTitle:"Vår expertis.",serviceWebTitle:"Webbdesign",serviceWebText:"Moderna, responsiva webbplatser som lyfter varumärken.",serviceUiTitle:"UI / UX-design",serviceUiText:"Intuitiva digitala gränssnitt med fokus på användarupplevelse och tydlighet.",serviceBrandTitle:"Varumärkesidentitet",serviceBrandText:"Särpräglade visuella identiteter som förmedlar personlighet och värde.",workLabel:"03 / UTVALDA ARBETEN",workTitle:"Vår portfolio.",managePortfolio:"HANTERA PORTFÖLJ",filterPortfolio:"Filtrera portfolio",filterAll:"Alla projekt",categoryLogo:"Logotyp",categoryBrand:"Varumärkesidentitet",categoryWeb:"Webbdesign",categoryBanner:"Banner",categoryPackaging:"Förpackning",categoryOther:"Övrigt",portfolioEmpty:"Det finns ännu inga projekt i den här kategorin.",locationLabel:"04 / PLATS",locationTitle:"Manhattan Beach, Kalifornien.",locationText:"KATANA Studio — Manhattan Beach, Kalifornien, USA.",locationMapLink:"VISA OMRÅDET PÅ KARTAN ↗",contactLabel:"05 / KONTAKT",contactTitle1:"Låt oss skapa",contactTitle2:"något riktigt bra.",contactText:"Har du ett projekt i åtanke? Låt oss förverkliga det.",contactCta:"KONTAKTA STUDION ↗",footerTagline:"SKAPAT MED PRECISION ©"}
+  };
+  Object.entries(extraPageText).forEach(([code,dict])=>{pageText[code]={...pageText.en,...dict};labels[code]={...labels.en,all:dict.filterAll||labels.en.all,empty:dict.portfolioEmpty||labels.en.empty,about:dict.navAbout||labels.en.about,services:dict.navServices||labels.en.services,work:dict.navWork||labels.en.work,contact:dict.navContact||labels.en.contact,manage:dict.managePortfolio||labels.en.manage};});
+
+  Object.keys(extraPageText).forEach(code=>{const names={hi:"भाषा",es:"Idioma",ar:"اللغة",fr:"Langue",ko:"언어",ru:"Язык",sv:"Språk",zh:"语言",de:"Sprache",he:"שפה"};settingText[code]={...settingText.en,languageSettings:names[code]||"Language"};});
+  const localizedSupplement={
+    hi:{navProfile:"प्रोफ़ाइल",navAbout:"हमारे बारे में",navServices:"सेवाएँ",navWork:"कार्य",navLocation:"स्थान",navContact:"संपर्क",serviceWebText:"ब्रांड को बेहतर बनाने वाली आधुनिक और उत्तरदायी वेबसाइटें।",serviceUiText:"उपयोगकर्ता अनुभव और स्पष्टता पर केंद्रित सहज डिजिटल इंटरफ़ेस।",serviceBrandText:"ब्रांड के व्यक्तित्व और मूल्यों को व्यक्त करने वाली विशिष्ट दृश्य पहचान।",contactLabel:"05 / संपर्क",locationLabel:"04 / स्थान"},
+    es:{navProfile:"Perfil",serviceWebText:"Sitios web modernos y adaptables que impulsan las marcas.",serviceUiText:"Interfaces digitales intuitivas centradas en la experiencia de usuario y la claridad.",serviceBrandText:"Identidades visuales distintivas que comunican personalidad y valor.",contactLabel:"05 / CONTACTO"},
+    ar:{navProfile:"الملف الشخصي",serviceWebText:"مواقع حديثة ومتجاوبة تعزز حضور العلامات التجارية.",serviceUiText:"واجهات رقمية سهلة تركز على تجربة المستخدم والوضوح.",serviceBrandText:"هويات بصرية مميزة تعبر عن شخصية العلامة وقيمتها.",locationTitle:"مانهاتن بيتش، كاليفورنيا.",locationText:"KATANA Studio — مانهاتن بيتش، كاليفورنيا، الولايات المتحدة.",contactLabel:"٠٥ / تواصل معنا"},
+    fr:{navProfile:"Profil",serviceWebText:"Des sites modernes et adaptatifs qui valorisent les marques.",serviceUiText:"Des interfaces intuitives centrées sur l’expérience utilisateur et la clarté.",serviceBrandText:"Des identités visuelles distinctives qui expriment personnalité et valeurs.",contactLabel:"05 / CONTACT"},
+    ko:{serviceWebText:"브랜드 가치를 높이는 현대적이고 반응형인 웹사이트.",serviceUiText:"사용자 경험과 명확성을 중심으로 설계한 직관적인 디지털 인터페이스.",serviceBrandText:"브랜드의 개성과 가치를 전달하는 독창적인 시각 아이덴티티.",locationTitle:"캘리포니아주 맨해튼비치.",locationText:"KATANA Studio — 미국 캘리포니아주 맨해튼비치."},
+    ru:{navProfile:"Профиль",locationTitle:"Манхэттен-Бич, Калифорния.",locationText:"KATANA Studio — Манхэттен-Бич, Калифорния, США."},
+    sv:{navProfile:"Profil",serviceWebText:"Moderna, responsiva webbplatser som stärker varumärken.",serviceUiText:"Intuitiva digitala gränssnitt med fokus på användarupplevelse och tydlighet.",serviceBrandText:"Särpräglade visuella identiteter som förmedlar personlighet och värde."},
+    zh:{navProfile:"简介",serviceWebText:"提升品牌形象的现代化响应式网站。",serviceUiText:"以用户体验和清晰易用为核心的直观数字界面。",serviceBrandText:"传达品牌个性与价值的独特视觉形象。"},
+    de:{navProfile:"Profil",serviceWebText:"Moderne, responsive Websites, die Marken stärken.",serviceUiText:"Intuitive digitale Oberflächen mit Fokus auf Nutzererlebnis und Klarheit.",serviceBrandText:"Eigenständige visuelle Identitäten, die Persönlichkeit und Werte vermitteln."},
+    he:{navProfile:"פרופיל",serviceWebText:"אתרים מודרניים ורספונסיביים שמחזקים מותגים.",serviceUiText:"ממשקים דיגיטליים אינטואיטיביים המתמקדים בחוויית המשתמש ובבהירות.",serviceBrandText:"זהויות חזותיות ייחודיות המבטאות אישיות וערך."}
+  };
+  Object.entries(localizedSupplement).forEach(([code,dict])=>Object.assign(pageText[code],dict));
+  const basePageText=Object.fromEntries(Object.entries(pageText).map(([code,dict])=>[code,{...dict}]));
+  const settingsPanel=$("site-settings"),settingsTrigger=$("settings-trigger"),settingsBackdrop=$("settings-backdrop");
+  const defaultPrefs={accent:"#c62828",density:"1",contrast:false,motion:false};
+  let prefs={...defaultPrefs};
+  try{prefs={...defaultPrefs,...JSON.parse(localStorage.getItem("katana_preferences")||"{}")};}catch(_){}
+  function applyPrefs(){
+    document.documentElement.style.setProperty("--red",prefs.accent);
+    document.documentElement.style.fontSize=(Number(prefs.density)||1)*100+"%";
+    document.body.classList.toggle("high-contrast",!!prefs.contrast);
+    document.documentElement.classList.toggle("reduce-motion",!!prefs.motion);
+    $("setting-accent").value=prefs.accent;$("setting-density").value=prefs.density;
+    $("setting-contrast").checked=!!prefs.contrast;$("setting-motion").checked=!!prefs.motion;
+  }
+  function savePrefs(message){
+    localStorage.setItem("katana_preferences",JSON.stringify(prefs));applyPrefs();
+    $("settings-saved").textContent=message||settingText[language].saved;
+  }
+  function openSettings(){
+    settingsBackdrop.hidden=false;settingsPanel.classList.add("open");settingsPanel.setAttribute("aria-hidden","false");
+    settingsTrigger.setAttribute("aria-expanded","true");document.body.classList.add("modal-open");
+    $("settings-close").focus();
+  }
+  function closeSettings(){
+    settingsPanel.classList.remove("open");settingsPanel.setAttribute("aria-hidden","true");
+    settingsTrigger.setAttribute("aria-expanded","false");settingsBackdrop.hidden=true;
+    if(modal.hidden)document.body.classList.remove("modal-open");settingsTrigger.focus();
+  }
+  function translateSettings(){
+    document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(settingText[language][key])el.textContent=settingText[language][key];});
+    document.querySelectorAll("[data-language]").forEach(btn=>btn.classList.toggle("active",btn.dataset.language===language));
+  }
+  settingsTrigger.addEventListener("click",openSettings);
+  $("settings-close").addEventListener("click",closeSettings);
+  settingsBackdrop.addEventListener("click",closeSettings);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsPanel.classList.contains("open"))closeSettings();});
+  settingsPanel.querySelectorAll("[data-language]").forEach(btn=>btn.addEventListener("click",()=>{setLanguage(btn.dataset.language);translateSettings();}));
+  $("setting-accent").addEventListener("change",e=>{prefs.accent=e.target.value;savePrefs();});
+  $("setting-density").addEventListener("change",e=>{prefs.density=e.target.value;savePrefs();});
+  $("setting-contrast").addEventListener("change",e=>{prefs.contrast=e.target.checked;savePrefs();});
+  $("setting-motion").addEventListener("change",e=>{prefs.motion=e.target.checked;savePrefs();});
+  $("settings-reset").addEventListener("click",()=>{prefs={...defaultPrefs};savePrefs(settingText[language].resetDone);});
+  $("settings-admin").addEventListener("click",()=>{closeSettings();openModal();});
+  $("settings-admin-login").addEventListener("click",()=>{closeSettings();openModal();showLogin();$("admin-email").focus();});
+  settingsPanel.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",()=>closeSettings()));
+  applyPrefs();translateSettings();
+
+  const categoryI18n={Logo:"categoryLogo","Brand Identity":"categoryBrand","Web Design":"categoryWeb",Banner:"categoryBanner",Packaging:"categoryPackaging",Other:"categoryOther"};
+  function projectFromRow(r){
+    const categoryKey=r.category&&typeof r.category==="object"?(r.category.en||Object.values(r.category)[0]):r.category;
+    return {id:r.id,title:localized(r.title),titleData:r.title,category:pageText[language][categoryI18n[categoryKey]]||localized(r.category),categoryKey,description:localized(r.description),descriptionData:r.description,image:r.cover_image||"",slug:r.slug};
+  }
+  function render(){
+    const filter=$("portfolio-filter").value,visible=projects.filter(p=>filter==="all"||p.categoryKey===filter);
+    grid.innerHTML=visible.map(p=>'<article class="project portfolio-card">'+(p.image?'<img class="project-image" src="'+safe(p.image)+'" alt="'+safe(p.title)+'" loading="lazy">':'<div class="project-art" aria-hidden="true">刀</div>')+'<div class="project-copy"><span>'+safe(p.category)+' / KATANA</span><h3>'+safe(p.title)+'</h3><p>'+safe(p.description)+'</p></div></article>').join("");
+    $("portfolio-count").textContent=pageText[language].projectCount(visible.length);$("portfolio-empty").hidden=visible.length!==0;
+    if(list)list.innerHTML=categories.map(cat=>{const items=projects.filter(p=>p.categoryKey===cat),catLabel=pageText[language][categoryI18n[cat]]||cat;return '<section class="admin-category"><div class="admin-category-heading"><h4>'+safe(catLabel)+' <small>('+items.length+')</small></h4><button type="button" class="category-add" data-add-category="'+safe(cat)+'">＋ ADD PROJECT</button></div><div class="admin-category-items">'+(items.length?items.map(p=>'<div class="admin-row"><div><strong>'+safe(p.title)+'</strong><small>'+safe(p.description)+'</small></div><div class="row-actions"><button type="button" data-edit="'+safe(p.id)+'">EDIT</button><button type="button" data-delete="'+safe(p.id)+'">DELETE</button></div></div>').join(""):'<p class="category-empty">'+safe(labels[language].empty)+'</p>')+'</div></section>';}).join("");
+  }
+  async function loadProjects(){const q=await client.from("portfolio").select("id,slug,title,description,category,cover_image,status,sort_order").eq("status","published").order("sort_order").order("created_at",{ascending:false});if(q.error)throw q.error;projects=(q.data||[]).map(projectFromRow);render();}
+
+  const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",mapLocation:"Manhattan Beach, California, USA",eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:""}};
+  let siteSettings=JSON.parse(JSON.stringify(defaultSiteSettings));
+  const localizedProfileCopy={
+    en:{role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision."},
+    fa:{role:"استودیوی خلاق مستقل",bio:"طراحی هویت برند، گرافیک و تجربه‌های دیجیتال با دقت و ظرافت."},
+    ja:{role:"独立系クリエイティブスタジオ",bio:"精密さを大切に、ブランドアイデンティティ、グラフィック、デジタル体験をデザインします。"},
+    ko:{role:"독립 크리에이티브 스튜디오",bio:"정교함을 바탕으로 브랜드 아이덴티티, 그래픽 디자인 및 디지털 경험을 만듭니다."},
+    ar:{role:"استوديو إبداعي مستقل",bio:"نصمم هويات العلامات التجارية والتصميمات المرئية والتجارب الرقمية بدقة واحتراف."},
+    hi:{role:"स्वतंत्र रचनात्मक स्टूडियो",bio:"हम सटीकता के साथ ब्रांड पहचान, ग्राफ़िक डिज़ाइन और डिजिटल अनुभव तैयार करते हैं।"},
+    es:{role:"Estudio creativo independiente",bio:"Creamos identidades de marca, diseño gráfico y experiencias digitales con precisión."},
+    fr:{role:"Studio créatif indépendant",bio:"Identités de marque, design graphique et expériences numériques conçus avec précision."},
+    ru:{role:"Независимая креативная студия",bio:"Создаём айдентику брендов, графический дизайн и цифровые решения с точностью к деталям."},
+    sv:{role:"Oberoende kreativ studio",bio:"Vi skapar varumärkesidentiteter, grafisk design och digitala upplevelser med precision."},
+    zh:{role:"独立创意工作室",bio:"以精准工艺打造品牌形象、平面设计与数字体验。"},
+    de:{role:"Unabhängiges Kreativstudio",bio:"Markenidentitäten, Grafikdesign und digitale Erlebnisse – präzise und durchdacht gestaltet."},
+    he:{role:"סטודיו יצירתי עצמאי",bio:"אנו יוצרים זהויות מותג, עיצוב גרפי וחוויות דיגיטליות תוך הקפדה על דיוק."}
+  };
+  function applySiteSettings(){
+    const p={...defaultSiteSettings.profile,...(siteSettings.profile||{})},v={...defaultSiteSettings.appearance,...(siteSettings.appearance||{})};
+    const profileCopy=localizedProfileCopy[language]||localizedProfileCopy.en;const defaultRole=p.role==="Independent Creative Studio";const defaultBio=p.bio==="Brand identity, graphic design and digital experiences crafted with precision."; $("profile-name").textContent=p.name;$("profile-role").textContent=defaultRole?profileCopy.role:p.role;$("profile-bio").textContent=defaultBio?profileCopy.bio:p.bio;
+    const avatar=$("profile-avatar");if(p.avatar){avatar.src=p.avatar;avatar.hidden=false;}else{avatar.hidden=true;avatar.removeAttribute("src");}
+    const entries=[];
+    const addLink=(label,mark,url)=>{if(url){const safeUrl=safe(url);entries.push('<a class="contact-chip" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"><span class="contact-mark">'+mark+'</span><span>'+label+'</span></a>');}};
+    const addPhone=(number)=>{if(number){const tel=String(number).replace(/[^+\d]/g,"");entries.push('<a class="contact-chip" href="tel:'+safe(tel)+'"><span class="contact-mark">☎</span><span>'+safe(number)+'</span></a>');}};
+    addPhone(p.phone1);addPhone(p.phone2);addPhone(p.phone3);
+    if(p.email)entries.push('<a class="contact-chip" href="mailto:'+safe(p.email)+'"><span class="contact-mark">✉</span><span>EMAIL</span></a>');
+    addLink("TELEGRAM","➤",p.telegram);addLink("INSTAGRAM","◎",p.instagram);addLink("EITAA","E",p.eitaa);addLink("WHATSAPP","◉",p.whatsapp);addLink("RUBIKA","R",p.rubika);addLink("X / TWITTER","𝕏",p.twitter);addLink("FACEBOOK","f",p.facebook);addLink("YOUTUBE","▶",p.youtube);
+    if(p.address)entries.push('<span class="contact-chip contact-address"><span class="contact-mark">⌖</span><span>'+safe(p.address)+'</span></span>');
+    const linksHtml=entries.join("");
+    $("profile-socials").innerHTML=linksHtml;
+    $("contact-links").innerHTML=linksHtml;
+    $("contact-links").hidden=!entries.length;
+    const locationSection=document.querySelector(".location");
+    if(locationSection){
+      locationSection.hidden=false;
+      const mapQuery=(p.mapLocation||"Manhattan Beach, California, USA").trim()||"Manhattan Beach, California, USA";
+      const locationTitle=document.querySelector("[data-page-i18n='locationTitle']");
+      const locationText=document.querySelector("[data-page-i18n='locationText']");
+      const mapFrame=$("location-map-frame"),mapLink=$("location-map-link"),encoded=encodeURIComponent(mapQuery);
+      if(locationTitle)locationTitle.textContent=language==="fa"?"موقعیت استودیو: "+mapQuery:language==="ja"?"スタジオ所在地: "+mapQuery:language==="ko"?"스튜디오 위치: "+mapQuery:mapQuery;
+      if(locationText)locationText.textContent=language==="fa"?"موقعیت انتخاب‌شده برای استودیو KATANA: "+mapQuery:language==="ja"?"KATANA Studio — "+mapQuery:language==="ko"?"KATANA Studio — "+mapQuery:"KATANA Studio — "+mapQuery;
+      if(mapFrame){mapFrame.src="https://maps.google.com/maps?q="+encoded+"&t=&z=13&ie=UTF8&iwloc=&output=embed";mapFrame.title="Map: "+mapQuery;}
+      if(mapLink)mapLink.href="https://www.google.com/maps/search/?api=1&query="+encoded;
+    }
+    document.body.classList.remove("template-minimal","template-teal","template-gold");if(v.template!=="katana")document.body.classList.add("template-"+v.template);
+    document.documentElement.style.setProperty("--red",v.accent||"#c62828");document.documentElement.style.setProperty("--black",v.backgroundColor||"#101010");
+    document.body.style.backgroundColor=v.backgroundColor||"#101010";
+    const hero=document.querySelector(".hero");if(hero&&v.backgroundImage)hero.style.backgroundImage='linear-gradient(90deg,rgba(16,16,16,.16),rgba(16,16,16,.04)),url("'+String(v.backgroundImage).replace(/["\\]/g,"")+'")';
+  }
+  async function loadSiteSettings(){
+    const q=await client.from("site_settings").select("settings").eq("id",true).maybeSingle();if(q.error)throw q.error;
+    if(q.data&&q.data.settings){
+      const raw=q.data.settings,oldContact=raw.contact||raw.contacts||{},oldTheme=raw.theme||{},oldBackground=raw.background||{},oldProfile=raw.profile||{},oldAppearance=raw.appearance||{};
+      siteSettings={
+        ...defaultSiteSettings,...raw,
+        profile:{
+          ...defaultSiteSettings.profile,...oldProfile,
+          name:oldProfile.name||raw.site_name||defaultSiteSettings.profile.name,
+          email:oldProfile.email||oldContact.email||raw.email||"",
+          telegram:oldProfile.telegram||oldContact.telegram||raw.telegram||"",
+          instagram:oldProfile.instagram||oldContact.instagram||raw.instagram||"",
+          phone1:oldProfile.phone1||oldContact.phone1||raw.phone1||"",
+          phone2:oldProfile.phone2||oldContact.phone2||raw.phone2||"",
+          phone3:oldProfile.phone3||oldContact.phone3||raw.phone3||"",
+          address:oldProfile.address||oldProfile.location||oldContact.address||raw.address||"",
+          mapLocation:oldProfile.mapLocation||"Manhattan Beach, California, USA",
+          eitaa:oldProfile.eitaa||oldContact.eitaa||raw.eitaa||"",
+          whatsapp:oldProfile.whatsapp||oldContact.whatsapp||raw.whatsapp||"",
+          rubika:oldProfile.rubika||oldContact.rubika||raw.rubika||"",
+          twitter:oldProfile.twitter||oldContact.twitter||raw.twitter||"",
+          facebook:oldProfile.facebook||oldContact.facebook||raw.facebook||"",
+          youtube:oldProfile.youtube||oldContact.youtube||raw.youtube||""
+        },
+        appearance:{
+          ...defaultSiteSettings.appearance,...oldAppearance,
+          accent:oldAppearance.accent||oldTheme.accent||defaultSiteSettings.appearance.accent,
+          backgroundColor:oldAppearance.backgroundColor||(oldBackground.type==="color"?oldBackground.value:"")||oldTheme.background||defaultSiteSettings.appearance.backgroundColor,
+          backgroundImage:oldAppearance.backgroundImage||(oldBackground.type==="image"?oldBackground.value:"")||""
+        }
+      };
+    }
+    applySiteSettings();
+  }
+  function fillSiteSettingsForm(){
+    const p=siteSettings.profile,v=siteSettings.appearance;
+    $("site-profile-name").value=p.name||"";$("site-profile-role").value=p.role||"";$("site-profile-bio").value=p.bio||"";
+    $("site-avatar-url").value=p.avatar||"";$("site-background-url").value=v.backgroundImage||"";$("site-avatar-upload").value="";$("site-background-upload").value="";
+    $("site-contact-email").value=p.email||"";$("site-telegram-url").value=p.telegram||"";$("site-instagram-url").value=p.instagram||"";
+    $("site-location-text").value=p.address||p.location||"";$("site-map-location").value=p.mapLocation||"Manhattan Beach, California, USA";$("site-phone-1").value=p.phone1||"";$("site-phone-2").value=p.phone2||"";$("site-phone-3").value=p.phone3||"";
+    $("site-eitaa-url").value=p.eitaa||"";$("site-whatsapp-url").value=p.whatsapp||"";$("site-rubika-url").value=p.rubika||"";
+    $("site-twitter-url").value=p.twitter||"";$("site-facebook-url").value=p.facebook||"";$("site-youtube-url").value=p.youtube||"";
+    $("site-template").value=v.template||"katana";
+    $("site-accent-color").value=v.accent||"#c62828";$("site-background-color").value=v.backgroundColor||"#101010";
+  }
+  async function saveSiteSettings(e){
+    e.preventDefault();const previousMapLocation=(siteSettings.profile?.mapLocation||"Manhattan Beach, California, USA").trim();const requestedMapLocation=$("site-map-location").value.trim();if(!requestedMapLocation){$("site-settings-status").textContent="Enter a map location before saving.";return;}if(requestedMapLocation!==previousMapLocation&&!confirm("Confirm changing the public KATANA map location to:\n\n"+requestedMapLocation+"\n\nSave and publish this location?"))return;const b=document.querySelector('#site-settings-form [type="submit"]');b.disabled=true;$("site-settings-status").textContent="Saving design settings…";
+    try{
+      const uploadAdminImage=async(file,prefix)=>{
+        if(!file)return "";
+        if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error("Use JPG, PNG or WEBP images.");
+        if(file.size>5*1024*1024)throw new Error("Each image must be 5 MB or smaller.");
+        const ext=file.type.split("/")[1].replace("jpeg","jpg"),path="site/"+prefix+"-"+crypto.randomUUID()+"."+ext;
+        const up=await client.storage.from("katana-portfolio").upload(path,file,{upsert:false,contentType:file.type});
+        if(up.error)throw up.error;
+        return client.storage.from("katana-portfolio").getPublicUrl(path).data.publicUrl;
+      };
+      const avatarUpload=await uploadAdminImage($("site-avatar-upload").files[0],"profile");
+      const backgroundUpload=await uploadAdminImage($("site-background-upload").files[0],"background");
+      const nextSettings={...siteSettings,profile:{...(siteSettings.profile||{}),name:$("site-profile-name").value.trim(),role:$("site-profile-role").value.trim(),bio:$("site-profile-bio").value.trim(),avatar:avatarUpload||$("site-avatar-url").value.trim(),email:$("site-contact-email").value.trim(),telegram:$("site-telegram-url").value.trim(),instagram:$("site-instagram-url").value.trim(),phone1:$("site-phone-1").value.trim(),phone2:$("site-phone-2").value.trim(),phone3:$("site-phone-3").value.trim(),address:$("site-location-text").value.trim(),mapLocation:$("site-map-location").value.trim(),eitaa:$("site-eitaa-url").value.trim(),whatsapp:$("site-whatsapp-url").value.trim(),rubika:$("site-rubika-url").value.trim(),twitter:$("site-twitter-url").value.trim(),facebook:$("site-facebook-url").value.trim(),youtube:$("site-youtube-url").value.trim()},appearance:{...(siteSettings.appearance||{}),template:$("site-template").value,accent:$("site-accent-color").value,backgroundColor:$("site-background-color").value,backgroundImage:backgroundUpload||$("site-background-url").value.trim()}};
+      const saved=await client.from("site_settings").update({settings:nextSettings,updated_at:new Date().toISOString()}).eq("id",true).select("id,settings,updated_at").maybeSingle();
+      if(saved.error)throw saved.error;
+      if(!saved.data)throw new Error("ذخیره انجام نشد: ردیف تنظیمات سایت به‌روزرسانی نشد. دسترسی مدیر یا سیاست‌های دیتابیس را بررسی کنید.");
+      siteSettings={...defaultSiteSettings,...saved.data.settings,profile:{...defaultSiteSettings.profile,...(saved.data.settings.profile||{})},appearance:{...defaultSiteSettings.appearance,...(saved.data.settings.appearance||{})}};
+      await loadSiteSettings();
+      $("site-settings-status").textContent="ذخیره و بازخوانی از پایگاه داده با موفقیت انجام شد.";
+    }catch(err){$("site-settings-status").textContent=err.message||"Could not save settings.";}finally{b.disabled=false;}
+  }
+  $("site-settings-form").addEventListener("submit",saveSiteSettings);
+  $("site-settings-reset").addEventListener("click",()=>{if(!confirm("Reset profile and appearance settings to the KATANA defaults?"))return;siteSettings={...siteSettings,profile:{...defaultSiteSettings.profile},appearance:{...defaultSiteSettings.appearance}};fillSiteSettingsForm();$("site-settings-form").requestSubmit();});
+
+  function renderProducts(){
+    const target=$("admin-product-list");if(!target)return;
+    target.innerHTML=productRows.length?productRows.map(p=>{
+      const title=localized(p.title)||"Untitled product",status=p.status||"draft";
+      return '<div class="admin-row"><div><strong>'+safe(title)+'</strong><small>'+safe(status.toUpperCase())+(p.is_featured?' · FEATURED':'')+(p.price!==null&&p.price!==undefined?' · '+safe(p.currency||'USD')+' '+safe(p.price):'')+'</small></div><div class="row-actions"><button type="button" data-product-edit="'+safe(p.id)+'">EDIT</button><button type="button" data-product-delete="'+safe(p.id)+'">DELETE</button></div></div>';
+    }).join(""):'<p class="category-empty">No products saved yet.</p>';
+  }
+  async function loadProducts(){
+    const q=await client.from("products").select("id,slug,title,description,category,price,currency,images,is_featured,status,sort_order").order("sort_order").order("created_at",{ascending:false});
+    if(q.error)throw q.error;productRows=q.data||[];renderProducts();
+  }
+  function resetProductForm(){
+    $("product-form").reset();$("product-id").value="";$("product-status").value="draft";$("product-status-message").textContent="";
+  }
+  $("product-cancel").addEventListener("click",resetProductForm);
+  $("product-form").addEventListener("submit",async e=>{
+    e.preventDefault();const b=document.querySelector('#product-form [type="submit"]');b.disabled=true;$("product-status-message").textContent="Saving product…";
+    try{
+      const titleEn=$("product-title-en").value.trim();if(!titleEn)throw new Error("Enter the English product title.");
+      const category=$("product-category").value.trim()||"Other";
+      const priceValue=$("product-price").value.trim();
+      const images=$("product-images").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+      const payload={slug:slugify(titleEn),title:{en:titleEn,fa:$("product-title-fa").value.trim()||titleEn,ja:$("product-title-ja").value.trim()||titleEn},description:{en:$("product-description-en").value.trim(),fa:$("product-description-fa").value.trim()||$("product-description-en").value.trim(),ja:$("product-description-ja").value.trim()||$("product-description-en").value.trim()},category:{en:category,fa:category,ja:category},price:priceValue===""?null:Number(priceValue),currency:$("product-currency").value,images,is_featured:$("product-featured").checked,status:$("product-status").value,updated_at:new Date().toISOString()};
+      const id=$("product-id").value;
+      const q=id?await client.from("products").update(payload).eq("id",id):await client.from("products").insert(payload);
+      if(q.error)throw q.error;
+      resetProductForm();await loadProducts();$("product-status-message").textContent="Product saved successfully.";
+    }catch(err){$("product-status-message").textContent=err.message||"Could not save product.";}
+    finally{b.disabled=false;}
+  });
+  $("admin-product-list").addEventListener("click",async e=>{
+    const edit=e.target.closest("[data-product-edit]"),del=e.target.closest("[data-product-delete]");
+    if(edit){
+      const p=productRows.find(x=>x.id===edit.dataset.productEdit);if(!p)return;
+      $("product-id").value=p.id;$("product-title-en").value=p.title?.en||"";$("product-title-fa").value=p.title?.fa||"";$("product-title-ja").value=p.title?.ja||"";
+      $("product-description-en").value=p.description?.en||"";$("product-description-fa").value=p.description?.fa||"";$("product-description-ja").value=p.description?.ja||"";
+      $("product-category").value=p.category?.en||"";$("product-price").value=p.price??"";$("product-currency").value=p.currency||"USD";
+      $("product-images").value=(p.images||[]).join("\n");$("product-featured").checked=!!p.is_featured;$("product-status").value=p.status||"draft";
+      $("product-status-message").textContent="Editing: "+(p.title?.en||"product");$("product-title-en").focus();
+    }
+    if(del){
+      const p=productRows.find(x=>x.id===del.dataset.productDelete);if(!p||!confirm('Delete "'+(p.title?.en||"product")+'"?'))return;
+      const q=await client.from("products").delete().eq("id",p.id);if(q.error){$("product-status-message").textContent=q.error.message;return;}await loadProducts();
+    }
+  });
+  const languageMeta=[["en","🇬🇧 English"],["fa","🇮🇷 پارسی (Parsi)"],["ja","🇯🇵 日本語"],["ko","🇰🇷 한국어"],["ar","🇸🇦 العربية"],["hi","🇮🇳 हिन्दी"],["es","🇪🇸 Español"],["fr","🇫🇷 Français"],["ru","🇷🇺 Русский"],["sv","🇸🇪 Svenska"],["zh","🇨🇳 中文"],["de","🇩🇪 Deutsch"],["he","🇮🇱 עברית"]];
+  function buildContentEditor(){
+    const keySelect=$("content-key"),wrap=$("content-translations");
+    const keys=Object.keys(pageText.en).filter(k=>typeof pageText.en[k]==="string");
+    keySelect.innerHTML=keys.map(k=>'<option value="'+safe(k)+'">'+safe(k)+'</option>').join("");
+    wrap.innerHTML=languageMeta.map(([code,label])=>'<label>'+safe(label)+'<input type="text" data-content-language="'+code+'" maxlength="1200"></label>').join("");
+  }
+  function fillContentEditor(row){
+    $("content-id").value=row?.id||"";$("content-key").value=row?.content_key||$("content-key").value;
+    const values=row?.title||{};
+    document.querySelectorAll("[data-content-language]").forEach(input=>{input.value=values[input.dataset.contentLanguage]||"";});
+    $("content-status").value=row?.status||"published";
+  }
+  function renderContentRows(){
+    const target=$("admin-content-list");if(!target)return;
+    target.innerHTML=contentRows.length?contentRows.map(row=>'<div class="admin-row"><div><strong>'+safe(row.content_key)+'</strong><small>'+safe((row.status||"draft").toUpperCase())+'</small></div><div class="row-actions"><button type="button" data-content-edit="'+safe(row.id)+'">EDIT</button><button type="button" data-content-delete="'+safe(row.id)+'">DELETE</button></div></div>').join(""):'<p class="category-empty">No custom page text saved yet.</p>';
+  }
+  async function loadContent(){
+    const q=await client.from("site_content").select("id,content_key,title,body,status,sort_order").order("sort_order").order("created_at",{ascending:false});
+    if(q.error)throw q.error;contentRows=q.data||[];renderContentRows();
+  }
+  async function loadPublicContent(){
+    Object.entries(basePageText).forEach(([code,dict])=>Object.assign(pageText[code],dict));
+    try{
+      const q=await client.from("site_content").select("content_key,title").eq("status","published");
+      if(q.error)throw q.error;
+      (q.data||[]).forEach(row=>{
+        if(!Object.prototype.hasOwnProperty.call(pageText.en,row.content_key))return;
+        for(const [code] of languageMeta){
+          const value=row.title?.[code];
+          if(typeof value==="string"&&value.trim())pageText[code][row.content_key]=value;
+        }
+      });
+    }catch(err){console.warn("KATANA optional page content:",err.message||err);}
+  }
+  buildContentEditor();
+  fillContentEditor(null);
+  $("content-clear").addEventListener("click",()=>fillContentEditor(null));
+  $("content-form").addEventListener("submit",async e=>{
+    e.preventDefault();const b=document.querySelector('#content-form [type="submit"]');b.disabled=true;$("content-status-message").textContent="Saving translations…";
+    try{
+      const title={};document.querySelectorAll("[data-content-language]").forEach(input=>{title[input.dataset.contentLanguage]=input.value.trim();});
+      const english=title.en||"";if(!english)throw new Error("Enter the English text so the field has a fallback.");
+      const key=$("content-key").value,id=$("content-id").value;
+      const payload={content_key:key,title,body:{},status:$("content-status").value,updated_at:new Date().toISOString()};
+      const q=id?await client.from("site_content").update(payload).eq("id",id):await client.from("site_content").insert(payload);
+      if(q.error)throw q.error;
+      fillContentEditor(null);await loadContent();await loadPublicContent();setLanguage(language);
+      $("content-status-message").textContent="Translations saved and the published page text refreshed.";
+    }catch(err){$("content-status-message").textContent=err.message||"Could not save translations.";}
+    finally{b.disabled=false;}
+  });
+  $("admin-content-list").addEventListener("click",async e=>{
+    const edit=e.target.closest("[data-content-edit]"),del=e.target.closest("[data-content-delete]");
+    if(edit){const row=contentRows.find(x=>x.id===edit.dataset.contentEdit);if(row)fillContentEditor(row);}
+    if(del){const row=contentRows.find(x=>x.id===del.dataset.contentDelete);if(!row||!confirm('Delete custom text for "'+row.content_key+'"?'))return;
+      const q=await client.from("site_content").delete().eq("id",row.id);if(q.error){$("content-status-message").textContent=q.error.message;return;}
+      await loadContent();await loadPublicContent();setLanguage(language);
+    }
+  });
+  function openModal(){modal.hidden=false;document.body.classList.add("modal-open");}
+  function closeModal(){modal.hidden=true;document.body.classList.remove("modal-open");resetForm();}
+  function resetForm(){form.reset();$("project-id").value="";$("modal-title").textContent="Add a project";$("cancel-edit").hidden=true;editingImageUrl="";setStatus("");}
+  function showLogin(){authPanel.hidden=false;workspace.hidden=true;form.hidden=true;}
+  function showWorkspace(user){authPanel.hidden=true;workspace.hidden=false;form.hidden=false;$("admin-identity").textContent=user.email||"Administrator";fillSiteSettingsForm();}
+  const OWNER_EMAIL="mehdi.reisee74.11.11@gmail.com";
+  async function verifyAdmin(user){
+    if(!user||!user.id)throw new Error("No authenticated user was returned. Please sign in again.");
+    if(!user.email_confirmed_at)throw new Error("Email is not verified yet. Open the confirmation email first, then sign in again.");
+    const q=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();
+    if(q.error)throw new Error("Could not verify administrator permissions: "+q.error.message);
+    if(!q.data)throw new Error("Your account profile was not created. Contact the project owner before retrying.");
+    if(q.data.role!=="admin")throw new Error("This email is not approved as the KATANA owner. Use the verified owner email address.");
+    return true;
+  }
+  async function refreshSession(){
+    const q=await client.auth.getSession();if(q.error)throw q.error;
+    if(!q.data.session){showLogin();return;}
+    try{await verifyAdmin(q.data.session.user);showWorkspace(q.data.session.user);await loadProjects();await loadProducts();await loadContent();}
+    catch(err){showLogin();$("auth-status").textContent=err.message;if(/not approved|not created|not verified/i.test(err.message))await client.auth.signOut();}
+  }
+  try{
+    if(!window.supabase||!CONFIG.supabaseUrl||!CONFIG.supabaseKey)throw new Error("Supabase configuration is missing.");
+    client=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey);
+    const header=document.querySelector("header"),lang=document.createElement("select");lang.id="site-language";lang.setAttribute("aria-label","Language");lang.innerHTML='<option value="fa">🇮🇷 پارسی (Parsi)</option><option value="en">🇬🇧 English</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option><option value="ar">🇸🇦 العربية</option><option value="hi">🇮🇳 हिन्दी</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="ru">🇷🇺 Русский</option><option value="sv">🇸🇪 Svenska</option><option value="zh">🇨🇳 中文</option><option value="de">🇩🇪 Deutsch</option><option value="he">🇮🇱 עברית</option>';lang.value=language;lang.style.cssText="background:#111;color:#eee;border:1px solid #444;padding:8px;max-width:100px";lang.addEventListener("change",()=>setLanguage(lang.value));header.querySelector(".header-tools").appendChild(lang);
+    await loadPublicContent();setLanguage(language);await loadSiteSettings();await loadProjects();await refreshSession();
+  }catch(err){console.error("KATANA initialization:",err);$("portfolio-empty").hidden=false;$("portfolio-empty").textContent="Portfolio connection unavailable. Please refresh later.";}
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",function(e){const t=document.querySelector(this.getAttribute("href"));if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth"});}}));
+  const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");observer.unobserve(e.target);}}),{threshold:.15});document.querySelectorAll(".section,.service").forEach(el=>{el.classList.add("reveal");observer.observe(el);});
+  const year=document.querySelector(".current-year");if(year)year.textContent=new Date().getFullYear();
+  $("open-admin").addEventListener("click",openModal);$("close-admin").addEventListener("click",closeModal);$("cancel-edit").addEventListener("click",resetForm);
+  modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeModal();});$("portfolio-filter").addEventListener("change",render);
+  login.addEventListener("submit",async e=>{
+    e.preventDefault();const b=login.querySelector('[type="submit"]');b.disabled=true;$("auth-status").textContent="Checking credentials…";
+    try{
+      const q=await client.auth.signInWithPassword({email:$("admin-email").value.trim().toLowerCase(),password:$("admin-password").value});
+      if(q.error)throw q.error;
+      await verifyAdmin(q.data.user);showWorkspace(q.data.user);$("auth-status").textContent="";
+      await loadProjects();
+    }catch(err){
+      $("auth-status").textContent=err.message||"Sign in failed. Check the email and password.";
+      if(client&&(/not approved|not created|not verified/i.test(err.message||"")))await client.auth.signOut();
+    }finally{b.disabled=false;}
+  });
+  $("create-admin").addEventListener("click",async()=>{
+    const email=$("admin-email").value.trim(),password=$("admin-password").value;
+    if(!email||!password){$("auth-status").textContent="Enter the project owner's email and choose a password first.";return;}
+    if(email.toLowerCase()!==OWNER_EMAIL){$("auth-status").textContent="For security, owner registration is restricted to the verified project-owner email address.";return;}
+    if(password.length<8){$("auth-status").textContent="Password must be at least 8 characters.";return;}
+    const b=$("create-admin");b.disabled=true;$("auth-status").textContent="Creating account…";
+    try{
+      const q=await client.auth.signUp({email:OWNER_EMAIL,password,options:{emailRedirectTo:"https://mehdireisi.github.io/katana-studio/"}});
+      if(q.error)throw q.error;
+      $("auth-status").textContent=q.data.session?"Owner account created. Verifying administrator access…":"Registration request accepted. Check the project-owner inbox and confirm the email; then return here and sign in.";
+      if(q.data.session)await refreshSession();
+    }catch(err){$("auth-status").textContent=err.message||"Could not create the owner account. Check Supabase Auth email settings and try again.";}
+    finally{b.disabled=false;}
+  });
+  $("admin-logout").addEventListener("click",async()=>{await client.auth.signOut();showLogin();});
+  list.addEventListener("click",async e=>{
+    const add=e.target.closest("[data-add-category]");if(add){resetForm();$("project-category").value=add.dataset.addCategory;$("modal-title").textContent="Add to "+add.dataset.addCategory;form.hidden=false;$("project-title").focus();return;}
+    const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");
+    if(edit){const p=projects.find(x=>x.id===edit.dataset.edit);if(!p)return;$("project-id").value=p.id;$("project-title").value=(p.titleData&&p.titleData.en)||p.title;$("project-title-fa").value=(p.titleData&&p.titleData.fa)||"";$("project-title-ja").value=(p.titleData&&p.titleData.ja)||"";$("project-category").value=p.categoryKey;$("project-description").value=(p.descriptionData&&p.descriptionData.en)||p.description;$("project-description-fa").value=(p.descriptionData&&p.descriptionData.fa)||"";$("project-description-ja").value=(p.descriptionData&&p.descriptionData.ja)||"";$("project-image").value=p.image.startsWith("http")?p.image:"";editingImageUrl=p.image;$("modal-title").textContent="Edit project";$("cancel-edit").hidden=false;setStatus("");$("project-title").focus();}
+    if(del){const p=projects.find(x=>x.id===del.dataset.delete);if(!p||!confirm('Delete "'+p.title+'"?'))return;const q=await client.from("portfolio").delete().eq("id",p.id);if(q.error){setStatus(q.error.message);return;}await loadProjects();}
+  });
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();const b=form.querySelector('[type="submit"]');b.disabled=true;setStatus("Saving to cloud…");
+    try{
+      let image=$("project-image").value.trim()||editingImageUrl;const file=$("project-upload").files[0];
+      if(file){if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type))throw new Error("Choose JPG, PNG, WEBP or GIF.");if(file.size>5*1024*1024)throw new Error("Image must be 5 MB or smaller.");const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");const path="portfolio/"+crypto.randomUUID()+"."+ext;const up=await client.storage.from("katana-portfolio").upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;image=client.storage.from("katana-portfolio").getPublicUrl(path).data.publicUrl;}
+      const title=$("project-title").value.trim(),cat=$("project-category").value,desc=$("project-description").value.trim(),payload={slug:slugify(title),title:{en:title,fa:$("project-title-fa").value.trim()||title,ja:$("project-title-ja").value.trim()||title},description:{en:desc,fa:$("project-description-fa").value.trim()||desc,ja:$("project-description-ja").value.trim()||desc},category:{en:cat,fa:cat,ja:cat},cover_image:image||null,status:"published",updated_at:new Date().toISOString()};
+      const id=$("project-id").value,q=id?await client.from("portfolio").update(payload).eq("id",id):await client.from("portfolio").insert(payload);if(q.error)throw q.error;resetForm();await loadProjects();setStatus("Saved successfully to Supabase.");
+    }catch(err){setStatus(err.message||"Could not save project.");}finally{b.disabled=false;}
+  });
+  console.log("KATANA Supabase portfolio initialized.");
+});
