@@ -133,3 +133,7 @@ body{
 .language-option[aria-checked="true"] .language-check{opacity:1}
 .is-rtl .language-menu{inset-inline-end:0}
 @media(max-width:700px){.language-trigger{min-width:118px;padding:9px 10px;font-size:12px}.language-menu{width:178px}.language-option{padding:13px 10px}}
+
+/* KATANA contact details and responsive layout refinement */
+.dynamic-contact-details{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:22px auto 0;max-width:900px}.dynamic-contact-item{display:inline-flex;padding:9px 13px;border:1px solid #393939;border-radius:3px;color:#ddd;font-size:12px;overflow-wrap:anywhere}.dynamic-contact-item:hover{border-color:var(--red);color:#fff}
+@media(max-width:700px){.dynamic-contact-details{flex-direction:column;align-items:stretch}.dynamic-contact-item{justify-content:center;min-height:42px}}
