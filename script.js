@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const categories=["Logo","Brand Identity","Web Design","Banner","Packaging","Other"];
   const grid=$("portfolio-grid"),list=$("admin-project-list"),modal=$("portfolio-modal"),form=$("portfolio-form");
   const authPanel=$("admin-auth"),workspace=$("admin-workspace"),login=$("admin-login");
-  let client=null,projects=[],editingImageUrl="";
+  let client=null,projects=[],productRows=[],editingImageUrl="";
   const labels={en:{all:"All projects",empty:"No projects in this category yet.",about:"About",services:"Services",work:"Work",contact:"Contact",manage:"MANAGE PORTFOLIO"},fa:{all:"همه پروژه‌ها",empty:"هنوز پروژه‌ای در این دسته ثبت نشده است.",about:"درباره ما",services:"خدمات",work:"نمونه‌کارها",contact:"تماس",manage:"مدیریت نمونه‌کارها"},ja:{all:"すべての作品",empty:"このカテゴリーにはまだ作品がありません。",about:"概要",services:"サービス",work:"実績",contact:"お問い合わせ",manage:"ポートフォリオ管理"}};
   const pageText={
     en:{
@@ -237,6 +237,51 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("site-settings-form").addEventListener("submit",saveSiteSettings);
   $("site-settings-reset").addEventListener("click",()=>{if(!confirm("Reset profile and appearance settings to the KATANA defaults?"))return;siteSettings={...siteSettings,profile:{...defaultSiteSettings.profile},appearance:{...defaultSiteSettings.appearance}};fillSiteSettingsForm();$("site-settings-form").requestSubmit();});
 
+  function renderProducts(){
+    const target=$("admin-product-list");if(!target)return;
+    target.innerHTML=productRows.length?productRows.map(p=>{
+      const title=localized(p.title)||"Untitled product",status=p.status||"draft";
+      return '<div class="admin-row"><div><strong>'+safe(title)+'</strong><small>'+safe(status.toUpperCase())+(p.is_featured?' · FEATURED':'')+(p.price!==null&&p.price!==undefined?' · '+safe(p.currency||'USD')+' '+safe(p.price):'')+'</small></div><div class="row-actions"><button type="button" data-product-edit="'+safe(p.id)+'">EDIT</button><button type="button" data-product-delete="'+safe(p.id)+'">DELETE</button></div></div>';
+    }).join(""):'<p class="category-empty">No products saved yet.</p>';
+  }
+  async function loadProducts(){
+    const q=await client.from("products").select("id,slug,title,description,category,price,currency,images,is_featured,status,sort_order").order("sort_order").order("created_at",{ascending:false});
+    if(q.error)throw q.error;productRows=q.data||[];renderProducts();
+  }
+  function resetProductForm(){
+    $("product-form").reset();$("product-id").value="";$("product-status").value="draft";$("product-status-message").textContent="";
+  }
+  $("product-cancel").addEventListener("click",resetProductForm);
+  $("product-form").addEventListener("submit",async e=>{
+    e.preventDefault();const b=$('#product-form [type="submit"]');b.disabled=true;$("product-status-message").textContent="Saving product…";
+    try{
+      const titleEn=$("product-title-en").value.trim();if(!titleEn)throw new Error("Enter the English product title.");
+      const category=$("product-category").value.trim()||"Other";
+      const priceValue=$("product-price").value.trim();
+      const images=$("product-images").value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+      const payload={slug:slugify(titleEn),title:{en:titleEn,fa:$("product-title-fa").value.trim()||titleEn,ja:$("product-title-ja").value.trim()||titleEn},description:{en:$("product-description-en").value.trim(),fa:$("product-description-fa").value.trim()||$("product-description-en").value.trim(),ja:$("product-description-ja").value.trim()||$("product-description-en").value.trim()},category:{en:category,fa:category,ja:category},price:priceValue===""?null:Number(priceValue),currency:$("product-currency").value,images,is_featured:$("product-featured").checked,status:$("product-status").value,updated_at:new Date().toISOString()};
+      const id=$("product-id").value;
+      const q=id?await client.from("products").update(payload).eq("id",id):await client.from("products").insert(payload);
+      if(q.error)throw q.error;
+      resetProductForm();await loadProducts();$("product-status-message").textContent="Product saved successfully.";
+    }catch(err){$("product-status-message").textContent=err.message||"Could not save product.";}
+    finally{b.disabled=false;}
+  });
+  $("admin-product-list").addEventListener("click",async e=>{
+    const edit=e.target.closest("[data-product-edit]"),del=e.target.closest("[data-product-delete]");
+    if(edit){
+      const p=productRows.find(x=>x.id===edit.dataset.productEdit);if(!p)return;
+      $("product-id").value=p.id;$("product-title-en").value=p.title?.en||"";$("product-title-fa").value=p.title?.fa||"";$("product-title-ja").value=p.title?.ja||"";
+      $("product-description-en").value=p.description?.en||"";$("product-description-fa").value=p.description?.fa||"";$("product-description-ja").value=p.description?.ja||"";
+      $("product-category").value=p.category?.en||"";$("product-price").value=p.price??"";$("product-currency").value=p.currency||"USD";
+      $("product-images").value=(p.images||[]).join("\\n");$("product-featured").checked=!!p.is_featured;$("product-status").value=p.status||"draft";
+      $("product-status-message").textContent="Editing: "+(p.title?.en||"product");$("product-title-en").focus();
+    }
+    if(del){
+      const p=productRows.find(x=>x.id===del.dataset.productDelete);if(!p||!confirm('Delete "'+(p.title?.en||"product")+'"?'))return;
+      const q=await client.from("products").delete().eq("id",p.id);if(q.error){$("product-status-message").textContent=q.error.message;return;}await loadProducts();
+    }
+  });
   function openModal(){modal.hidden=false;document.body.classList.add("modal-open");}
   function closeModal(){modal.hidden=true;document.body.classList.remove("modal-open");resetForm();}
   function resetForm(){form.reset();$("project-id").value="";$("modal-title").textContent="Add a project";$("cancel-edit").hidden=true;editingImageUrl="";setStatus("");}
@@ -255,7 +300,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   async function refreshSession(){
     const q=await client.auth.getSession();if(q.error)throw q.error;
     if(!q.data.session){showLogin();return;}
-    try{await verifyAdmin(q.data.session.user);showWorkspace(q.data.session.user);await loadProjects();}
+    try{await verifyAdmin(q.data.session.user);showWorkspace(q.data.session.user);await loadProjects();await loadProducts();}
     catch(err){showLogin();$("auth-status").textContent=err.message;if(/not approved|not created|not verified/i.test(err.message))await client.auth.signOut();}
   }
   try{
