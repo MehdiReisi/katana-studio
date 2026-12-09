@@ -62,3 +62,12 @@ jobs:
           Path("/tmp/katana-admin-inline.js").write_text(scripts[-1], encoding="utf-8")
           PY
           node --check /tmp/katana-admin-inline.js
+
+      - name: Browser smoke tests
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 --directory . >/tmp/katana-http.log 2>&1 &
+          echo $! >/tmp/katana-http.pid
+          node tests/browser-smoke.cjs
