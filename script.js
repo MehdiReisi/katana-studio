@@ -37,6 +37,7 @@ async function loadBundledBackground() {
     const encoded = (await response.text()).trim();
     const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
     const imageUrl = URL.createObjectURL(new Blob([bytes], { type: "image/webp" }));
+    window.katanaOriginalBackgroundUrl = imageUrl;
     document.body.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.68),rgba(0,0,0,.78)),url("' + imageUrl + '")';
     console.info("KATANA: original rose background loaded.");
   } catch (error) {
@@ -58,6 +59,8 @@ async function loadSiteSettings() {
       if (/^(https:\/\/|\/)/i.test(value)) {
         document.body.style.backgroundImage = 'linear-gradient(rgba(0,0,0,' + opacity + '),rgba(0,0,0,' + Math.min(.96, opacity + .1) + ')),url("' + value.replace(/["\\\\]/g, "") + '")';
       }
+    } else if (window.katanaOriginalBackgroundUrl) {
+      document.body.style.backgroundImage = 'linear-gradient(rgba(0,0,0,' + opacity + '),rgba(0,0,0,' + Math.min(.96, opacity + .1) + ')),url("' + window.katanaOriginalBackgroundUrl + '")';
     }
     const contact = settings.contact || {};
     const email = String(contact.email || "").trim();
@@ -273,8 +276,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   let savedLanguage = "en";
   try { savedLanguage = localStorage.getItem("katana-language") || "en"; } catch (_) {}
-  loadBundledBackground();
-  loadSiteSettings();
+  loadBundledBackground().then(loadSiteSettings);
   setLanguage(savedLanguage);
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener("click", event => {
