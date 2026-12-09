@@ -111,3 +111,17 @@ html.reduce-motion *,html.reduce-motion *:before,html.reduce-motion *:after{scro
 body.template-minimal{--red:#d8d8d8}body.template-teal{--red:#0c9e9e}body.template-gold{--red:#b28a55}
 body.template-minimal .hero{filter:grayscale(.25)}
 @media(max-width:700px){.profile-layout{grid-template-columns:92px 1fr;gap:16px}.profile-avatar{border-radius:12px}.admin-settings{padding:14px}.admin-settings-grid{grid-template-columns:1fr}.admin-settings-grid label.wide{grid-column:auto}.settings-choice button{font-size:11px;padding:7px 9px}}
+
+
+/* Fixed bilingual KATANA wordmark and refined multilingual typography */
+header{position:sticky;top:0;z-index:950;background:rgba(16,16,16,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);direction:ltr}
+.logo-lockup{display:flex;align-items:baseline;gap:12px;flex:0 0 auto;white-space:nowrap;direction:ltr}
+.logo-lockup .logo{font-size:23px;letter-spacing:4px;line-height:1}
+.logo-localized{display:inline-block;color:#c9c1b8;font-family:'Vazirmatn','Noto Sans Arabic','Noto Sans JP','Noto Sans KR',sans-serif;font-size:12px;font-weight:500;letter-spacing:0;line-height:1.5;white-space:nowrap}
+.logo-localized[lang="fa"],.logo-localized[lang="ar"]{font-size:13px}
+html[lang="ja"] .logo-localized{font-family:'Noto Sans JP',sans-serif}
+html[lang="ko"] .logo-localized{font-family:'Noto Sans KR',sans-serif}
+html[lang="hi"] .logo-localized{font-family:'Noto Sans Devanagari',sans-serif}
+html[lang="fa"] body,html[lang="fa"] button,html[lang="fa"] input,html[lang="fa"] select,html[lang="fa"] textarea{font-family:'Vazirmatn','Inter',sans-serif}
+html[lang="ar"] body,html[lang="ar"] button,html[lang="ar"] input,html[lang="ar"] select,html[lang="ar"] textarea{font-family:'Noto Sans Arabic','Inter',sans-serif}
+@media(max-width:700px){header{position:sticky;top:0;min-height:68px;flex-wrap:nowrap;gap:8px}.logo-lockup{gap:7px}.logo-lockup .logo{font-size:19px;letter-spacing:3px}.logo-localized{font-size:10px}.logo-localized[lang="fa"],.logo-localized[lang="ar"]{font-size:11px}header nav{min-width:0;flex:1;justify-content:center;flex-wrap:wrap;gap:7px 10px}.header-tools{flex:0 0 auto}}
