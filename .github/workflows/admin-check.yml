@@ -38,6 +38,10 @@ jobs:
               "Products CRUD": "products" in admin,
               "Public Supabase configuration": "supabaseUrl" in config and "supabasePublishableKey" in config,
               "No service-role key in client config": "sb_secret_" not in config.lower() and "sb_service_role_" not in config.lower(),
+              "Image uploads use the existing protected bucket": "katana-portfolio" in admin and "uploadImageFile" in admin,
+              "Background and legacy contact settings": "appearance.backgroundImage" in admin and "profile.phone1" in admin,
+              "Three language selector": all(x in Path("index.html").read_text(encoding="utf-8") for x in ["data-language=\"fa\"","data-language=\"en\"","data-language=\"ja\""]),
+              "SEO sitemap and robots": Path("sitemap.xml").is_file() and Path("robots.txt").is_file(),
           }
           for label, passed in checks.items():
               print(("PASS" if passed else "FAIL") + " - " + label)
