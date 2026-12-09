@@ -342,3 +342,13 @@ html[lang="ja"] body,html[lang="ja"] .hero h1,html[lang="ja"] .hero-copy h1,html
 html[lang="ko"] body,html[lang="ko"] .hero h1,html[lang="ko"] .hero-copy h1,html[lang="ko"] .section h2{
   font-family:'Noto Sans JP','Manrope',sans-serif;
 }
+
+
+/* KATANA mobile language selector: keep the full selected language readable. */
+@media(max-width:900px){
+  #site-language{width:120px!important;max-width:120px!important;min-width:120px!important;padding:8px 7px!important;font-size:12px!important;line-height:1.25}
+  .header-tools{gap:9px!important}
+}
+@media(max-width:380px){
+  #site-language{width:104px!important;max-width:104px!important;min-width:104px!important;font-size:11px!important}
+}
