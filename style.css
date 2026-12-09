@@ -203,3 +203,14 @@ html[lang="ja"] .hero-content,html[lang="ko"] .hero-content{font-family:'Noto Sa
   .settings-trigger{order:0;flex:0 0 42px}
   #site-language{order:1}
 }
+
+
+/* Compact multilingual selector */
+#site-language{width:88px!important;max-width:88px!important;min-width:0!important;padding:6px 7px!important;font-size:11px!important;line-height:1.2;border-radius:2px!important;background:#111!important;color:#eee!important}
+@media(max-width:900px){
+ #site-language{width:88px!important;max-width:88px!important;padding:6px 5px!important;font-size:10px!important}
+ .header-tools{gap:7px!important}
+}
+@media(max-width:380px){
+ #site-language{width:78px!important;max-width:78px!important;font-size:9px!important;padding:5px 3px!important}
+}
