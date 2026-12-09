@@ -181,7 +181,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.body.classList.remove("template-minimal","template-teal","template-gold");if(v.template!=="katana")document.body.classList.add("template-"+v.template);
     document.documentElement.style.setProperty("--red",v.accent||"#c62828");document.documentElement.style.setProperty("--black",v.backgroundColor||"#101010");
     document.body.style.backgroundColor=v.backgroundColor||"#101010";
-    const hero=document.querySelector(".hero");if(hero&&v.backgroundImage)hero.style.backgroundImage='linear-gradient(90deg,rgba(16,16,16,.88),rgba(16,16,16,.42)),url("'+String(v.backgroundImage).replace(/["\\]/g,"")+'")';
+    const hero=document.querySelector(".hero");if(hero&&v.backgroundImage)hero.style.backgroundImage='linear-gradient(90deg,rgba(16,16,16,.16),rgba(16,16,16,.04)),url("'+String(v.backgroundImage).replace(/["\\]/g,"")+'")';
   }
   async function loadSiteSettings(){
     const q=await client.from("site_settings").select("settings").eq("id",true).maybeSingle();if(q.error)throw q.error;
