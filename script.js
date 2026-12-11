@@ -321,7 +321,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const languageMeta=[["en","🇬🇧 English"],["fa","🇮🇷 پارسی (Parsi)"],["ja","🇯🇵 日本語"],["ko","🇰🇷 한국어"],["ar","🇸🇦 العربية"],["hi","🇮🇳 हिन्दी"],["es","🇪🇸 Español"],["fr","🇫🇷 Français"],["ru","🇷🇺 Русский"],["sv","🇸🇪 Svenska"],["zh","🇨🇳 中文"],["de","🇩🇪 Deutsch"],["he","🇮🇱 עברית"]];
   function buildTranslationFields(prefix,kind,maxLength){
     const target=$(prefix+"-translations");if(!target)return;
-    target.innerHTML=languageMeta.map(([code,label])=>'<label>'+safe(label)+(code==="en"?' *':'')+(kind==="textarea"?'<textarea id="'+prefix+'-'+code+'" rows="2" maxlength="'+maxLength+'" '+(code==="en"?'required':'')+'></textarea>':'<input id="'+prefix+'-'+code+'" maxlength="'+maxLength+'" '+(code==="en"?'required':'')+'>')+'</label>').join("");
+    target.innerHTML=languageMeta.map(([code,label])=>'<label>'+safe(label)+(code==="en"?' *':'')+(kind==="textarea"?'<textarea id="'+prefix+'-'+code+'" rows="2" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'></textarea>':'<input id="'+prefix+'-'+code+'" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'>')+'</label>').join("");
   }
   function readTranslations(prefix){return Object.fromEntries(languageMeta.map(([code])=>[code,$(prefix+"-"+code)?.value.trim()||""]));}
   function fillTranslations(prefix,values){languageMeta.forEach(([code])=>{const el=$(prefix+"-"+code);if(el)el.value=values?.[code]||"";});}
@@ -447,9 +447,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("admin-logout").addEventListener("click",async()=>{await client.auth.signOut();showLogin();});
   list.addEventListener("click",async e=>{
-    const add=e.target.closest("[data-add-category]");if(add){resetForm();$("project-category").value=add.dataset.addCategory;$("modal-title").textContent="Add to "+add.dataset.addCategory;form.hidden=false;$("project-title").focus();return;}
+    const add=e.target.closest("[data-add-category]");if(add){resetForm();$("project-category").value=add.dataset.addCategory;$("modal-title").textContent="Add to "+add.dataset.addCategory;form.hidden=false;$("project-title-en").focus();return;}
     const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");
-    if(edit){const p=projects.find(x=>x.id===edit.dataset.edit);if(!p)return;$("project-id").value=p.id;fillTranslations("project-title",p.titleData||{en:p.title});$("project-category").value=p.categoryKey;fillTranslations("project-description",p.descriptionData||{en:p.description});$("project-image").value=p.image.startsWith("http")?p.image:"";editingImageUrl=p.image;$("modal-title").textContent="Edit project";$("cancel-edit").hidden=false;setStatus("");$("project-title").focus();}
+    if(edit){const p=projects.find(x=>x.id===edit.dataset.edit);if(!p)return;$("project-id").value=p.id;fillTranslations("project-title",p.titleData||{en:p.title});$("project-category").value=p.categoryKey;fillTranslations("project-description",p.descriptionData||{en:p.description});$("project-image").value=p.image.startsWith("http")?p.image:"";editingImageUrl=p.image;$("modal-title").textContent="Edit project";$("cancel-edit").hidden=false;setStatus("");$("project-title-en").focus();}
     if(del){const p=projects.find(x=>x.id===del.dataset.delete);if(!p||!confirm('Delete "'+p.title+'"?'))return;const q=await client.from("portfolio").delete().eq("id",p.id);if(q.error){setStatus(q.error.message);return;}await loadProjects();}
   });
   form.addEventListener("submit",async e=>{
