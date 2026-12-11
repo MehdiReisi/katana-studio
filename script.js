@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function setStatus(v){$("form-status").textContent=v||"";}
   const localizedBrand={fa:"کاتانا",en:"KATANA",ja:"カタナ",ko:"카타나",ar:"كاتانا",hi:"कटाना",es:"KATANA",fr:"KATANA",ru:"КАТАНА",sv:"KATANA",zh:"KATANA",de:"KATANA",he:"קטאנה"};
   function setLanguage(lang){
-    language=labels[lang]?lang:"en";localStorage.setItem("katana_language",language);
+    language=pageText[lang]?lang:"en";localStorage.setItem("katana_language",language);
     if(typeof translateSettings==="function")translateSettings();
     document.documentElement.lang=language;document.documentElement.dir=(language==="fa"||language==="ar"||language==="he")?"rtl":"ltr";
     const localizedLogo=$("localized-brand");if(localizedLogo){localizedLogo.textContent=localizedBrand[language]||"KATANA";localizedLogo.lang=language;localizedLogo.dir=(language==="fa"||language==="ar"||language==="he")?"rtl":"ltr";}
@@ -296,7 +296,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const category=$("product-category").value.trim()||"Other";
       const priceValue=$("product-price").value.trim();
       const images=$("product-images").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-      const payload={slug:slugify(titleEn),title:{en:titleEn,fa:$("product-title-fa").value.trim()||titleEn,ja:$("product-title-ja").value.trim()||titleEn},description:{en:$("product-description-en").value.trim(),fa:$("product-description-fa").value.trim()||$("product-description-en").value.trim(),ja:$("product-description-ja").value.trim()||$("product-description-en").value.trim()},category:{en:category,fa:category,ja:category},price:priceValue===""?null:Number(priceValue),currency:$("product-currency").value,images,is_featured:$("product-featured").checked,status:$("product-status").value,updated_at:new Date().toISOString()};
+      const payload={slug:slugify(titleEn),title:readTranslations("product-title"),description:readTranslations("product-description"),category:Object.fromEntries(languageMeta.map(([code])=>[code,category])),price:priceValue===""?null:Number(priceValue),currency:$("product-currency").value,images,is_featured:$("product-featured").checked,status:$("product-status").value,updated_at:new Date().toISOString()};
       const id=$("product-id").value;
       const q=id?await client.from("products").update(payload).eq("id",id):await client.from("products").insert(payload);
       if(q.error)throw q.error;
@@ -308,8 +308,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const edit=e.target.closest("[data-product-edit]"),del=e.target.closest("[data-product-delete]");
     if(edit){
       const p=productRows.find(x=>x.id===edit.dataset.productEdit);if(!p)return;
-      $("product-id").value=p.id;$("product-title-en").value=p.title?.en||"";$("product-title-fa").value=p.title?.fa||"";$("product-title-ja").value=p.title?.ja||"";
-      $("product-description-en").value=p.description?.en||"";$("product-description-fa").value=p.description?.fa||"";$("product-description-ja").value=p.description?.ja||"";
+      $("product-id").value=p.id;fillTranslations("product-title",p.title);fillTranslations("product-description",p.description);
       $("product-category").value=p.category?.en||"";$("product-price").value=p.price??"";$("product-currency").value=p.currency||"USD";
       $("product-images").value=(p.images||[]).join("\n");$("product-featured").checked=!!p.is_featured;$("product-status").value=p.status||"draft";
       $("product-status-message").textContent="Editing: "+(p.title?.en||"product");$("product-title-en").focus();
@@ -320,6 +319,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
   const languageMeta=[["en","🇬🇧 English"],["fa","🇮🇷 پارسی (Parsi)"],["ja","🇯🇵 日本語"],["ko","🇰🇷 한국어"],["ar","🇸🇦 العربية"],["hi","🇮🇳 हिन्दी"],["es","🇪🇸 Español"],["fr","🇫🇷 Français"],["ru","🇷🇺 Русский"],["sv","🇸🇪 Svenska"],["zh","🇨🇳 中文"],["de","🇩🇪 Deutsch"],["he","🇮🇱 עברית"]];
+  function buildTranslationFields(prefix,kind,maxLength){
+    const target=$(prefix+"-translations");if(!target)return;
+    target.innerHTML=languageMeta.map(([code,label])=>'<label>'+safe(label)+(code==="en"?' *':'')+(kind==="textarea"?'<textarea id="'+prefix+'-'+code+'" rows="2" maxlength="'+maxLength+'" '+(code==="en"?'required':'')+'></textarea>':'<input id="'+prefix+'-'+code+'" maxlength="'+maxLength+'" '+(code==="en"?'required':'')+'>')+'</label>').join("");
+  }
+  function readTranslations(prefix){return Object.fromEntries(languageMeta.map(([code])=>[code,$(prefix+"-"+code)?.value.trim()||""]));}
+  function fillTranslations(prefix,values){languageMeta.forEach(([code])=>{const el=$(prefix+"-"+code);if(el)el.value=values?.[code]||"";});}
+  ["project-title","product-title"].forEach(prefix=>buildTranslationFields(prefix,"input",prefix==="project-title"?80:100));
+  ["project-description","product-description"].forEach(prefix=>buildTranslationFields(prefix,"textarea",prefix==="project-description"?300:1000));
+
   function buildContentEditor(){
     const keySelect=$("content-key"),wrap=$("content-translations");
     const keys=Object.keys(pageText.en).filter(k=>typeof pageText.en[k]==="string");
@@ -441,7 +449,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   list.addEventListener("click",async e=>{
     const add=e.target.closest("[data-add-category]");if(add){resetForm();$("project-category").value=add.dataset.addCategory;$("modal-title").textContent="Add to "+add.dataset.addCategory;form.hidden=false;$("project-title").focus();return;}
     const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");
-    if(edit){const p=projects.find(x=>x.id===edit.dataset.edit);if(!p)return;$("project-id").value=p.id;$("project-title").value=(p.titleData&&p.titleData.en)||p.title;$("project-title-fa").value=(p.titleData&&p.titleData.fa)||"";$("project-title-ja").value=(p.titleData&&p.titleData.ja)||"";$("project-category").value=p.categoryKey;$("project-description").value=(p.descriptionData&&p.descriptionData.en)||p.description;$("project-description-fa").value=(p.descriptionData&&p.descriptionData.fa)||"";$("project-description-ja").value=(p.descriptionData&&p.descriptionData.ja)||"";$("project-image").value=p.image.startsWith("http")?p.image:"";editingImageUrl=p.image;$("modal-title").textContent="Edit project";$("cancel-edit").hidden=false;setStatus("");$("project-title").focus();}
+    if(edit){const p=projects.find(x=>x.id===edit.dataset.edit);if(!p)return;$("project-id").value=p.id;fillTranslations("project-title",p.titleData||{en:p.title});$("project-category").value=p.categoryKey;fillTranslations("project-description",p.descriptionData||{en:p.description});$("project-image").value=p.image.startsWith("http")?p.image:"";editingImageUrl=p.image;$("modal-title").textContent="Edit project";$("cancel-edit").hidden=false;setStatus("");$("project-title").focus();}
     if(del){const p=projects.find(x=>x.id===del.dataset.delete);if(!p||!confirm('Delete "'+p.title+'"?'))return;const q=await client.from("portfolio").delete().eq("id",p.id);if(q.error){setStatus(q.error.message);return;}await loadProjects();}
   });
   form.addEventListener("submit",async e=>{
@@ -449,7 +457,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try{
       let image=$("project-image").value.trim()||editingImageUrl;const file=$("project-upload").files[0];
       if(file){if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type))throw new Error("Choose JPG, PNG, WEBP or GIF.");if(file.size>5*1024*1024)throw new Error("Image must be 5 MB or smaller.");const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");const path="portfolio/"+crypto.randomUUID()+"."+ext;const up=await client.storage.from("katana-portfolio").upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;image=client.storage.from("katana-portfolio").getPublicUrl(path).data.publicUrl;}
-      const title=$("project-title").value.trim(),cat=$("project-category").value,desc=$("project-description").value.trim(),payload={slug:slugify(title),title:{en:title,fa:$("project-title-fa").value.trim()||title,ja:$("project-title-ja").value.trim()||title},description:{en:desc,fa:$("project-description-fa").value.trim()||desc,ja:$("project-description-ja").value.trim()||desc},category:{en:cat,fa:cat,ja:cat},cover_image:image||null,status:"published",updated_at:new Date().toISOString()};
+      const title=$("project-title-en").value.trim(),cat=$("project-category").value,desc=$("project-description-en").value.trim(),payload={slug:slugify(title),title:readTranslations("project-title"),description:readTranslations("project-description"),category:Object.fromEntries(languageMeta.map(([code])=>[code,cat])),cover_image:image||null,status:"published",updated_at:new Date().toISOString()};
       const id=$("project-id").value,q=id?await client.from("portfolio").update(payload).eq("id",id):await client.from("portfolio").insert(payload);if(q.error)throw q.error;resetForm();await loadProjects();setStatus("Saved successfully to Supabase.");
     }catch(err){setStatus(err.message||"Could not save project.");}finally{b.disabled=false;}
   });
