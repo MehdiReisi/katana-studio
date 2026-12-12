@@ -470,3 +470,23 @@ html[lang="fa"] .logo,html[lang="fa"] .logo span,html[lang="fa"] footer .footer-
 .font-language-card select,.font-language-card input[type=file]{width:100%;min-width:0;background:#171717;color:#eee;border:1px solid #444;border-radius:7px;padding:9px;font-size:12px}
 .font-language-card .font-upload-label{font-size:11px;color:#bbb;display:flex;flex-direction:column;gap:6px}
 @media(max-width:650px){.font-library-grid{grid-template-columns:1fr}}
+
+
+/* KATANA English typography restoration: preserve the original Manrope + Cormorant pairing. */
+html[lang="en"] body,
+html[lang="en"] button,html[lang="en"] input,html[lang="en"] select,html[lang="en"] textarea,
+html[lang="en"] .logo,html[lang="en"] .logo-localized,html[lang="en"] nav,
+html[lang="en"] .eyebrow,html[lang="en"] .section-label,html[lang="en"] .cta {
+  font-family: var(--katana-font-en, "Manrope"), sans-serif !important;
+}
+html[lang="en"] .hero h1,
+html[lang="en"] .hero-copy h1,
+html[lang="en"] .section h2,
+html[lang="en"] .section h3,
+html[lang="en"] .about h2,
+html[lang="en"] .contact h2,
+html[lang="en"] .footer-profile-copy h2 {
+  font-family: "Cormorant Garamond", var(--katana-font-en, "Manrope"), serif !important;
+  font-weight: 600;
+  letter-spacing: -.4px;
+}
