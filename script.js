@@ -562,12 +562,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       const categoryKey=$("product-category").value;if(!categoryKey)throw new Error("Choose a product category.");
       const categoryOption=productCategoryOptions.find(([key])=>key===categoryKey);
       const category=Object.fromEntries(languageMeta.map(([code])=>[code,categoryOption[1][code]||categoryOption[1].en]));
-      const priceText=$("product-price").value.trim();let price=null,currency="USD";
-      if(priceText){
-        if(/\bEUR\b|€/i.test(priceText))currency="EUR";else if(/\bIRR\b|ریال|تومان/i.test(priceText))currency="IRR";else if(/\bUSD\b|\$/i.test(priceText))currency="USD";
-        const amount=priceText.replace(/\b(USD|EUR|IRR)\b/gi,"").replace(/[$€]/g,"").replace(/ریال|تومان/g,"").replace(/,/g,"").trim();
-        price=Number(amount);if(!Number.isFinite(price)||price<0)throw new Error("Enter a valid amount, for example 25 USD or 250000 IRR.");
-      }
+      const priceText=$("product-price").value.trim();let price=null;const currency=$("product-currency").value||"USD";
+      if(priceText){price=Number(priceText);if(!Number.isFinite(price)||price<0)throw new Error("Enter a valid product price.");}
+      const paymentMethods=[...document.querySelectorAll("[data-payment-method]:checked")].map(el=>el.value);
       const images=[...existingProductImages];
       for(const file of selectedProductImageFiles){
         const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -577,7 +574,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         images.push(client.storage.from("katana-products").getPublicUrl(path).data.publicUrl);
       }
       const id=$("product-id").value;
-      const payload={category,price,currency,images,updated_at:new Date().toISOString()};
+      const payload={category,price,currency,payment_methods:paymentMethods,images,updated_at:new Date().toISOString()};
       if(!id){
         payload.slug="product-"+crypto.randomUUID();
         payload.title=Object.fromEntries(languageMeta.map(([code])=>[code,categoryOption[1][code]||categoryOption[1].en]));
@@ -598,7 +595,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const categoryValue=p.category?.en||"";
       const match=productCategoryOptions.find(([key,labels])=>key===categoryValue||Object.values(labels).some(label=>String(label).toLowerCase()===String(categoryValue).toLowerCase()));
       $("product-category").value=match?.[0]||"other";
-      $("product-price").value=p.price!==null&&p.price!==undefined?String(p.price)+" "+(p.currency||"USD"):"";
+      $("product-price").value=p.price!==null&&p.price!==undefined?String(p.price):"";$("product-currency").value=p.currency||"USD";const savedPaymentMethods=Array.isArray(p.payment_methods)?p.payment_methods:[];document.querySelectorAll("[data-payment-method]").forEach(el=>{el.checked=savedPaymentMethods.includes(el.value);});
       existingProductImages=Array.isArray(p.images)?[...p.images]:[];selectedProductImageFiles=[];
       $("product-image-gallery").value="";$("product-image-camera").value="";renderProductImagePreview();
       $("product-status-message").textContent="Editing: "+(p.title?.[language]||p.title?.en||"product");
