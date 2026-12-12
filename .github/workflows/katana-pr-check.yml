@@ -31,10 +31,10 @@ jobs:
           from pathlib import Path
           import re
           html = Path('admin.html').read_text()
-          scripts = re.findall(r'<script(?:\s[^>]*)?>([\s\S]*?)</script>', html, re.I)
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S | re.I)
           inline = [s for s in scripts if s.strip()]
           assert inline, 'No inline admin application script found'
-          Path('/tmp/katana-admin-inline.js').write_text('\n'.join(inline))
+          Path('/tmp/katana-admin-inline.js').write_text(chr(10).join(inline))
           PY
           node --check /tmp/katana-admin-inline.js
       - name: Validate gallery HTML, admin wiring, and localization baseline
@@ -42,7 +42,6 @@ jobs:
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
-          import re
           class Check(HTMLParser):
               void = {'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
               def __init__(self):
@@ -66,11 +65,10 @@ jobs:
           script=Path('script.js').read_text()
           assert 'function setLanguage' in script
           expected=('en','fa','ja','ko','ar','hi','es','fr','ru','sv','zh','de','he')
-          brand=re.search(r'const localizedBrand=\{([^}]+)\}', script)
-          assert brand, 'Localized brand dictionary missing'
+          brand=script.split('const localizedBrand={',1)[1].split('}',1)[0]
           for lang in expected:
-              assert re.search(r'\b'+lang+r':', brand.group(1)), f'Missing brand locale: {lang}'
-          assert not re.search(r'geolocation|getCurrentPosition|watchPosition', html+script, re.I), 'Visitor geolocation must not be used'
+              assert lang+':' in brand, f'Missing brand locale: {lang}'
+          assert not any(term in (html+script).lower() for term in ('geolocation','getcurrentposition','watchposition')), 'Visitor geolocation must not be used'
           admin=Path('admin.html').read_text()
           assert 'loginForm' in admin and 'signInWithPassword' in admin
           assert 'supabase-config.js' in admin and 'uploadImageFile' in admin
