@@ -381,9 +381,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         let url=previousFonts[code]?.url||"";
         if(file){
           if(!/\.(woff2?|otf|ttf)$/i.test(file.name))throw new Error("Unsupported font file: "+file.name);
-          if(file.size>8*1024*1024)throw new Error("Font files must be 8 MB or smaller.");
+          if(file.size>5*1024*1024)throw new Error("Font files must be 5 MB or smaller.");
           const ext=file.name.split(".").pop().toLowerCase(),path="fonts/"+code+"-"+crypto.randomUUID()+"."+ext;
-          const up=await client.storage.from("katana-portfolio").upload(path,file,{upsert:false,contentType:file.type||"font/"+ext});
+          const up=await client.storage.from("katana-fonts").upload(path,file,{upsert:false,contentType:file.type||"font/"+ext});
           if(up.error)throw up.error;
           url=client.storage.from("katana-portfolio").getPublicUrl(path).data.publicUrl;
         }
