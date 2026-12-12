@@ -33,6 +33,96 @@ document.addEventListener("DOMContentLoaded", async () => {
       workLabel:"03 / 制作実績",workTitle:"ポートフォリオ。",managePortfolio:"作品を管理",filterPortfolio:"作品を絞り込む",filterAll:"すべての作品",categoryLogo:"ロゴ",categoryBrand:"ブランド",categoryWeb:"ウェブデザイン",categoryBanner:"バナー",categoryPackaging:"パッケージ",categoryOther:"その他",portfolioEmpty:"このカテゴリーにはまだ作品がありません。",projectCount:n=>n+" 件の作品",
       locationLabel:"04 / 所在地",locationTitle:"カリフォルニア州マンハッタンビーチ。",locationText:"KATANA Studio — アメリカ合衆国、カリフォルニア州マンハッタンビーチ。",locationMapLink:"地図で周辺を見る ↗",contactLabel:"05 / お問い合わせ",contactTitle1:"一緒に創りましょう",contactTitle2:"新しい価値を。",contactText:"プロジェクトのアイデアがありますか？実現しましょう。",contactCta:"スタジオに問い合わせる ↗",footerBrand:"KATANA クリエイティブスタジオ",footerTagline:"精密さを追求して ©",
       emailLabel:"メールアドレス",passwordLabel:"パスワード",signIn:"ログイン ↗",createOwner:"オーナーアカウントを作成",projectTitleLabel:"プロジェクト名（英語）*",projectTitleFaLabel:"ペルシャ語のタイトル（任意）",projectTitleJaLabel:"日本語のタイトル（任意）",projectCategoryLabel:"カテゴリー *",projectDescriptionLabel:"説明（英語）",projectDescriptionFaLabel:"ペルシャ語の説明（任意）",projectDescriptionJaLabel:"日本語の説明（任意）",imageUrlLabel:"画像URL",uploadLabel:"端末から画像を選択（最大5MB）",saveProject:"作品を保存 ↗",cancel:"キャンセル"
+    },
+    ko:{
+      pageTitle:"KATANA Studio | 브랜드 아이덴티티 & 웹 디자인",metaDescription:"KATANA Studio — 프리미엄 브랜드 아이덴티티, 그래픽 디자인 및 반응형 웹 경험.",
+      navAbout:"소개",navServices:"서비스",navWork:"작업물",navLocation:"위치",navContact:"문의",eyebrow:"독립 크리에이티브 스튜디오",heroLine1:"오래도록",heroLine2:"기억되는",heroLine3:"디자인",heroDescription:"브랜드의 개성을 드러내는 아이덴티티와 세련된 디지털 경험을 만듭니다.",startProject:"프로젝트 시작 ↗",
+      aboutLabel:"01 / 스튜디오 소개",aboutTitle:"평범함을 넘어.",aboutText:"KATANA는 디지털 디자인과 현대적인 브랜드 경험을 만드는 독립 크리에이티브 스튜디오입니다.",
+      servicesLabel:"02 / 서비스",servicesTitle:"전문 분야.",serviceWebTitle:"웹 디자인",serviceWebText:"브랜드 가치를 높이는 현대적이고 반응형인 웹사이트.",serviceUiTitle:"UI / UX 디자인",serviceUiText:"사용자 경험과 명확성을 중심으로 설계한 직관적인 인터페이스.",serviceBrandTitle:"브랜드 아이덴티티",serviceBrandText:"브랜드의 개성과 가치를 전달하는 독창적인 시각 아이덴티티.",
+      workLabel:"03 / 주요 작업",workTitle:"포트폴리오.",filterAll:"전체 프로젝트",categoryLogo:"로고",categoryBrand:"브랜드 아이덴티티",categoryWeb:"웹 디자인",categoryBanner:"배너",categoryPackaging:"패키지",categoryOther:"기타",portfolioEmpty:"이 카테고리에는 아직 작품이 없습니다.",
+      locationLabel:"04 / 위치",locationTitle:"캘리포니아 맨해튼 비치.",locationText:"KATANA Studio — 미국 캘리포니아주 맨해튼 비치.",locationMapLink:"지도에서 보기 ↗",
+      contactLabel:"05 / 문의하기",contactTitle1:"함께 만들어",contactTitle2:"보세요.",contactText:"구상 중인 프로젝트가 있나요? 함께 현실로 만들어 봅시다.",contactCta:"스튜디오에 문의 ↗",footerBrand:"KATANA 크리에이티브 스튜디오",footerTagline:"정밀함으로 완성 ©"
+    },
+    ar:{
+      pageTitle:"KATANA Studio | هوية العلامة التجارية وتصميم الويب",metaDescription:"KATANA Studio — هوية علامات تجارية متميزة وتصميم جرافيك وتجارب ويب متجاوبة.",
+      navAbout:"من نحن",navServices:"الخدمات",navWork:"الأعمال",navLocation:"الموقع",navContact:"اتصل بنا",eyebrow:"استوديو إبداعي مستقل",heroLine1:"تصميم",heroLine2:"يبقى",heroLine3:"في الذاكرة",heroDescription:"نصنع هويات مميزة للعلامات التجارية وتجارب رقمية راقية تساعدك على التميز.",startProject:"ابدأ مشروعاً ↗",
+      aboutLabel:"01 / من نحن",aboutTitle:"ما وراء المألوف.",aboutText:"KATANA استوديو إبداعي مستقل متخصص في التصميم الرقمي وتجارب العلامات التجارية الحديثة.",
+      servicesLabel:"02 / خدماتنا",servicesTitle:"خبراتنا.",serviceWebTitle:"تصميم المواقع",serviceWebText:"مواقع حديثة ومتجاوبة تعزز قيمة العلامة التجارية.",serviceUiTitle:"تصميم UI / UX",serviceUiText:"واجهات رقمية واضحة وسهلة الاستخدام تركز على تجربة المستخدم.",serviceBrandTitle:"هوية العلامة التجارية",serviceBrandText:"هويات بصرية مميزة تعبر عن شخصية العلامة وقيمتها.",
+      workLabel:"03 / أعمال مختارة",workTitle:"معرض الأعمال.",filterAll:"كل المشاريع",categoryLogo:"شعار",categoryBrand:"هوية بصرية",categoryWeb:"تصميم ويب",categoryBanner:"لافتة",categoryPackaging:"تغليف",categoryOther:"أخرى",portfolioEmpty:"لا توجد أعمال في هذا التصنيف بعد.",
+      locationLabel:"04 / الموقع",locationTitle:"مانهاتن بيتش، كاليفورنيا.",locationText:"KATANA Studio — مانهاتن بيتش، كاليفورنيا، الولايات المتحدة.",locationMapLink:"عرض المنطقة على الخريطة ↗",
+      contactLabel:"05 / تواصل معنا",contactTitle1:"لنصنع",contactTitle2:"شيئاً رائعاً.",contactText:"هل لديك فكرة لمشروع؟ لنجعلها حقيقة.",contactCta:"تواصل مع الاستوديو ↗",footerBrand:"استوديو KATANA الإبداعي",footerTagline:"صُنع بدقة ©"
+    },
+    hi:{
+      pageTitle:"KATANA Studio | ब्रांड पहचान और वेब डिज़ाइन",metaDescription:"KATANA Studio — प्रीमियम ब्रांड पहचान, ग्राफ़िक डिज़ाइन और रिस्पॉन्सिव वेब अनुभव।",
+      navAbout:"परिचय",navServices:"सेवाएँ",navWork:"काम",navLocation:"स्थान",navContact:"संपर्क",eyebrow:"स्वतंत्र क्रिएटिव स्टूडियो",heroLine1:"ऐसा डिज़ाइन",heroLine2:"जो",heroLine3:"टिके रहे",heroDescription:"अलग पहचान वाले ब्रांड और परिष्कृत डिजिटल अनुभव—उन व्यवसायों के लिए जो अलग दिखना चाहते हैं।",startProject:"प्रोजेक्ट शुरू करें ↗",
+      aboutLabel:"01 / हम कौन हैं",aboutTitle:"सामान्य से आगे।",aboutText:"KATANA डिजिटल डिज़ाइन और आधुनिक ब्रांड अनुभवों पर केंद्रित एक स्वतंत्र क्रिएटिव स्टूडियो है।",
+      servicesLabel:"02 / हमारी सेवाएँ",servicesTitle:"हमारी विशेषज्ञता।",serviceWebTitle:"वेब डिज़ाइन",serviceWebText:"ब्रांड को बेहतर बनाने वाली आधुनिक और रिस्पॉन्सिव वेबसाइटें।",serviceUiTitle:"UI / UX डिज़ाइन",serviceUiText:"उपयोगकर्ता अनुभव और स्पष्टता पर आधारित सहज डिजिटल इंटरफ़ेस।",serviceBrandTitle:"ब्रांड पहचान",serviceBrandText:"ब्रांड के व्यक्तित्व और मूल्य बताने वाली विशिष्ट दृश्य पहचान।",
+      workLabel:"03 / चुनिंदा काम",workTitle:"हमारा पोर्टफ़ोलियो।",filterAll:"सभी प्रोजेक्ट",categoryLogo:"लोगो",categoryBrand:"ब्रांड पहचान",categoryWeb:"वेब डिज़ाइन",categoryBanner:"बैनर",categoryPackaging:"पैकेजिंग",categoryOther:"अन्य",portfolioEmpty:"इस श्रेणी में अभी कोई काम नहीं है।",
+      locationLabel:"04 / हमारा स्थान",locationTitle:"मैनहैटन बीच, कैलिफ़ोर्निया।",locationText:"KATANA Studio — मैनहैटन बीच, कैलिफ़ोर्निया, संयुक्त राज्य।",locationMapLink:"मानचित्र पर क्षेत्र देखें ↗",
+      contactLabel:"05 / संपर्क करें",contactTitle1:"आइए कुछ",contactTitle2:"शानदार बनाएँ।",contactText:"क्या आपके पास कोई प्रोजेक्ट है? आइए उसे साकार करें।",contactCta:"स्टूडियो से संपर्क करें ↗",footerBrand:"KATANA क्रिएटिव स्टूडियो",footerTagline:"सटीकता से निर्मित ©"
+    },
+    es:{
+      pageTitle:"KATANA Studio | Identidad de marca y diseño web",metaDescription:"KATANA Studio — identidad de marca premium, diseño gráfico y experiencias web adaptables.",
+      navAbout:"Estudio",navServices:"Servicios",navWork:"Proyectos",navLocation:"Ubicación",navContact:"Contacto",eyebrow:"ESTUDIO CREATIVO INDEPENDIENTE",heroLine1:"DISEÑO",heroLine2:"QUE",heroLine3:"PERDURA",heroDescription:"Identidades de marca distintivas y experiencias digitales refinadas para negocios que quieren destacar.",startProject:"INICIAR UN PROYECTO ↗",
+      aboutLabel:"01 / QUIÉNES SOMOS",aboutTitle:"Más allá de lo común.",aboutText:"KATANA es un estudio creativo independiente centrado en el diseño digital y las experiencias de marca contemporáneas.",
+      servicesLabel:"02 / QUÉ HACEMOS",servicesTitle:"Nuestra especialidad.",serviceWebTitle:"Diseño web",serviceWebText:"Sitios web modernos, adaptables y memorables que impulsan las marcas.",serviceUiTitle:"Diseño UI / UX",serviceUiText:"Interfaces digitales intuitivas centradas en la experiencia de usuario y la claridad.",serviceBrandTitle:"Identidad de marca",serviceBrandText:"Identidades visuales distintivas que comunican personalidad y valor.",
+      workLabel:"03 / TRABAJOS DESTACADOS",workTitle:"Nuestro portafolio.",filterAll:"Todos los proyectos",categoryLogo:"Logotipo",categoryBrand:"Identidad de marca",categoryWeb:"Diseño web",categoryBanner:"Banner",categoryPackaging:"Empaque",categoryOther:"Otros",portfolioEmpty:"Todavía no hay proyectos en esta categoría.",
+      locationLabel:"04 / UBICACIÓN",locationTitle:"Manhattan Beach, California.",locationText:"KATANA Studio — Manhattan Beach, California, Estados Unidos.",locationMapLink:"VER LA ZONA EN EL MAPA ↗",
+      contactLabel:"05 / HABLEMOS",contactTitle1:"Creemos",contactTitle2:"algo extraordinario.",contactText:"¿Tienes un proyecto en mente? Hagámoslo realidad.",contactCta:"CONTACTAR CON EL ESTUDIO ↗",footerBrand:"ESTUDIO CREATIVO KATANA",footerTagline:"CREADO CON PRECISIÓN ©"
+    },
+    fr:{
+      pageTitle:"KATANA Studio | Identité de marque et design web",metaDescription:"KATANA Studio — identité de marque haut de gamme, design graphique et expériences web adaptatives.",
+      navAbout:"Studio",navServices:"Services",navWork:"Réalisations",navLocation:"Localisation",navContact:"Contact",eyebrow:"STUDIO CRÉATIF INDÉPENDANT",heroLine1:"UN DESIGN",heroLine2:"QUI",heroLine3:"DURE",heroDescription:"Des identités de marque singulières et des expériences numériques raffinées pour les entreprises qui veulent se distinguer.",startProject:"DÉMARRER UN PROJET ↗",
+      aboutLabel:"01 / QUI SOMMES-NOUS",aboutTitle:"Au-delà de l'ordinaire.",aboutText:"KATANA est un studio créatif indépendant spécialisé dans le design numérique et les expériences de marque contemporaines.",
+      servicesLabel:"02 / NOS SERVICES",servicesTitle:"Notre expertise.",serviceWebTitle:"Design web",serviceWebText:"Des sites modernes, adaptatifs et mémorables qui valorisent les marques.",serviceUiTitle:"Design UI / UX",serviceUiText:"Des interfaces intuitives conçues autour de l'expérience utilisateur et de la clarté.",serviceBrandTitle:"Identité de marque",serviceBrandText:"Des identités visuelles distinctives qui expriment la personnalité et la valeur.",
+      workLabel:"03 / PROJETS CHOISIS",workTitle:"Notre portfolio.",filterAll:"Tous les projets",categoryLogo:"Logo",categoryBrand:"Identité de marque",categoryWeb:"Design web",categoryBanner:"Bannière",categoryPackaging:"Packaging",categoryOther:"Autre",portfolioEmpty:"Aucun projet dans cette catégorie pour le moment.",
+      locationLabel:"04 / LOCALISATION",locationTitle:"Manhattan Beach, Californie.",locationText:"KATANA Studio — Manhattan Beach, Californie, États-Unis.",locationMapLink:"VOIR LA ZONE SUR LA CARTE ↗",
+      contactLabel:"05 / CONTACT",contactTitle1:"Créons",contactTitle2:"quelque chose d'unique.",contactText:"Vous avez un projet en tête ? Donnons-lui vie.",contactCta:"CONTACTER LE STUDIO ↗",footerBrand:"STUDIO CRÉATIF KATANA",footerTagline:"CONÇU AVEC PRÉCISION ©"
+    },
+    ru:{
+      pageTitle:"KATANA Studio | Фирменный стиль и веб-дизайн",metaDescription:"KATANA Studio — премиальная айдентика, графический дизайн и адаптивные веб-проекты.",
+      navAbout:"О студии",navServices:"Услуги",navWork:"Работы",navLocation:"Местоположение",navContact:"Контакты",eyebrow:"НЕЗАВИСИМАЯ КРЕАТИВНАЯ СТУДИЯ",heroLine1:"ДИЗАЙН,",heroLine2:"КОТОРЫЙ",heroLine3:"ОСТАЁТСЯ",heroDescription:"Выразительная айдентика и продуманный цифровой опыт для брендов, которые хотят выделяться.",startProject:"НАЧАТЬ ПРОЕКТ ↗",
+      aboutLabel:"01 / О СТУДИИ",aboutTitle:"За пределами обычного.",aboutText:"KATANA — независимая креативная студия, специализирующаяся на цифровом дизайне и современных брендах.",
+      servicesLabel:"02 / ЧТО МЫ ДЕЛАЕМ",servicesTitle:"Наша экспертиза.",serviceWebTitle:"Веб-дизайн",serviceWebText:"Современные адаптивные сайты, усиливающие ценность бренда.",serviceUiTitle:"UI / UX дизайн",serviceUiText:"Понятные цифровые интерфейсы с фокусом на пользовательский опыт.",serviceBrandTitle:"Фирменный стиль",serviceBrandText:"Уникальная визуальная идентичность, передающая характер и ценность бренда.",
+      workLabel:"03 / ИЗБРАННЫЕ РАБОТЫ",workTitle:"Наше портфолио.",filterAll:"Все проекты",categoryLogo:"Логотип",categoryBrand:"Айдентика",categoryWeb:"Веб-дизайн",categoryBanner:"Баннер",categoryPackaging:"Упаковка",categoryOther:"Другое",portfolioEmpty:"В этой категории пока нет работ.",
+      locationLabel:"04 / МЕСТОПОЛОЖЕНИЕ",locationTitle:"Манхэттен-Бич, Калифорния.",locationText:"KATANA Studio — Манхэттен-Бич, Калифорния, США.",locationMapLink:"ПОСМОТРЕТЬ НА КАРТЕ ↗",
+      contactLabel:"05 / СВЯЗАТЬСЯ",contactTitle1:"Давайте создадим",contactTitle2:"нечто особенное.",contactText:"Есть идея проекта? Давайте воплотим её в жизнь.",contactCta:"СВЯЗАТЬСЯ СО СТУДИЕЙ ↗",footerBrand:"КРЕАТИВНАЯ СТУДИЯ KATANA",footerTagline:"СОЗДАНО С ТОЧНОСТЬЮ ©"
+    },
+    sv:{
+      pageTitle:"KATANA Studio | Varumärkesidentitet och webbdesign",metaDescription:"KATANA Studio — exklusiv varumärkesidentitet, grafisk design och responsiva webbupplevelser.",
+      navAbout:"Om oss",navServices:"Tjänster",navWork:"Arbeten",navLocation:"Plats",navContact:"Kontakt",eyebrow:"OBEROENDE KREATIV STUDIO",heroLine1:"DESIGN",heroLine2:"SOM",heroLine3:"BESTÅR",heroDescription:"Särpräglade varumärkesidentiteter och genomarbetade digitala upplevelser för företag som vill sticka ut.",startProject:"STARTA ETT PROJEKT ↗",
+      aboutLabel:"01 / VILKA VI ÄR",aboutTitle:"Bortom det vanliga.",aboutText:"KATANA är en oberoende kreativ studio med fokus på digital design och moderna varumärkesupplevelser.",
+      servicesLabel:"02 / VAD VI GÖR",servicesTitle:"Vår expertis.",serviceWebTitle:"Webbdesign",serviceWebText:"Moderna, responsiva och minnesvärda webbplatser som lyfter varumärken.",serviceUiTitle:"UI / UX-design",serviceUiText:"Intuitiva digitala gränssnitt med fokus på användarupplevelse och tydlighet.",serviceBrandTitle:"Varumärkesidentitet",serviceBrandText:"Särpräglade visuella identiteter som förmedlar personlighet och värde.",
+      workLabel:"03 / UTVALDA ARBETEN",workTitle:"Vår portfolio.",filterAll:"Alla projekt",categoryLogo:"Logotyp",categoryBrand:"Varumärkesidentitet",categoryWeb:"Webbdesign",categoryBanner:"Banner",categoryPackaging:"Förpackning",categoryOther:"Övrigt",portfolioEmpty:"Det finns inga arbeten i den här kategorin ännu.",
+      locationLabel:"04 / PLATS",locationTitle:"Manhattan Beach, Kalifornien.",locationText:"KATANA Studio — Manhattan Beach, Kalifornien, USA.",locationMapLink:"VISA OMRÅDET PÅ KARTAN ↗",
+      contactLabel:"05 / KONTAKT",contactTitle1:"Låt oss skapa",contactTitle2:"något fantastiskt.",contactText:"Har du ett projekt i åtanke? Låt oss förverkliga det.",contactCta:"KONTAKTA STUDION ↗",footerBrand:"KATANA KREATIVA STUDIO",footerTagline:"SKAPAT MED PRECISION ©"
+    },
+    zh:{
+      pageTitle:"KATANA Studio | 品牌形象与网页设计",metaDescription:"KATANA Studio — 高端品牌形象、平面设计与响应式网页体验。",
+      navAbout:"关于我们",navServices:"服务",navWork:"作品",navLocation:"位置",navContact:"联系",eyebrow:"独立创意工作室",heroLine1:"经得起",heroLine2:"时间考验的",heroLine3:"设计",heroDescription:"为追求与众不同的企业打造鲜明品牌形象与精致数字体验。",startProject:"开始项目 ↗",
+      aboutLabel:"01 / 关于我们",aboutTitle:"超越平凡。",aboutText:"KATANA 是一家专注于数字设计与现代品牌体验的独立创意工作室。",
+      servicesLabel:"02 / 我们的服务",servicesTitle:"专业领域。",serviceWebTitle:"网页设计",serviceWebText:"现代、响应式且令人印象深刻的网站，提升品牌价值。",serviceUiTitle:"UI / UX 设计",serviceUiText:"以用户体验和清晰易用为核心的直观数字界面。",serviceBrandTitle:"品牌形象",serviceBrandText:"传达品牌个性与价值的独特视觉形象。",
+      workLabel:"03 / 精选作品",workTitle:"作品集。",filterAll:"全部项目",categoryLogo:"标志",categoryBrand:"品牌形象",categoryWeb:"网页设计",categoryBanner:"横幅",categoryPackaging:"包装",categoryOther:"其他",portfolioEmpty:"此类别暂时没有作品。",
+      locationLabel:"04 / 工作地点",locationTitle:"加利福尼亚州曼哈顿海滩。",locationText:"KATANA Studio — 美国加利福尼亚州曼哈顿海滩。",locationMapLink:"在地图上查看 ↗",
+      contactLabel:"05 / 联系我们",contactTitle1:"一起创造",contactTitle2:"非凡作品。",contactText:"有项目想法吗？让我们把它变成现实。",contactCta:"联系工作室 ↗",footerBrand:"KATANA 创意工作室",footerTagline:"以精准匠心打造 ©"
+    },
+    de:{
+      pageTitle:"KATANA Studio | Markenidentität und Webdesign",metaDescription:"KATANA Studio — hochwertige Markenidentität, Grafikdesign und responsive Web-Erlebnisse.",
+      navAbout:"Über uns",navServices:"Leistungen",navWork:"Arbeiten",navLocation:"Standort",navContact:"Kontakt",eyebrow:"UNABHÄNGIGES KREATIVSTUDIO",heroLine1:"DESIGN,",heroLine2:"DAS",heroLine3:"BESTEHT",heroDescription:"Markante Markenidentitäten und anspruchsvolle digitale Erlebnisse für Unternehmen, die herausstechen möchten.",startProject:"PROJEKT STARTEN ↗",
+      aboutLabel:"01 / WER WIR SIND",aboutTitle:"Mehr als gewöhnlich.",aboutText:"KATANA ist ein unabhängiges Kreativstudio mit Schwerpunkt auf digitalem Design und modernen Markenerlebnissen.",
+      servicesLabel:"02 / WAS WIR TUN",servicesTitle:"Unsere Expertise.",serviceWebTitle:"Webdesign",serviceWebText:"Moderne, responsive und einprägsame Websites, die Marken stärken.",serviceUiTitle:"UI / UX Design",serviceUiText:"Intuitive digitale Oberflächen mit Fokus auf Nutzererlebnis und Klarheit.",serviceBrandTitle:"Markenidentität",serviceBrandText:"Eigenständige visuelle Identitäten, die Persönlichkeit und Wert vermitteln.",
+      workLabel:"03 / AUSGEWÄHLTE ARBEITEN",workTitle:"Unser Portfolio.",filterAll:"Alle Projekte",categoryLogo:"Logo",categoryBrand:"Markenidentität",categoryWeb:"Webdesign",categoryBanner:"Banner",categoryPackaging:"Verpackung",categoryOther:"Sonstiges",portfolioEmpty:"In dieser Kategorie gibt es noch keine Arbeiten.",
+      locationLabel:"04 / STANDORT",locationTitle:"Manhattan Beach, Kalifornien.",locationText:"KATANA Studio — Manhattan Beach, Kalifornien, Vereinigte Staaten.",locationMapLink:"GEBIET AUF DER KARTE ANSEHEN ↗",
+      contactLabel:"05 / KONTAKT",contactTitle1:"Lassen Sie uns",contactTitle2:"etwas Großartiges schaffen.",contactText:"Haben Sie ein Projekt im Sinn? Machen wir es möglich.",contactCta:"STUDIO KONTAKTIEREN ↗",footerBrand:"KATANA KREATIVSTUDIO",footerTagline:"MIT PRÄZISION GESTALTET ©"
+    },
+    he:{
+      pageTitle:"KATANA Studio | זהות מותג ועיצוב אתרים",metaDescription:"KATANA Studio — זהות מותג יוקרתית, עיצוב גרפי וחוויות אינטרנט רספונסיביות.",
+      navAbout:"אודות",navServices:"שירותים",navWork:"עבודות",navLocation:"מיקום",navContact:"יצירת קשר",eyebrow:"סטודיו יצירתי עצמאי",heroLine1:"עיצוב",heroLine2:"שנשאר",heroLine3:"לזמן רב",heroDescription:"זהויות מותג ייחודיות וחוויות דיגיטליות מוקפדות לעסקים שרוצים לבלוט.",startProject:"התחלת פרויקט ↗",
+      aboutLabel:"01 / מי אנחנו",aboutTitle:"מעבר למקובל.",aboutText:"KATANA הוא סטודיו יצירתי עצמאי המתמקד בעיצוב דיגיטלי ובחוויות מותג מודרניות.",
+      servicesLabel:"02 / מה אנחנו עושים",servicesTitle:"תחומי המומחיות שלנו.",serviceWebTitle:"עיצוב אתרים",serviceWebText:"אתרים מודרניים, רספונסיביים וזכירים שמקדמים מותגים.",serviceUiTitle:"עיצוב UI / UX",serviceUiText:"ממשקים דיגיטליים אינטואיטיביים המתמקדים בחוויית משתמש ובבהירות.",serviceBrandTitle:"זהות מותג",serviceBrandText:"זהויות חזותיות ייחודיות שמבטאות אישיות וערך.",
+      workLabel:"03 / עבודות נבחרות",workTitle:"תיק העבודות שלנו.",filterAll:"כל הפרויקטים",categoryLogo:"לוגו",categoryBrand:"זהות מותג",categoryWeb:"עיצוב אתרים",categoryBanner:"באנר",categoryPackaging:"אריזה",categoryOther:"אחר",portfolioEmpty:"אין עדיין עבודות בקטגוריה זו.",
+      locationLabel:"04 / מיקום",locationTitle:"מנהטן ביץ׳, קליפורניה.",locationText:"KATANA Studio — מנהטן ביץ׳, קליפורניה, ארצות הברית.",locationMapLink:"הצגת האזור במפה ↗",
+      contactLabel:"05 / יצירת קשר",contactTitle1:"בואו ניצור",contactTitle2:"משהו יוצא דופן.",contactText:"יש לכם רעיון לפרויקט? בואו נהפוך אותו למציאות.",contactCta:"יצירת קשר עם הסטודיו ↗",footerBrand:"סטודיו KATANA ליצירה",footerTagline:"נוצר בדיוק ©"
     }
   };
   let language=localStorage.getItem("katana_language")||"en";
@@ -44,7 +134,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function setLanguage(lang){
     const supported=Object.prototype.hasOwnProperty.call(localizedBrand,lang);
     language=supported?lang:"en";
-    const page=pageText[language]||pageText.en;
+    const page={...pageText.en,...(pageText[language]||{})};
     localStorage.setItem("katana_language",language);
     if(typeof translateSettings==="function")translateSettings();
     document.documentElement.lang=language;document.documentElement.dir=(language==="fa"||language==="ar"||language==="he")?"rtl":"ltr";
