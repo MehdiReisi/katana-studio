@@ -92,7 +92,7 @@ jobs:
           assert len(field_keys) >= 25, 'Expected localized admin field labels are missing'
           assert 'adminFieldTranslations={' in admin, 'Admin field translations are missing'
           for key in field_keys:
-              assert key+'=[' in admin, f'Missing admin label translation: {key}'
+              assert key+':[' in admin, f'Missing admin label translation: {key}'
           deploy=Path('.github/workflows/deploy-pages.yml').read_text()
           assert 'admin.html' in deploy and 'supabase-config.js' in deploy
           assert 'cp index.html admin.html supabase-config.js' in deploy
