@@ -386,7 +386,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           const ext=file.name.split(".").pop().toLowerCase(),path="fonts/"+code+"-"+crypto.randomUUID()+"."+ext;
           const up=await client.storage.from("katana-fonts").upload(path,file,{upsert:false,contentType:file.type||"font/"+ext});
           if(up.error)throw up.error;
-          url=client.storage.from("katana-portfolio").getPublicUrl(path).data.publicUrl;
+          url=client.storage.from("katana-fonts").getPublicUrl(path).data.publicUrl;
         }
         fontSettings[code]={family:selector?.value||defaultFamily,url};
       }
