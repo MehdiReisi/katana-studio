@@ -530,6 +530,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     select.innerHTML='<option value="">'+(language==="fa"?"دسته‌بندی را انتخاب کنید":language==="ja"?"カテゴリーを選択":"Choose a category")+'</option>'+productCategoryOptions.map(([key,labels])=>'<option value="'+key+'">'+safe(labels[language]||labels.en)+'</option>').join("");
     if(productCategoryOptions.some(([key])=>key===selected))select.value=selected;
   }
+  renderProductCategoryOptions();
+  renderProductImagePreview();
   function renderProductImagePreview(){
     const target=$("product-image-preview");if(!target)return;
     productPreviewObjectUrls.forEach(url=>URL.revokeObjectURL(url));productPreviewObjectUrls=[];
