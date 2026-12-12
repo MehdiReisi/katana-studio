@@ -574,11 +574,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         images.push(client.storage.from("katana-products").getPublicUrl(path).data.publicUrl);
       }
       const id=$("product-id").value;
-      const payload={category,price,currency,payment_methods:paymentMethods,images,updated_at:new Date().toISOString()};
+      const title=readTranslations("product-title"),description=readTranslations("product-description");
+      if(!title.en)throw new Error("Enter the product title in English.");
+      const payload={category,title,description,price,currency,payment_methods:paymentMethods,images,updated_at:new Date().toISOString()};
       if(!id){
         payload.slug="product-"+crypto.randomUUID();
-        payload.title=Object.fromEntries(languageMeta.map(([code])=>[code,categoryOption[1][code]||categoryOption[1].en]));
-        payload.description=Object.fromEntries(languageMeta.map(([code])=>[code,""]));
         payload.is_featured=false;payload.status="published";
       }
       const q=id?await client.from("products").update(payload).eq("id",id):await client.from("products").insert(payload);
@@ -595,6 +595,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       const categoryValue=p.category?.en||"";
       const match=productCategoryOptions.find(([key,labels])=>key===categoryValue||Object.values(labels).some(label=>String(label).toLowerCase()===String(categoryValue).toLowerCase()));
       $("product-category").value=match?.[0]||"other";
+      fillTranslations("product-title",p.title||{});
+      fillTranslations("product-description",p.description||{});
       $("product-price").value=p.price!==null&&p.price!==undefined?String(p.price):"";$("product-currency").value=p.currency||"USD";const savedPaymentMethods=Array.isArray(p.payment_methods)?p.payment_methods:[];document.querySelectorAll("[data-payment-method]").forEach(el=>{el.checked=savedPaymentMethods.includes(el.value);});
       existingProductImages=Array.isArray(p.images)?[...p.images]:[];selectedProductImageFiles=[];
       $("product-image-gallery").value="";$("product-image-camera").value="";renderProductImagePreview();
@@ -610,13 +612,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     const target=$(prefix+"-translations");if(!target)return;
     const isProduct=prefix.startsWith("product-");
     const options=languageMeta.map(([code,label])=>'<option value="'+code+'">'+safe(label)+' ( '+code+' )</option>').join("");
-    const fields=languageMeta.map(([code,label])=>'<label data-language-panel="'+code+'" '+(!isProduct&&code!=="en"?'hidden':'')+' >'+safe(label)+(code==="en"?' *':'')+(kind==="textarea"?'<textarea id="'+prefix+'-'+code+'" rows="2" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'></textarea>':'<input id="'+prefix+'-'+code+'" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'>')+'</label>').join("");
-    if(isProduct){target.innerHTML=fields;return;}
+    const fields=languageMeta.map(([code,label])=>'<label data-language-panel="'+code+'" '+(code!=="en"?'hidden':'')+' >'+safe(label)+(code==="en"?' *':'')+(kind==="textarea"?'<textarea id="'+prefix+'-'+code+'" rows="3" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'></textarea>':'<input id="'+prefix+'-'+code+'" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'>')+'</label>').join("");
     target.innerHTML='<div class="translation-toolbar"><label>Choose language<select data-translation-picker="'+prefix+'">'+options+'</select></label></div>'+fields;
     const picker=target.querySelector("[data-translation-picker]");picker.addEventListener("change",()=>target.querySelectorAll("[data-language-panel]").forEach(panel=>{panel.hidden=panel.dataset.languagePanel!==picker.value;}));
   }
   function readTranslations(prefix){return Object.fromEntries(languageMeta.map(([code])=>[code,$(prefix+"-"+code)?.value.trim()||""]));}
   function fillTranslations(prefix,values){languageMeta.forEach(([code])=>{const el=$(prefix+"-"+code);if(el)el.value=values?.[code]||"";});}
+  buildTranslationFields("product-title","input",80);
+  buildTranslationFields("product-description","textarea",1200);
   buildTranslationFields("project-title","input",80);
   buildTranslationFields("project-description","textarea",300);
 
