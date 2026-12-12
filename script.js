@@ -42,16 +42,20 @@ document.addEventListener("DOMContentLoaded", async () => {
   function setStatus(v){$("form-status").textContent=v||"";}
   const localizedBrand={fa:"کاتانا",en:"KATANA",ja:"カタナ",ko:"카타나",ar:"كاتانا",hi:"कटाना",es:"KATANA",fr:"KATANA",ru:"КАТАНА",sv:"KATANA",zh:"KATANA",de:"KATANA",he:"קטאנה"};
   function setLanguage(lang){
-    language=pageText[lang]?lang:"en";localStorage.setItem("katana_language",language);
+    const supported=Object.prototype.hasOwnProperty.call(localizedBrand,lang);
+    language=supported?lang:"en";
+    const page=pageText[language]||pageText.en;
+    localStorage.setItem("katana_language",language);
     if(typeof translateSettings==="function")translateSettings();
     document.documentElement.lang=language;document.documentElement.dir=(language==="fa"||language==="ar"||language==="he")?"rtl":"ltr";
     const localizedLogo=$("localized-brand");if(localizedLogo){localizedLogo.textContent=localizedBrand[language]||"KATANA";localizedLogo.lang=language;localizedLogo.dir=(language==="fa"||language==="ar"||language==="he")?"rtl":"ltr";}
-    document.title=pageText[language].pageTitle;document.querySelector('meta[name="description"]').setAttribute("content",pageText[language].metaDescription);
-    document.querySelectorAll("[data-page-i18n]").forEach(el=>{const key=el.dataset.pageI18n;const value=pageText[language][key];if(typeof value==="string")el.textContent=value;});
-    document.querySelector("nav").setAttribute("aria-label",language==="fa"?"ناوبری اصلی":language==="ja"?"メインナビゲーション":"Main navigation");
+    document.title=page.pageTitle;const description=document.querySelector('meta[name="description"]');if(description)description.setAttribute("content",page.metaDescription);
+    document.querySelectorAll("[data-page-i18n]").forEach(el=>{const key=el.dataset.pageI18n;const value=page[key];if(typeof value==="string")el.textContent=value;});
+    const nav=document.querySelector("nav");if(nav)nav.setAttribute("aria-label",language==="fa"?"ناوبری اصلی":language==="ja"?"メインナビゲーション":"Main navigation");
     const languageSelect=$("site-language");if(languageSelect)languageSelect.value=language;
-    settingsTrigger.setAttribute("aria-label",language==="fa"?"باز کردن تنظیمات سایت":language==="ja"?"サイト設定を開く":"Open site settings");
-    $("portfolio-filter").options[0].textContent=pageText[language].filterAll;render();if(typeof applySiteSettings==="function")applySiteSettings();
+    if(settingsTrigger)settingsTrigger.setAttribute("aria-label",language==="fa"?"باز کردن تنظیمات سایت":language==="ja"?"サイト設定を開く":"Open site settings");
+    const portfolioFilter=$("portfolio-filter");if(portfolioFilter&&portfolioFilter.options.length)portfolioFilter.options[0].textContent=page.filterAll||pageText.en.filterAll;
+    render();if(typeof applySiteSettings==="function")applySiteSettings();
   }
 
   const settingText={
