@@ -552,3 +552,16 @@ html[lang="en"] .footer-profile-copy h2 {
 .portfolio-category-manager-grid .wide{grid-column:1/-1}
 .portfolio-category-manager-grid .settings-toggle{flex-direction:row;align-items:center}
 @media(max-width:600px){.portfolio-controls{align-items:stretch}.portfolio-sort{flex:1 1 100%}.portfolio-controls>p{margin-left:0}.project{min-height:300px}.project-copy{padding:22px}.project-detail-gallery{grid-template-columns:1fr}.portfolio-category-manager-grid{grid-template-columns:1fr}.portfolio-category-manager-grid .wide{grid-column:auto}.project-detail-modal{padding:20px 15px}}
+
+/* Compact dropdown-first admin settings and focused multilingual editors. */
+.admin-navigation{display:grid;grid-template-columns:1fr;gap:12px;padding:18px;border:1px solid #393939;background:#141414;margin-bottom:20px}
+.admin-navigation>label,.admin-subnavigation>label,.translation-toolbar label{display:flex;flex-direction:column;gap:7px;color:#ccc;font-size:12px}
+.admin-navigation select,.admin-subnavigation select,.translation-toolbar select{width:100%;min-width:0;background:#090909;color:#f5f5f5;border:1px solid #555;border-radius:7px;padding:12px;font-size:13px;min-height:44px}
+.admin-subnavigation{grid-template-columns:1fr;margin:14px 0 20px}
+.translation-toolbar{grid-column:1/-1;width:100%;padding:12px;background:#141414;border:1px solid #383838;margin:4px 0 10px}
+.translation-toolbar label{max-width:420px}
+[data-language-panel][hidden]{display:none!important}
+#site-address-translations{display:grid;grid-template-columns:1fr;gap:12px}
+#site-address-translations>.translation-toolbar{grid-column:1/-1}
+.font-language-tools{grid-template-columns:1fr}
+@media(max-width:600px){.admin-navigation,.admin-subnavigation{grid-template-columns:1fr}.translation-toolbar label{max-width:none}}
