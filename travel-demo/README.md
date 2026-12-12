@@ -1,26 +1,28 @@
-# Roam & Root — Travel Website Demo
+# Roam & Root — Travela-inspired travel agency demo
 
-A responsive five-page travel blog / agency concept built as a separate subfolder inside the KATANA Studio repository.
+A separate five-page travel agency website concept inside the KATANA Studio repository. The KATANA website files are not changed by this demo.
 
 ## Pages
-- Home
-- Destinations (with category filters)
-- Experiences
-- Journal
-- Our story / Contact
+- Home — large destination hero, trip search, popular destinations, travel styles, testimonials and newsletter
+- Destinations — filterable destination gallery
+- Experiences — adventure, food, culture and relaxation
+- Travel guide — editorial travel stories
+- Contact / About — brand story and enquiry form
 
-## Features
-- Mobile-first responsive layout
-- Shared navigation and footer
+## Visitor interactions
+- Responsive mobile navigation
 - Destination category filters
-- Demo enquiry and newsletter forms (front-end only)
-- Browser-local preview editor for the home headline and intro (not a production CMS)
-- Accessible labels and reduced dependency footprint
+- Trip search form with destination, travel style and date
+- Enquiry and newsletter form feedback (front-end demo only)
 
-## Implementation
-Static HTML, CSS and vanilla JavaScript. No framework or build step required.
+## Technology
+Static HTML, CSS and vanilla JavaScript. No build step or external JavaScript framework is required. Images are loaded from Unsplash and fonts from Google Fonts.
 
-## Notes
-Replace demo copy, placeholder email, images and brand assets with client-provided materials before production. Connect forms to a real email/CRM/booking service. The preview editor saves only in the current browser using localStorage; it is not a secure multi-user admin panel.
+## Important demo limitations
+The search currently displays a summary only; it does not query live availability or prices. Contact and newsletter forms do not send messages. A real project would connect these to an email service, CRM or booking provider. There is no secure CMS/admin dashboard in this prototype.
 
-Design direction was informed by broad travel editorial patterns: image-led storytelling, clear destination discovery, simple enquiry paths and mobile-first navigation. No third-party website template or brand assets were copied.
+## Deployment
+The included GitHub Actions workflow publishes only this `travel-demo/` folder to GitHub Pages. In the repository settings, open **Settings → Pages** and select **GitHub Actions** as the build and deployment source. Then push a change to `travel-demo/` (or manually run the workflow). GitHub Pages must be enabled for the repository.
+
+## Customization before client handoff
+Replace the demo brand, destination content, email, social links and stock images with the client's approved details. Confirm the final page list, languages, booking workflow, currencies and content-management needs before production.
