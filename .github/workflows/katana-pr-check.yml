@@ -77,6 +77,17 @@ jobs:
           admin=Path('admin.html').read_text()
           assert 'loginForm' in admin and 'signInWithPassword' in admin
           assert 'supabase-config.js' in admin and 'uploadImageFile' in admin
+          admin_locales=('fa','en','ja','ko','ar','hi','es','fr','ru','sv','zh','de','he')
+          assert 'id="adminLanguage"' in admin and 'function applyAdminLanguage' in admin
+          for lang in admin_locales:
+              assert "['"+lang+"'," in admin, f'Missing admin translation editor locale: {lang}'
+              assert lang+':{admin:' in admin, f'Missing admin UI locale dictionary: {lang}'
+          for field in ('titleTranslations','descriptionTranslations','categoryTranslations','contentTitleTranslations','contentBodyTranslations'):
+              assert 'id="'+field+'"' in admin, f'Missing 13-language editor: {field}'
+          assert "title:readTranslations('title')" in admin and "description:readTranslations('description')" in admin
+          assert "title:readTranslations('ct')" in admin and "body:readTranslations('cb')" in admin
+          assert "fillTranslations('title',t)" in admin and "fillTranslations('ct',t)" in admin
+          assert not any(old in admin for old in ('titleFa','titleEn','titleJa','descFa','descEn','descJa','ctFa','ctEn','ctJa','cbFa','cbEn','cbJa')), 'Legacy three-language-only fields remain'
           deploy=Path('.github/workflows/deploy-pages.yml').read_text()
           assert 'admin.html' in deploy and 'supabase-config.js' in deploy
           assert 'cp index.html admin.html supabase-config.js' in deploy
