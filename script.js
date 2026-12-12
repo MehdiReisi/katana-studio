@@ -540,7 +540,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     target.innerHTML=existing+pending||'<p class="form-note">No images selected.</p>';
   }
   function resetProductForm(){
-    $("product-form").reset();$("product-id").value="";$("product-status").value="draft";$("product-status-message").textContent="";
+    $("product-form").reset();$("product-id").value="";$("product-status-message").textContent="";
     existingProductImages=[];selectedProductImageFiles=[];$("product-image-gallery").value="";$("product-image-camera").value="";renderProductImagePreview();renderProductCategoryOptions();
   }
   function addProductImageFiles(fileList){
@@ -559,7 +559,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("product-form").addEventListener("submit",async e=>{
     e.preventDefault();const b=document.querySelector('#product-form [type="submit"]');b.disabled=true;$("product-status-message").textContent="Saving product…";
     try{
-      const titleEn=$("product-title-en").value.trim();if(!titleEn)throw new Error("Enter the English product title.");
       const categoryKey=$("product-category").value;if(!categoryKey)throw new Error("Choose a product category.");
       const categoryOption=productCategoryOptions.find(([key])=>key===categoryKey);
       const category=Object.fromEntries(languageMeta.map(([code])=>[code,categoryOption[1][code]||categoryOption[1].en]));
@@ -577,8 +576,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         if(upload.error)throw upload.error;
         images.push(client.storage.from("katana-products").getPublicUrl(path).data.publicUrl);
       }
-      const payload={slug:slugify(titleEn),title:readTranslations("product-title"),description:readTranslations("product-description"),category,price,currency,images,is_featured:$("product-featured").checked,status:$("product-status").value,updated_at:new Date().toISOString()};
       const id=$("product-id").value;
+      const payload={category,price,currency,images,updated_at:new Date().toISOString()};
+      if(!id){
+        payload.slug="product-"+crypto.randomUUID();
+        payload.title=Object.fromEntries(languageMeta.map(([code])=>[code,categoryOption[1][code]||categoryOption[1].en]));
+        payload.description=Object.fromEntries(languageMeta.map(([code])=>[code,""]));
+        payload.is_featured=false;payload.status="published";
+      }
       const q=id?await client.from("products").update(payload).eq("id",id):await client.from("products").insert(payload);
       if(q.error)throw q.error;
       resetProductForm();await loadProducts();$("product-status-message").textContent="Product saved successfully.";
@@ -589,15 +594,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     const edit=e.target.closest("[data-product-edit]"),del=e.target.closest("[data-product-delete]");
     if(edit){
       const p=productRows.find(x=>x.id===edit.dataset.productEdit);if(!p)return;
-      $("product-id").value=p.id;fillTranslations("product-title",p.title);fillTranslations("product-description",p.description);
+      $("product-id").value=p.id;
       const categoryValue=p.category?.en||"";
       const match=productCategoryOptions.find(([key,labels])=>key===categoryValue||Object.values(labels).some(label=>String(label).toLowerCase()===String(categoryValue).toLowerCase()));
       $("product-category").value=match?.[0]||"other";
       $("product-price").value=p.price!==null&&p.price!==undefined?String(p.price)+" "+(p.currency||"USD"):"";
       existingProductImages=Array.isArray(p.images)?[...p.images]:[];selectedProductImageFiles=[];
       $("product-image-gallery").value="";$("product-image-camera").value="";renderProductImagePreview();
-      $("product-featured").checked=!!p.is_featured;$("product-status").value=p.status||"draft";
-      $("product-status-message").textContent="Editing: "+(p.title?.en||"product");$("product-title-en").focus();
+      $("product-status-message").textContent="Editing: "+(p.title?.[language]||p.title?.en||"product");
     }
     if(del){
       const p=productRows.find(x=>x.id===del.dataset.productDelete);if(!p||!confirm('Delete "'+(p.title?.en||"product")+'"?'))return;
@@ -616,8 +620,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   function readTranslations(prefix){return Object.fromEntries(languageMeta.map(([code])=>[code,$(prefix+"-"+code)?.value.trim()||""]));}
   function fillTranslations(prefix,values){languageMeta.forEach(([code])=>{const el=$(prefix+"-"+code);if(el)el.value=values?.[code]||"";});}
-  ["project-title","product-title"].forEach(prefix=>buildTranslationFields(prefix,"input",prefix==="project-title"?80:100));
-  ["project-description","product-description"].forEach(prefix=>buildTranslationFields(prefix,"textarea",prefix==="project-description"?300:1000));
+  buildTranslationFields("project-title","input",80);
+  buildTranslationFields("project-description","textarea",300);
 
   function buildContentEditor(){
     const keySelect=$("content-key"),wrap=$("content-translations");
