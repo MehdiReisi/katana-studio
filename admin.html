@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101010"><title>KATANA | Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--panel:#151515;--line:#292929;--muted:#999;--red:#c62828;--white:#f4f4f4}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Vazirmatn,sans-serif}.wrap{max-width:1120px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:10px 0 20px}.brand{font-size:24px;font-weight:800;letter-spacing:3px;direction:ltr}.brand span{color:var(--red)}.muted,p,small{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:20px}.login{max-width:420px;margin:9vh auto}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#101010;border:1px solid var(--line);border-radius:10px;padding:16px}.stat strong{display:block;font-size:26px;margin-top:6px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.btn,.tab{border:1px solid var(--line);border-radius:8px;padding:10px 15px;font:inherit;cursor:pointer}.btn{background:var(--red);color:white;border-color:var(--red)}.btn.secondary,.tab{background:#242424;color:#eee}.tab.active{border-color:var(--red)}.field{display:block;margin:12px 0}.field span{display:block;font-size:13px;margin-bottom:6px;color:#ccc}input,textarea,select{width:100%;padding:11px;background:#0d0d0d;color:white;border:1px solid #393939;border-radius:8px;font:inherit}textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.check{display:flex;align-items:center;gap:8px;margin:14px 0}.check input{width:auto}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{min-height:22px;font-size:13px;color:#bbb;margin-top:10px}.hidden{display:none!important}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:right;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{color:#aaa}td .btn{padding:6px 10px;font-size:12px}.notice{border-right:3px solid var(--red);padding:10px 13px;background:#1b1515;color:#ccc;line-height:1.9;font-size:13px;margin-top:15px}.dynamic-contact-details{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}.dynamic-contact-item{display:inline-flex;padding:9px 12px;border:1px solid #393939;border-radius:4px;color:#ddd;font-size:12px;overflow-wrap:anywhere}.dynamic-contact-item:hover{border-color:var(--red)}.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}@media(max-width:650px){.wrap{padding:14px}.grid,.formgrid{grid-template-columns:1fr}.panel{padding:15px}.top{align-items:flex-start}}
+.category-lists{display:grid;gap:14px}.admin-category{border:1px solid var(--line);border-radius:10px;padding:14px;background:#101010}.admin-category-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.admin-category-head h3{font-size:15px;margin:0}.admin-project-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.admin-project-row strong,.admin-project-row small{display:block}.admin-project-row small{font-size:11px;margin-top:4px}.admin-project-row .actions{margin:0}.admin-project-row .btn{font-size:12px;padding:7px 10px}@media(max-width:650px){.admin-category-head,.admin-project-row{align-items:flex-start;flex-direction:column}.admin-category-head .btn,.admin-project-row .actions{width:100%}.admin-project-row .actions .btn{flex:1}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand">KATA<span>NA</span></div><div class="muted">پنل مدیریت اختصاصی</div></header>
+<section id="loginBox" class="panel login"><h2>ورود مدیر</h2><p>با حساب مدیریتی Supabase وارد شوید.</p><form id="loginForm"><label class="field"><span>ایمیل</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>رمز عبور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="btn" id="loginBtn">ورود</button><div class="status" id="loginStatus"></div></form></section>
+<main id="app" class="hidden"><section class="panel"><div class="headrow"><div><h1>داشبورد KATANA</h1><p id="who"></p></div><button class="btn secondary" id="logout">خروج</button></div><div class="grid"><div class="stat"><small>نمونه‌کارها</small><strong id="pc">—</strong></div><div class="stat"><small>محصولات</small><strong id="prc">—</strong></div><div class="stat"><small>اتصال دیتابیس</small><strong id="conn">متصل</strong></div></div></section>
+<nav class="tabs"><button class="tab active" data-tab="portfolio">نمونه‌کارها</button><button class="tab" data-tab="products">محصولات</button><button class="tab" data-tab="content">محتوای سه‌زبانه</button><button class="tab" data-tab="settings">ظاهر و اطلاعات تماس</button><button class="tab" data-tab="profile">حساب مدیر</button></nav>
+<section id="crud" class="panel"><div class="headrow"><div><h2 id="heading">مدیریت نمونه‌کارها</h2><p id="subheading">افزودن، ویرایش و حذف اطلاعات</p></div><button class="btn" id="newBtn">+ محصول جدید</button></div>
+<form id="itemForm" class="hidden"><input type="hidden" id="itemId"><div class="formgrid">
+<label class="field"><span>عنوان فارسی</span><input id="titleFa"></label><label class="field"><span>عنوان انگلیسی</span><input id="titleEn"></label>
+<label class="field"><span>عنوان ژاپنی</span><input id="titleJa"></label><label class="field"><span>شناسه (slug) انگلیسی</span><input id="slug" required></label>
+<label class="field" id="categoryPresetField"><span>دسته‌بندی نمونه‌کار</span><select id="categoryPreset"><option value="logo">لوگو / Logo</option><option value="brand-identity">هویت بصری / Brand Identity</option><option value="web-design">طراحی وب‌سایت / Web Design</option><option value="banner">بنر / Banner</option><option value="packaging">بسته‌بندی / Packaging</option><option value="other">سایر / Other</option></select></label>
+<label class="field hidden" id="customCatFaField"><span>دسته‌بندی فارسی</span><input id="catFa"></label><label class="field hidden" id="customCatEnField"><span>دسته‌بندی انگلیسی</span><input id="catEn"></label><label class="field hidden" id="customCatJaField"><span>دسته‌بندی ژاپنی</span><input id="catJa"></label><label class="field"><span>وضعیت</span><select id="status"><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option></select></label>
+<label class="field"><span>تصویر اصلی (URL)</span><input id="cover" type="url" placeholder="https://..."></label><label class="field"><span>یا انتخاب تصویر اصلی از گوشی (حداکثر ۵ مگابایت)</span><input id="coverFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label class="field"><span>آدرس تصاویر (هر خط یک URL)</span><textarea id="images"></textarea></label><label class="field"><span>افزودن تصاویر گالری از گوشی (حداکثر ۵ مگابایت برای هر تصویر)</span><input id="galleryFiles" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label>
+<label class="field"><span>توضیحات فارسی</span><textarea id="descFa"></textarea></label><label class="field"><span>توضیحات انگلیسی</span><textarea id="descEn"></textarea></label>
+<label class="field"><span>توضیحات ژاپنی</span><textarea id="descJa"></textarea></label><label class="field"><span>ترتیب نمایش</span><input id="sort" type="number" value="0"></label>
+<div id="productFields" class="hidden"><label class="field"><span>قیمت</span><input id="price" type="number" step="0.01" min="0"></label><label class="field"><span>واحد پول</span><input id="currency" placeholder="USD"></label></div>
+</div><label class="check"><input id="featured" type="checkbox"> نمایش به‌عنوان مورد ویژه</label><div class="actions"><button class="btn" type="submit" id="saveBtn">ذخیره</button><button class="btn secondary" type="button" id="cancelBtn">انصراف</button></div><div class="status" id="formStatus"></div></form>
+<div id="categoryLists" class="category-lists"><p class="muted">در حال بارگذاری دسته‌بندی‌ها…</p></div><div class="tablewrap hidden" id="tableWrap"><table><thead><tr><th>عنوان</th><th>شناسه</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="rows"></tbody></table></div><div class="status" id="listStatus"></div>
+<div id="otherPanel" class="notice hidden">بخش مدیریت محتوای سه‌زبانه، پروفایل و تنظیمات ظاهری پس از تطبیق ستون‌های دقیق جدول‌های profiles، site_content و site_settings فعال می‌شود. جداول portfolio و products اکنون به ساختار تأییدشده‌ی دیتابیس متصل هستند.</div>
+</section>
+<section id="contentPanel" class="panel hidden"><div class="headrow"><div><h2>مدیریت محتوای سایت</h2><p>متن‌های فارسی، انگلیسی و ژاپنی</p></div><button class="btn" id="newContent">+ بخش جدید</button></div>
+<form id="contentForm" class="hidden"><input type="hidden" id="contentId"><div class="formgrid"><label class="field"><span>کلید محتوا (content_key)</span><input id="contentKey" required></label><label class="field"><span>وضعیت</span><select id="contentStatus"><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option></select></label>
+<label class="field"><span>عنوان فارسی</span><input id="ctFa"></label><label class="field"><span>عنوان انگلیسی</span><input id="ctEn"></label><label class="field"><span>عنوان ژاپنی</span><input id="ctJa"></label><label class="field"><span>ترتیب نمایش</span><input id="contentSort" type="number" value="0"></label>
+<label class="field"><span>متن فارسی</span><textarea id="cbFa"></textarea></label><label class="field"><span>متن انگلیسی</span><textarea id="cbEn"></textarea></label><label class="field"><span>متن ژاپنی</span><textarea id="cbJa"></textarea></label></div><div class="actions"><button class="btn" id="saveContent">ذخیره</button><button class="btn secondary" type="button" id="cancelContent">انصراف</button></div><div class="status" id="contentStatusMsg"></div></form>
+<div class="tablewrap"><table><thead><tr><th>کلید</th><th>عنوان</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="contentRows"></tbody></table></div><div class="status" id="contentListMsg"></div></section>
+<section id="settingsPanel" class="panel hidden"><h2>ظاهر سایت و اطلاعات تماس</h2><p>تغییرات این بخش در جدول site_settings ذخیره می‌شود و در سایت عمومی خوانده خواهد شد.</p>
+<h3>پس‌زمینه و ظاهر</h3>
+<label class="field"><span>آدرس تصویر پس‌زمینه</span><input id="backgroundUrl" type="url" placeholder="https://..."></label><label class="field"><span>یا تصویر پس‌زمینه را از گوشی انتخاب کن (حداکثر ۵ مگابایت)</span><input id="backgroundFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label class="field"><span>زبان پیش‌فرض سایت</span><select id="defaultLanguage"><option value="fa">فارسی</option><option value="en">English</option><option value="ja">日本語</option></select></label>
+<label class="field"><span>میزان تیرگی روی تصویر (۰ تا ۰٫۹۲)</span><input id="overlayOpacity" type="number" min="0" max="0.92" step="0.01" value="0.68"></label>
+<h3>راه‌های ارتباطی</h3>
+<div class="formgrid">
+<label class="field"><span>ایمیل</span><input id="contactEmail" type="email" placeholder="name@example.com"></label>
+<label class="field"><span>شماره تلفن اول</span><input id="phone1" type="tel"></label>
+<label class="field"><span>شماره تلفن دوم</span><input id="phone2" type="tel"></label>
+<label class="field"><span>شماره تلفن سوم</span><input id="phone3" type="tel"></label>
+<label class="field"><span>آدرس نوشتاری (اختیاری)</span><input id="textAddress"></label>
+<label class="field"><span>اینستاگرام (لینک کامل)</span><input id="socialInstagram" type="url"></label>
+<label class="field"><span>واتساپ (لینک کامل)</span><input id="socialWhatsapp" type="url"></label>
+<label class="field"><span>ایتا (لینک کامل)</span><input id="socialEitaa" type="url"></label>
+<label class="field"><span>روبیکا (لینک کامل)</span><input id="socialRubika" type="url"></label>
+<label class="field"><span>توییتر / X (لینک کامل)</span><input id="socialX" type="url"></label>
+<label class="field"><span>فیسبوک (لینک کامل)</span><input id="socialFacebook" type="url"></label>
+<label class="field"><span>تلگرام (لینک کامل)</span><input id="socialTelegram" type="url"></label>
+</div>
+<div class="actions"><button class="btn" id="saveSettings">ذخیره تنظیمات</button><button class="btn secondary" id="reloadSettings" type="button">بارگذاری مجدد</button></div><div class="status" id="settingsMsg"></div>
+<details class="notice"><summary>تنظیمات پیشرفته (JSON)</summary><label class="field"><span>ساختار کامل تنظیمات</span><textarea id="settingsJson" readonly style="min-height:220px;direction:ltr;text-align:left;font-family:monospace"></textarea><small>این بخش فقط برای مشاهده ساختار است؛ تغییرات را از فیلدهای بالا ذخیره کنید.</small></label></details>
+</section>
+<section id="profilePanel" class="panel hidden"><h2>حساب مدیر</h2><p id="profileInfo">اطلاعات حساب در حال دریافت…</p><form id="profileForm"><label class="field"><span>نام نمایشی مدیر</span><input id="profileDisplayName" maxlength="80" placeholder="نام نمایشی"></label><label class="field"><span>ایمیل ورود (غیرقابل تغییر از این بخش)</span><input id="profileEmail" type="email" readonly></label><div class="actions"><button class="btn" id="saveProfile" type="submit">ذخیره نام نمایشی</button></div><div class="status" id="profileStatus"></div></form></section>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+(()=>{const $=id=>document.getElementById(id);const cfg=window.KATANA_CONFIG;if(!window.supabase||!cfg?.supabaseUrl||!cfg?.supabasePublishableKey){$('loginStatus').textContent='پیکربندی Supabase در دسترس نیست.';return}const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);let table='portfolio',records=[],activeUser=null,contentRecords=[];
+const tables={portfolio:{title:'مدیریت نمونه‌کارها',sub:'هر دسته‌بندی بخش مستقل افزودن، ویرایش و حذف دارد.',hasPrice:false},products:{title:'مدیریت محصولات',sub:'محصولات و خدمات قابل نمایش',hasPrice:true}};
+const portfolioCategories=[{key:'logo',fa:'لوگو',en:'Logo',ja:'ロゴ'},{key:'brand-identity',fa:'هویت بصری',en:'Brand Identity',ja:'ブランドアイデンティティ'},{key:'web-design',fa:'طراحی وب‌سایت',en:'Web Design',ja:'ウェブデザイン'},{key:'banner',fa:'بنر',en:'Banner',ja:'バナー'},{key:'packaging',fa:'بسته‌بندی',en:'Packaging',ja:'パッケージ'},{key:'other',fa:'سایر',en:'Other',ja:'その他'}];
+const categoryKey=value=>{const v=String(value||'').trim().toLowerCase();const found=portfolioCategories.find(c=>[c.key,c.fa.toLowerCase(),c.en.toLowerCase(),c.ja.toLowerCase()].includes(v));return found?found.key:'other'};
+const categoryByKey=key=>portfolioCategories.find(c=>c.key===key)||portfolioCategories[5];
+function setCategoryFields(key){const c=categoryByKey(key);$('categoryPreset').value=c.key;$('catFa').value=c.fa;$('catEn').value=c.en;$('catJa').value=c.ja}
+const msg=(id,t)=>$(id).textContent=t;
+const obj=(fa,en,ja)=>({fa:fa||'',en:en||'',ja:ja||''});
+const parse=(v)=>{if(v&&typeof v==='object')return v;try{return JSON.parse(v||'{}')}catch{return {fa:String(v||'')}}};
+function current(){return tables[table]}
+async function counts(){for(const [t,id] of [['portfolio','pc'],['products','prc']]){const {count,error}=await db.from(t).select('*',{count:'exact',head:true});$(id).textContent=error?'خطا':String(count??0)}}
+function renderPortfolioCategories(){const root=$('categoryLists');root.innerHTML='';portfolioCategories.forEach(category=>{const group=records.filter(r=>{const c=parse(r.category);return categoryKey(c.en||c.fa||c.ja)===category.key});const section=document.createElement('section');section.className='admin-category';const head=document.createElement('div');head.className='admin-category-head';const title=document.createElement('h3');title.textContent=category.fa+' / '+category.en+' ('+group.length+')';const add=document.createElement('button');add.className='btn';add.type='button';add.textContent='+ افزودن نمونه‌کار';add.onclick=()=>openForm(category.key);head.append(title,add);section.appendChild(head);if(!group.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='هنوز نمونه‌کاری در این دسته ثبت نشده است.';section.appendChild(empty)}group.forEach(r=>{const row=document.createElement('div');row.className='admin-project-row';const info=document.createElement('div');const t=parse(r.title);const name=document.createElement('strong');name.textContent=t.fa||t.en||r.slug;const meta=document.createElement('small');meta.textContent=(r.slug||'')+' · '+(r.status||'');info.append(name,meta);const actions=document.createElement('div');actions.className='actions';const edit=document.createElement('button');edit.className='btn secondary';edit.type='button';edit.textContent='ویرایش';edit.onclick=()=>editItem(r);const del=document.createElement('button');del.className='btn';del.type='button';del.textContent='حذف';del.onclick=()=>deleteItem(r);actions.append(edit,del);row.append(info,actions);section.appendChild(row)});root.appendChild(section)})}
+async function load(){msg('listStatus','در حال دریافت اطلاعات…');$('rows').innerHTML='';const {data,error}=await db.from(table).select('*').order('sort_order',{ascending:true});if(error){$('rows').innerHTML='<tr><td colspan="4">دریافت اطلاعات ناموفق بود.</td></tr>';msg('listStatus',error.message);return}records=data||[];if(table==='portfolio'){$('categoryLists').classList.remove('hidden');$('tableWrap').classList.add('hidden');$('newBtn').classList.add('hidden');$('categoryPresetField').classList.remove('hidden');['customCatFaField','customCatEnField','customCatJaField'].forEach(id=>$(id).classList.add('hidden'));renderPortfolioCategories()}else{$('categoryLists').classList.add('hidden');$('tableWrap').classList.remove('hidden');$('newBtn').classList.remove('hidden');$('categoryPresetField').classList.add('hidden');['customCatFaField','customCatEnField','customCatJaField'].forEach(id=>$(id).classList.remove('hidden'));if(!records.length)$('rows').innerHTML='<tr><td colspan="4">هنوز موردی ثبت نشده است.</td></tr>';records.forEach(r=>{const title=parse(r.title);const tr=document.createElement('tr');const td1=document.createElement('td');td1.textContent=title.fa||title.en||r.slug;const td2=document.createElement('td');td2.textContent=r.slug;const td3=document.createElement('td');td3.textContent=r.status;const td4=document.createElement('td');const edit=document.createElement('button');edit.className='btn secondary';edit.textContent='ویرایش';edit.onclick=()=>editItem(r);const del=document.createElement('button');del.className='btn';del.textContent='حذف';del.onclick=()=>deleteItem(r);td4.append(edit,del);tr.append(td1,td2,td3,td4);$('rows').append(tr)})}msg('listStatus','تعداد: '+records.length);await counts()}
+function resetForm(){ $('itemForm').reset();$('itemId').value='';$('sort').value='0';if(table==='portfolio')setCategoryFields('logo');msg('formStatus','');$('itemForm').classList.add('hidden')}
+function openForm(categoryKeyValue){resetForm();$('itemForm').classList.remove('hidden');$('productFields').classList.toggle('hidden',!current().hasPrice);if(table==='portfolio')setCategoryFields(categoryKeyValue||'logo')}
+function editItem(r){openForm();$('itemId').value=r.id;const t=parse(r.title),d=parse(r.description),c=parse(r.category);$('titleFa').value=t.fa||'';$('titleEn').value=t.en||'';$('titleJa').value=t.ja||'';$('descFa').value=d.fa||'';$('descEn').value=d.en||'';$('descJa').value=d.ja||'';$('catFa').value=c.fa||'';$('catEn').value=c.en||'';$('catJa').value=c.ja||'';$('categoryPreset').value=categoryKey(c.en||c.fa||c.ja);$('slug').value=r.slug||'';$('cover').value=r.cover_image||'';$('images').value=Array.isArray(r.images)?r.images.join('\n'):'';$('status').value=r.status||'draft';$('sort').value=r.sort_order??0;$('featured').checked=!!r.is_featured;if(current().hasPrice){$('price').value=r.price??'';$('currency').value=r.currency||'USD'}}
+async function uploadImageFile(file,folder){
+  if(!file) return "";
+  const allowed=['image/jpeg','image/png','image/webp','image/gif'];
+  if(!allowed.includes(file.type)) throw new Error('فرمت تصویر باید JPG، PNG، WEBP یا GIF باشد.');
+  if(file.size>5*1024*1024) throw new Error('حجم هر تصویر باید حداکثر ۵ مگابایت باشد.');
+  const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'image';
+  const path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'-'+safeName;
+  const {error}=await db.storage.from('katana-portfolio').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+  if(error) throw error;
+  const {data}=db.storage.from('katana-portfolio').getPublicUrl(path);
+  if(!data||!data.publicUrl) throw new Error('لینک عمومی تصویر ساخته نشد.');
+  return data.publicUrl;
+}
+function payload(){const p={slug:$('slug').value.trim(),title:obj($('titleFa').value,$('titleEn').value,$('titleJa').value),description:obj($('descFa').value,$('descEn').value,$('descJa').value),category:obj($('catFa').value,$('catEn').value,$('catJa').value),images:$('images').value.split('\n').map(x=>x.trim()).filter(Boolean),is_featured:$('featured').checked,status:$('status').value,sort_order:Number($('sort').value)||0,updated_at:new Date().toISOString()};if(!current().hasPrice){p.cover_image=$('cover').value.trim()||null}if(current().hasPrice){const coverUrl=$('cover').value.trim();if(coverUrl)p.images=[coverUrl,...p.images];p.price=$('price').value===''?null:Number($('price').value);p.currency=$('currency').value.trim()||null}return p}
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;msg('loginStatus','در حال ورود…');const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){msg('loginStatus',error.message);return}show(data.user)};
+async function show(user){const {data:prof,error:pe}=await db.from('profiles').select('display_name,role').eq('id',user.id).maybeSingle();if(pe){msg('loginStatus','بررسی نقش مدیر ممکن نشد: '+pe.message);await db.auth.signOut();return}if(!prof||String(prof.role).toLowerCase()!=='admin'){msg('loginStatus','این حساب نقش مدیر ندارد. دسترسی پنل داده نشد.');await db.auth.signOut();return}activeUser=user;$('profileDisplayName').value=prof.display_name||'';$('profileEmail').value=user.email||'';$('loginBox').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent='مدیر: '+(prof.display_name||user.email);load()}
+$('logout').onclick=async()=>{await db.auth.signOut();$('app').classList.add('hidden');$('loginBox').classList.remove('hidden');$('password').value=''};
+$('profileForm').onsubmit=async e=>{e.preventDefault();const displayName=$('profileDisplayName').value.trim();if(!displayName){msg('profileStatus','نام نمایشی را وارد کنید.');return}if(!activeUser){msg('profileStatus','ابتدا وارد حساب مدیر شوید.');return}$('saveProfile').disabled=true;msg('profileStatus','در حال ذخیره…');const {data,error}=await db.from('profiles').update({display_name:displayName,updated_at:new Date().toISOString()}).eq('id',activeUser.id).select('id,display_name').maybeSingle();$('saveProfile').disabled=false;if(error){msg('profileStatus','خطا در ذخیره: '+error.message);return}if(!data){msg('profileStatus','تغییری ذخیره نشد؛ دسترسی مدیر را بررسی کنید.');return}$('who').textContent='مدیر: '+displayName;msg('profileInfo','حساب مدیر فعال است. نقش دسترسی: مدیر.');msg('profileStatus','نام نمایشی با موفقیت ذخیره شد.');};
+$('newBtn').onclick=()=>openForm();$('categoryPreset').onchange=()=>setCategoryFields($('categoryPreset').value);$('cancelBtn').onclick=resetForm;
+function showPanel(which){['crud','contentPanel','settingsPanel','profilePanel'].forEach(id=>$(id).classList.toggle('hidden',id!==which));}
+async function loadContent(){msg('contentListMsg','در حال دریافت…');const {data,error}=await db.from('site_content').select('*').order('sort_order',{ascending:true});if(error){msg('contentListMsg',error.message);return}contentRecords=data||[];$('contentRows').innerHTML='';contentRecords.forEach(r=>{const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=r.content_key;const b=document.createElement('td');const t=parse(r.title);b.textContent=t.fa||t.en||'—';const c=document.createElement('td');c.textContent=r.status;const d=document.createElement('td');const e=document.createElement('button');e.className='btn secondary';e.textContent='ویرایش';e.onclick=()=>editContent(r);const x=document.createElement('button');x.className='btn';x.textContent='حذف';x.onclick=()=>deleteContent(r);d.append(e,x);tr.append(a,b,c,d);$('contentRows').append(tr)});if(!contentRecords.length)$('contentRows').innerHTML='<tr><td colspan="4">هنوز محتوایی ثبت نشده است.</td></tr>';msg('contentListMsg','تعداد: '+contentRecords.length)}
+function resetContent(){$('contentForm').reset();$('contentId').value='';$('contentSort').value='0';$('contentForm').classList.add('hidden');msg('contentStatusMsg','')}
+function editContent(r){$('contentForm').classList.remove('hidden');$('contentId').value=r.id;$('contentKey').value=r.content_key;const t=parse(r.title),b=parse(r.body);$('ctFa').value=t.fa||'';$('ctEn').value=t.en||'';$('ctJa').value=t.ja||'';$('cbFa').value=b.fa||'';$('cbEn').value=b.en||'';$('cbJa').value=b.ja||'';$('contentStatus').value=r.status||'draft';$('contentSort').value=r.sort_order??0}
+$('newContent').onclick=()=>{resetContent();$('contentForm').classList.remove('hidden')};$('cancelContent').onclick=resetContent;
+$('contentForm').onsubmit=async e=>{e.preventDefault();$('saveContent').disabled=true;const p={content_key:$('contentKey').value.trim(),title:obj($('ctFa').value,$('ctEn').value,$('ctJa').value),body:obj($('cbFa').value,$('cbEn').value,$('cbJa').value),status:$('contentStatus').value,sort_order:Number($('contentSort').value)||0};const id=$('contentId').value;const {data,error}=await (id?db.from('site_content').update(p).eq('id',id):db.from('site_content').insert(p)).select('id').maybeSingle();$('saveContent').disabled=false;if(error){msg('contentStatusMsg','خطا: '+error.message);return}if(!data){msg('contentStatusMsg','هیچ ردیفی ذخیره نشد؛ دسترسی مدیر و RLS را بررسی کنید.');return}msg('contentStatusMsg','محتوا ذخیره و تأیید شد. برای نمایش عمومی، وضعیت را روی منتشرشده قرار دهید.');await loadContent()};
+async function deleteContent(r){if(!confirm('این بخش محتوا حذف شود؟'))return;const {error}=await db.from('site_content').delete().eq('id',r.id);if(error){msg('contentListMsg',error.message);return}loadContent()}
+let settingsRowId=null,settingsCache={};
+function fillSettingsForm(settings){
+  const bg=settings.background||{},profile=settings.profile||{},appearance=settings.appearance||{};
+  const contact=settings.contact||{email:profile.email||"",phones:[profile.phone1,profile.phone2,profile.phone3].filter(Boolean),address:profile.address||"",socials:{instagram:profile.instagram||"",whatsapp:profile.whatsapp||"",eitaa:profile.eitaa||"",rubika:profile.rubika||"",x:profile.twitter||"",facebook:profile.facebook||"",telegram:profile.telegram||""}};
+  const socials=contact.socials||{},phones=Array.isArray(contact.phones)?contact.phones:[];
+  $('backgroundUrl').value=bg.type==='image'?(bg.value||''):(appearance.backgroundImage||'');
+  $('defaultLanguage').value=settings.default_language||'fa';
+  $('overlayOpacity').value=Number.isFinite(Number(settings.overlayOpacity))?settings.overlayOpacity:0.68;
+  $('contactEmail').value=contact.email||'';
+  $('phone1').value=phones[0]||'';$('phone2').value=phones[1]||'';$('phone3').value=phones[2]||'';
+  $('textAddress').value=contact.address||'';
+  $('socialInstagram').value=socials.instagram||'';$('socialWhatsapp').value=socials.whatsapp||'';
+  $('socialEitaa').value=socials.eitaa||'';$('socialRubika').value=socials.rubika||'';
+  $('socialX').value=socials.x||'';$('socialFacebook').value=socials.facebook||'';$('socialTelegram').value=socials.telegram||'';
+  $('settingsJson').value=JSON.stringify(settings,null,2);
+}
+async function loadSettings(){
+  msg('settingsMsg','در حال بارگذاری تنظیمات…');
+  const {data,error}=await db.from('site_settings').select('id,settings').eq('id',true).maybeSingle();
+  if(error){settingsRowId=null;msg('settingsMsg','خطا در دریافت تنظیمات: '+error.message);return}
+  if(!data){settingsRowId=null;msg('settingsMsg','رکورد تنظیمات پیدا نشد؛ هیچ رکوردی با شناسه حدسی ساخته نمی‌شود.');return}
+  settingsRowId=data.id;settingsCache=data.settings&&typeof data.settings==='object'?data.settings:{};
+  fillSettingsForm(settingsCache);msg('settingsMsg','تنظیمات از دیتابیس بارگذاری شد.');
+}
+$('reloadSettings').onclick=loadSettings;
+$('saveSettings').onclick=async()=>{
+  if(settingsRowId!==true){msg('settingsMsg','ابتدا تنظیمات را دوباره بارگذاری کنید.');return}
+  const clean=v=>String(v||'').trim();
+  const url=clean($('backgroundUrl').value);
+  if(url&&!/^https:\/\//i.test(url)&&!url.startsWith('/')){msg('settingsMsg','آدرس پس‌زمینه باید لینک HTTPS یا مسیر داخلی سایت باشد.');return}
+  const opacity=Math.min(.92,Math.max(0,Number($('overlayOpacity').value)||0));
+  const phones=[$('phone1').value,$('phone2').value,$('phone3').value].map(clean).filter(Boolean);
+  const socials={instagram:clean($('socialInstagram').value),whatsapp:clean($('socialWhatsapp').value),eitaa:clean($('socialEitaa').value),rubika:clean($('socialRubika').value),x:clean($('socialX').value),facebook:clean($('socialFacebook').value),telegram:clean($('socialTelegram').value)};
+  const backgroundFile=$('backgroundFile').files[0];
+  let finalBackgroundUrl=url;
+  if(backgroundFile){
+    try{finalBackgroundUrl=await uploadImageFile(backgroundFile,'site/background');$('backgroundUrl').value=finalBackgroundUrl;}
+    catch(error){msg('settingsMsg','بارگذاری تصویر پس‌زمینه ناموفق بود: '+error.message);return}
+  }
+  const appearance={...(settingsCache.appearance||{})};
+  if(finalBackgroundUrl) appearance.backgroundImage=finalBackgroundUrl;
+  const next={...settingsCache,default_language:$('defaultLanguage').value,overlayOpacity:opacity,appearance,background:finalBackgroundUrl?{type:'image',value:finalBackgroundUrl}:{type:'original',value:''},contact:{...(settingsCache.contact||{}),email:clean($('contactEmail').value),phones,address:clean($('textAddress').value),socials}};
+  $('saveSettings').disabled=true;msg('settingsMsg','در حال ذخیره…');
+  const {data,error}=await db.from('site_settings').update({settings:next,updated_at:new Date().toISOString()}).eq('id',true).select('id,settings').maybeSingle();
+  $('saveSettings').disabled=false;
+  if(error){msg('settingsMsg','خطا در ذخیره: '+error.message);return}
+  if(!data){msg('settingsMsg','هیچ ردیفی ذخیره نشد؛ سیاست RLS یا دسترسی مدیر را بررسی کنید.');return}
+  settingsCache=data.settings||next;fillSettingsForm(settingsCache);msg('settingsMsg','ذخیره تأیید شد؛ سایت عمومی با بارگذاری مجدد تنظیمات جدید را دریافت می‌کند.');
+};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.tab==='portfolio'||b.dataset.tab==='products'){showPanel('crud');table=b.dataset.tab;msg('heading',current().title);msg('subheading',current().sub);resetForm();load()}else if(b.dataset.tab==='content'){showPanel('contentPanel');loadContent()}else if(b.dataset.tab==='settings'){showPanel('settingsPanel');loadSettings()}else{showPanel('profilePanel');msg('profileInfo',activeUser?activeUser.email+' — شناسه حساب: '+activeUser.id:'حسابی وارد نشده است')}});
+$('itemForm').onsubmit=async e=>{
+  e.preventDefault();
+  const title=obj($('titleFa').value,$('titleEn').value,$('titleJa').value);
+  if(!title.fa&&!title.en&&!title.ja){msg('formStatus','حداقل عنوان را به یکی از سه زبان وارد کنید.');return}
+  const slug=$('slug').value.trim();
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){msg('formStatus','شناسه باید انگلیسی و فقط شامل حروف کوچک، عدد و خط تیره باشد.');return}
+  $('saveBtn').disabled=true;msg('formStatus','در حال آماده‌سازی تصاویر و ذخیره…');
+  try{
+    const p=payload(),folder=table+'/'+slug;
+    const coverFile=$('coverFile').files[0];
+    if(coverFile){
+      const coverUrl=await uploadImageFile(coverFile,folder);
+      if(table==='portfolio') p.cover_image=coverUrl;
+      else p.images=[coverUrl,...(p.images||[])];
+    }
+    const galleryFiles=Array.from($('galleryFiles').files||[]);
+    for(const file of galleryFiles){p.images.push(await uploadImageFile(file,folder+'/gallery'));}
+    const id=$('itemId').value;
+    const q=id?db.from(table).update(p).eq('id',id):db.from(table).insert(p);
+    const {data,error}=await q.select('id').maybeSingle();
+    if(error) throw error;
+    if(!data) throw new Error('هیچ ردیفی ذخیره نشد؛ دسترسی مدیر و RLS را بررسی کنید.');
+    msg('formStatus','تصاویر بارگذاری و اطلاعات در دیتابیس ذخیره شد.');
+    resetForm();await load();
+  }catch(error){msg('formStatus','خطا: '+error.message);}
+  finally{$('saveBtn').disabled=false;}
+};
+async function deleteItem(r){if(!confirm('این مورد حذف شود؟'))return;const {error}=await db.from(table).delete().eq('id',r.id);if(error){msg('listStatus',error.message);return}await load()}
+db.auth.getSession().then(({data})=>{if(data.session)show(data.session.user)});
+})();
+</script></body></html>
