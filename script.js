@@ -281,8 +281,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   function closeProjectDetail(){const modal=$("project-detail-modal");if(modal){modal.hidden=true;document.body.classList.remove("modal-open");}}
   function render(){
     const config=portfolioCategoryConfig(),ui=portfolioUiText[language]||portfolioUiText.en;renderPortfolioTabs(config,ui);
-    $("portfolio-search").placeholder=ui.search;$("portfolio-sort").innerHTML='<option value="featured">'+safe(ui.featuredFirst)+'</option><option value="newest">'+safe(ui.newest)+'</option><option value="title">'+safe(ui.title)+'</option>';
-    const filter=activePortfolioCategory,query=($("portfolio-search")?.value||"").trim().toLocaleLowerCase(),sort=$("portfolio-sort")?.value||"featured";
+    const sortSelect=$("portfolio-sort"),selectedSort=sortSelect.value||"featured";$("portfolio-search").placeholder=ui.search;sortSelect.innerHTML='<option value="featured">'+safe(ui.featuredFirst)+'</option><option value="newest">'+safe(ui.newest)+'</option><option value="title">'+safe(ui.title)+'</option>';sortSelect.value=selectedSort;
+    const filter=activePortfolioCategory,query=($("portfolio-search")?.value||"").trim().toLocaleLowerCase(),sort=sortSelect.value;
     const categoryProjects=projects.filter(p=>filter==="all"||p.categoryKey===filter);
     const visible=categoryProjects.filter(p=>!query||(p.title+" "+p.description+" "+p.category).toLocaleLowerCase().includes(query));
     if(sort==="title")visible.sort((a,b)=>a.title.localeCompare(b.title));else if(sort==="newest")visible.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));else visible.sort((a,b)=>Number(b.featured)-Number(a.featured)||a.sortOrder-b.sortOrder);
