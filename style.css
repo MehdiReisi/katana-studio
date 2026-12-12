@@ -490,3 +490,15 @@ html[lang="en"] .footer-profile-copy h2 {
   font-weight: 600;
   letter-spacing: -.4px;
 }
+
+/* Compact admin workspace: searchable section navigation and focused editors. */
+.admin-navigation{margin:18px 0 22px;padding:16px;border:1px solid #444;border-radius:12px;background:#101010;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.admin-navigation h3,.admin-navigation>p{grid-column:1/-1;margin:0}
+.admin-navigation label,.font-language-tools label{display:flex;flex-direction:column;gap:7px;color:#ccc;font-size:12px}
+.admin-navigation input,.admin-navigation select,.font-language-tools input,.font-language-tools select{width:100%;min-width:0;background:#080808;color:#f5f5f5;border:1px solid #555;border-radius:8px;padding:11px;font-size:13px}
+#admin-workspace [data-admin-section][hidden]{display:none!important}
+.font-language-tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.font-language-card{max-width:620px}
+.font-language-card>strong{font-size:14px;color:#f2eee9}
+.font-language-card>strong small{color:#999;font-weight:400}
+@media(max-width:600px){.admin-navigation,.font-language-tools{grid-template-columns:1fr}.admin-navigation h3,.admin-navigation>p{grid-column:auto}.admin-navigation{padding:13px}.font-manager{padding:12px}}
