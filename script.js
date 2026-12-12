@@ -260,8 +260,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
   function applySiteSettings(){
     const p={...defaultSiteSettings.profile,...(siteSettings.profile||{})},v={...defaultSiteSettings.appearance,...(siteSettings.appearance||{})};
-    const profileCopy=localizedProfileCopy[language]||localizedProfileCopy.en;const defaultRole=p.role==="Independent Creative Studio";const defaultBio=p.bio==="Brand identity, graphic design and digital experiences crafted with precision."; $("profile-name").textContent=p.name;$("profile-role").textContent=defaultRole?profileCopy.role:p.role;$("profile-bio").textContent=defaultBio?profileCopy.bio:p.bio;
-    const avatar=$("profile-avatar");if(p.avatar){avatar.src=p.avatar;avatar.hidden=false;}else{avatar.hidden=true;avatar.removeAttribute("src");}
+    const profileCopy=localizedProfileCopy[language]||localizedProfileCopy.en;const defaultRole=p.role==="Independent Creative Studio";const defaultBio=p.bio==="Brand identity, graphic design and digital experiences crafted with precision."; $("footer-profile-name").textContent=p.name;$("footer-profile-role").textContent=defaultRole?profileCopy.role:p.role;$("footer-profile-bio").textContent=defaultBio?profileCopy.bio:p.bio;
+    const avatar=$("footer-profile-avatar");if(p.avatar){avatar.src=p.avatar;avatar.hidden=false;}else{avatar.hidden=true;avatar.removeAttribute("src");}
     const entries=[];
     const addLink=(label,mark,url)=>{if(url){const safeUrl=safe(url);entries.push('<a class="contact-chip" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"><span class="contact-mark">'+mark+'</span><span>'+label+'</span></a>');}};
     const addPhone=(number)=>{if(number){const tel=String(number).replace(/[^+\d]/g,"");entries.push('<a class="contact-chip" href="tel:'+safe(tel)+'"><span class="contact-mark">☎</span><span>'+safe(number)+'</span></a>');}};
@@ -270,9 +270,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     addLink("TELEGRAM","➤",p.telegram);addLink("INSTAGRAM","◎",p.instagram);addLink("EITAA","E",p.eitaa);addLink("WHATSAPP","◉",p.whatsapp);addLink("RUBIKA","R",p.rubika);addLink("X / TWITTER","𝕏",p.twitter);addLink("FACEBOOK","f",p.facebook);addLink("YOUTUBE","▶",p.youtube);
     const writtenAddress=localized(p.address);if(writtenAddress)entries.push('<span class="contact-chip contact-address"><span class="contact-mark">⌖</span><span>'+safe(writtenAddress)+'</span></span>');
     const linksHtml=entries.join("");
-    $("profile-socials").innerHTML=linksHtml;
-    $("contact-links").innerHTML=linksHtml;
-    $("contact-links").hidden=!entries.length;
+    $("footer-contact-links").innerHTML=linksHtml;
+    $("footer-contact-links").hidden=!entries.length;
     const locationSection=document.querySelector(".location");
     if(locationSection){
       locationSection.hidden=false;
@@ -281,7 +280,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const locationText=document.querySelector("[data-page-i18n='locationText']");
       const mapFrame=$("location-map-frame"),mapLink=$("location-map-link"),encoded=encodeURIComponent(mapQuery);
       const writtenAddress=localized(p.address);
-      if(locationTitle){locationTitle.textContent=writtenAddress;locationTitle.hidden=!writtenAddress;}
+      if(locationTitle){locationTitle.textContent=pageText[language]?.locationTitle||pageText.en.locationTitle;locationTitle.hidden=false;}
       if(locationText){locationText.textContent="";locationText.hidden=true;}
       if(mapFrame){mapFrame.src="https://maps.google.com/maps?q="+encoded+"&t=&z=13&ie=UTF8&iwloc=&output=embed";mapFrame.title="Map: "+mapQuery;}
       if(mapLink)mapLink.href="https://www.google.com/maps/search/?api=1&query="+encoded;
