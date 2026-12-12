@@ -1,7 +1,14 @@
 // KATANA Studio — Supabase-backed portfolio and administrator access
 document.addEventListener("DOMContentLoaded", async () => {
   const CONFIG=window.KATANA_CONFIG||{}, $=id=>document.getElementById(id);
-  const categories=["Logo","Brand Identity","Web Design","Banner","Packaging","Other"];
+  const categories=["graphic-design","websites","specialty-3","specialty-4"];
+  const portfolioCategoryDefaults={
+    "graphic-design":{enabled:true,title:{en:"Graphic Design",fa:"طراحی گرافیک",ja:"グラフィックデザイン",ko:"그래픽 디자인",ar:"التصميم الجرافيكي",hi:"ग्राफ़िक डिज़ाइन",es:"Diseño gráfico",fr:"Design graphique",ru:"Графический дизайн",sv:"Grafisk design",zh:"平面设计",de:"Grafikdesign",he:"עיצוב גרפי"},description:{en:"Brand identities, logos, campaigns, packaging and visual systems.",fa:"هویت بصری، لوگو، کمپین، بسته‌بندی و سیستم‌های گرافیکی.",ja:"ブランドアイデンティティ、ロゴ、キャンペーン、パッケージ、ビジュアルシステム。",ko:"브랜드 아이덴티티, 로고, 캠페인, 패키지 및 시각 시스템.",ar:"هويات العلامات التجارية والشعارات والحملات والتغليف والأنظمة البصرية.",hi:"ब्रांड पहचान, लोगो, अभियान, पैकेजिंग और विज़ुअल सिस्टम।",es:"Identidades de marca, logotipos, campañas, packaging y sistemas visuales.",fr:"Identités de marque, logos, campagnes, packaging et systèmes visuels.",ru:"Айдентика, логотипы, кампании, упаковка и визуальные системы.",sv:"Varumärkesidentiteter, logotyper, kampanjer, förpackningar och visuella system.",zh:"品牌识别、标志、宣传活动、包装和视觉系统。",de:"Markenidentitäten, Logos, Kampagnen, Verpackungen und visuelle Systeme.",he:"זהויות מותג, לוגואים, קמפיינים, אריזות ומערכות חזותיות."}},
+    "websites":{enabled:true,title:{en:"Websites & Digital Experiences",fa:"وب‌سایت و تجربه‌های دیجیتال",ja:"ウェブサイトとデジタル体験",ko:"웹사이트 및 디지털 경험",ar:"المواقع والتجارب الرقمية",hi:"वेबसाइट और डिजिटल अनुभव",es:"Sitios web y experiencias digitales",fr:"Sites web et expériences numériques",ru:"Сайты и цифровые решения",sv:"Webbplatser och digitala upplevelser",zh:"网站与数字体验",de:"Websites und digitale Erlebnisse",he:"אתרים וחוויות דיגיטליות"},description:{en:"Responsive websites, landing pages, UI/UX and digital products.",fa:"وب‌سایت واکنش‌گرا، صفحات فرود، رابط و تجربه کاربری و محصولات دیجیتال.",ja:"レスポンシブサイト、ランディングページ、UI/UX、デジタル製品。",ko:"반응형 웹사이트, 랜딩 페이지, UI/UX 및 디지털 제품.",ar:"مواقع متجاوبة وصفحات هبوط وتجربة وواجهات المستخدم والمنتجات الرقمية.",hi:"रेस्पॉन्सिव वेबसाइट, लैंडिंग पेज, UI/UX और डिजिटल उत्पाद।",es:"Webs adaptables, páginas de destino, UI/UX y productos digitales.",fr:"Sites adaptatifs, pages d’atterrissage, UI/UX et produits numériques.",ru:"Адаптивные сайты, лендинги, UI/UX и цифровые продукты.",sv:"Responsiva webbplatser, landningssidor, UI/UX och digitala produkter.",zh:"响应式网站、落地页、UI/UX和数字产品。",de:"Responsive Websites, Landingpages, UI/UX und digitale Produkte.",he:"אתרים רספונסיביים, דפי נחיתה, UI/UX ומוצרים דיגיטליים."}},
+    "specialty-3":{enabled:true,title:{en:"Specialty 03",fa:"حوزه تخصصی سوم",ja:"専門分野 03",ko:"전문 분야 03",ar:"التخصص 03",hi:"विशेषज्ञता 03",es:"Especialidad 03",fr:"Spécialité 03",ru:"Специализация 03",sv:"Specialitet 03",zh:"专业领域 03",de:"Spezialgebiet 03",he:"תחום התמחות 03"},description:{en:"A flexible space for a future KATANA service. Rename and introduce it from the admin panel.",fa:"فضایی آماده برای خدمت آینده KATANA؛ نام و توضیحات آن را از پنل مدیریت تغییر دهید.",ja:"KATANAの新しいサービス向けの領域です。管理画面から名称と説明を変更できます。",ko:"향후 KATANA 서비스를 위한 공간입니다. 관리자 패널에서 이름과 설명을 변경하세요.",ar:"مساحة لخدمة مستقبلية من KATANA. يمكنك تغيير الاسم والوصف من لوحة الإدارة.",hi:"KATANA की भविष्य की सेवा के लिए स्थान। नाम और विवरण व्यवस्थापक पैनल से बदलें।",es:"Espacio flexible para un futuro servicio de KATANA. Edita el nombre y la descripción en administración.",fr:"Espace flexible pour un futur service KATANA. Modifiez le nom et la description dans l’administration.",ru:"Раздел для будущей услуги KATANA. Название и описание можно изменить в панели управления.",sv:"En flexibel plats för en framtida KATANA-tjänst. Ändra namn och beskrivning i adminpanelen.",zh:"为 KATANA 未来服务预留的区域，可在管理面板中修改名称和介绍。",de:"Flexibler Bereich für einen künftigen KATANA-Service. Name und Beschreibung im Adminbereich ändern.",he:"אזור גמיש לשירות עתידי של KATANA. ניתן לשנות שם ותיאור בלוח הניהול."}},
+    "specialty-4":{enabled:true,title:{en:"Specialty 04",fa:"حوزه تخصصی چهارم",ja:"専門分野 04",ko:"전문 분야 04",ar:"التخصص 04",hi:"विशेषज्ञता 04",es:"Especialidad 04",fr:"Spécialité 04",ru:"Специализация 04",sv:"Specialitet 04",zh:"专业领域 04",de:"Spezialgebiet 04",he:"תחום התמחות 04"},description:{en:"Reserved for another future discipline. Configure its name and introduction whenever you are ready.",fa:"برای یک تخصص آینده دیگر؛ هر زمان آماده بودید نام و معرفی آن را تنظیم کنید.",ja:"将来の別の専門分野用です。準備ができたら名称と紹介文を設定できます。",ko:"또 다른 미래 전문 분야를 위한 공간입니다. 준비되면 이름과 소개를 설정하세요.",ar:"مخصص لمجال مستقبلي آخر. قم بإعداد الاسم والوصف عندما تكون جاهزًا.",hi:"एक अन्य भविष्य की विशेषज्ञता के लिए आरक्षित। तैयार होने पर नाम और परिचय सेट करें।",es:"Reservado para otra disciplina futura. Configura su nombre y presentación cuando quieras.",fr:"Réservé à une autre discipline future. Configurez son nom et sa présentation lorsque vous serez prêt.",ru:"Для ещё одного будущего направления. Настройте название и описание, когда будете готовы.",sv:"Reserverat för ytterligare ett framtida område. Ställ in namn och presentation när du är redo.",zh:"为另一项未来专业领域预留，准备好后可设置名称和介绍。",de:"Für ein weiteres zukünftiges Fachgebiet reserviert. Name und Einführung bei Bedarf konfigurieren.",he:"שמור לתחום עתידי נוסף. ניתן להגדיר שם ותיאור כשתהיו מוכנים."}}
+  };
+  const normalizePortfolioCategories=raw=>Object.fromEntries(categories.map(id=>[id,{...portfolioCategoryDefaults[id],...(raw?.[id]||{}),title:{...portfolioCategoryDefaults[id].title,...(raw?.[id]?.title||{})},description:{...portfolioCategoryDefaults[id].description,...(raw?.[id]?.description||{})},enabled:raw?.[id]?.enabled!==false}]));
   const grid=$("portfolio-grid"),list=$("admin-project-list"),modal=$("portfolio-modal"),form=$("portfolio-form");
   const authPanel=$("admin-auth"),workspace=$("admin-workspace"),login=$("admin-login");
   let client=null,projects=[],productRows=[],contentRows=[],editingImageUrl="";
@@ -144,7 +151,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const nav=document.querySelector("nav");if(nav)nav.setAttribute("aria-label",language==="fa"?"ناوبری اصلی":language==="ja"?"メインナビゲーション":"Main navigation");
     const languageSelect=$("site-language");if(languageSelect)languageSelect.value=language;
     if(settingsTrigger)settingsTrigger.setAttribute("aria-label",language==="fa"?"باز کردن تنظیمات سایت":language==="ja"?"サイト設定を開く":"Open site settings");
-    const portfolioFilter=$("portfolio-filter");if(portfolioFilter&&portfolioFilter.options.length)portfolioFilter.options[0].textContent=page.filterAll||pageText.en.filterAll;
     render();if(typeof applySiteSettings==="function")applySiteSettings();
   }
 
@@ -228,18 +234,50 @@ document.addEventListener("DOMContentLoaded", async () => {
   settingsPanel.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",()=>closeSettings()));
   applyPrefs();translateSettings();
 
-  const categoryI18n={Logo:"categoryLogo","Brand Identity":"categoryBrand","Web Design":"categoryWeb",Banner:"categoryBanner",Packaging:"categoryPackaging",Other:"categoryOther"};
+  function portfolioCategoryConfig(){return normalizePortfolioCategories(siteSettings.portfolioCategories||{});}
+  function normalizePortfolioGroup(value){
+    const raw=value&&typeof value==="object"?(value.en||Object.values(value)[0]):value;
+    if(categories.includes(raw))return raw;
+    if(["Logo","Brand Identity","Banner","Packaging","Other","Graphic Design","Design"].includes(raw))return "graphic-design";
+    if(["Web Design","Website","Websites","UI/UX Design"].includes(raw))return "websites";
+    return "graphic-design";
+  }
   function projectFromRow(r){
-    const categoryKey=r.category&&typeof r.category==="object"?(r.category.en||Object.values(r.category)[0]):r.category;
-    return {id:r.id,title:localized(r.title),titleData:r.title,category:pageText[language][categoryI18n[categoryKey]]||localized(r.category),categoryKey,description:localized(r.description),descriptionData:r.description,image:r.cover_image||"",slug:r.slug};
+    const categoryKey=normalizePortfolioGroup(r.category),config=portfolioCategoryConfig();
+    return {id:r.id,title:localized(r.title),titleData:r.title,category:localized(config[categoryKey].title),categoryKey,description:localized(r.description),descriptionData:r.description,image:r.cover_image||"",images:Array.isArray(r.images)?r.images:[],featured:!!r.is_featured,sortOrder:Number(r.sort_order)||0,slug:r.slug};
   }
+  let activePortfolioCategory="all";
+  function renderPortfolioTabs(config){
+    const tabs=$("portfolio-tabs"),filter=$("portfolio-filter");if(!tabs||!filter)return;
+    const enabled=categories.filter(id=>config[id]?.enabled!==false);
+    filter.innerHTML='<option value="all">All work</option>'+enabled.map(id=>'<option value="'+id+'">'+safe(localized(config[id].title))+'</option>').join("");
+    if(activePortfolioCategory!=="all"&&!enabled.includes(activePortfolioCategory))activePortfolioCategory="all";
+    filter.value=activePortfolioCategory;
+    tabs.innerHTML='<button type="button" role="tab" aria-selected="'+(activePortfolioCategory==="all")+'" class="portfolio-tab '+(activePortfolioCategory==="all"?"active":"")+'" data-portfolio-category="all">All work <span>'+projects.length+'</span></button>'+enabled.map(id=>{const count=projects.filter(p=>p.categoryKey===id).length;return '<button type="button" role="tab" aria-selected="'+(activePortfolioCategory===id)+'" class="portfolio-tab '+(activePortfolioCategory===id?"active":"")+'" data-portfolio-category="'+id+'">'+safe(localized(config[id].title))+' <span>'+count+'</span></button>';}).join("");
+    const projectSelect=$("project-category");if(projectSelect){const selected=projectSelect.value;projectSelect.innerHTML=enabled.map(id=>'<option value="'+id+'">'+safe(localized(config[id].title))+'</option>').join("");if(enabled.includes(selected))projectSelect.value=selected;}
+    const configSelect=$("portfolio-category-config-select");if(configSelect){const selected=configSelect.value;configSelect.innerHTML=categories.map(id=>'<option value="'+id+'">'+safe(localized(config[id].title))+'</option>').join("");if(categories.includes(selected))configSelect.value=selected;}
+  }
+  function openProjectDetail(project){
+    const modal=$("project-detail-modal"),content=$("project-detail-content");if(!modal||!content)return;
+    const group=portfolioCategoryConfig()[project.categoryKey],images=[project.image,...project.images].filter((url,index,all)=>url&&all.indexOf(url)===index);
+    content.innerHTML='<div class="project-detail-kicker">KATANA STUDIO / '+safe(localized(group.title))+'</div><h2 id="project-detail-title">'+safe(project.title)+'</h2><p class="project-detail-description">'+safe(project.description)+'</p>'+(images.length?'<div class="project-detail-gallery">'+images.map((url,i)=>'<img src="'+safe(url)+'" alt="'+safe(project.title)+' — '+(i+1)+'" loading="lazy">').join("")+'</div>':'<div class="project-detail-art">刀</div>');
+    modal.hidden=false;document.body.classList.add("modal-open");$("project-detail-close").focus();
+  }
+  function closeProjectDetail(){const modal=$("project-detail-modal");if(modal){modal.hidden=true;document.body.classList.remove("modal-open");}}
   function render(){
-    const filter=$("portfolio-filter").value,visible=projects.filter(p=>filter==="all"||p.categoryKey===filter);
-    grid.innerHTML=visible.map(p=>'<article class="project portfolio-card">'+(p.image?'<img class="project-image" src="'+safe(p.image)+'" alt="'+safe(p.title)+'" loading="lazy">':'<div class="project-art" aria-hidden="true">刀</div>')+'<div class="project-copy"><span>'+safe(p.category)+' / KATANA</span><h3>'+safe(p.title)+'</h3><p>'+safe(p.description)+'</p></div></article>').join("");
-    $("portfolio-count").textContent=pageText[language].projectCount(visible.length);$("portfolio-empty").hidden=visible.length!==0;
-    if(list)list.innerHTML=categories.map(cat=>{const items=projects.filter(p=>p.categoryKey===cat),catLabel=pageText[language][categoryI18n[cat]]||cat;return '<section class="admin-category"><div class="admin-category-heading"><h4>'+safe(catLabel)+' <small>('+items.length+')</small></h4><button type="button" class="category-add" data-add-category="'+safe(cat)+'">＋ ADD PROJECT</button></div><div class="admin-category-items">'+(items.length?items.map(p=>'<div class="admin-row"><div><strong>'+safe(p.title)+'</strong><small>'+safe(p.description)+'</small></div><div class="row-actions"><button type="button" data-edit="'+safe(p.id)+'">EDIT</button><button type="button" data-delete="'+safe(p.id)+'">DELETE</button></div></div>').join(""):'<p class="category-empty">'+safe(labels[language].empty)+'</p>')+'</div></section>';}).join("");
+    const config=portfolioCategoryConfig();renderPortfolioTabs(config);
+    const filter=activePortfolioCategory,query=($("portfolio-search")?.value||"").trim().toLocaleLowerCase(),sort=$("portfolio-sort")?.value||"featured";
+    const categoryProjects=projects.filter(p=>filter==="all"||p.categoryKey===filter);
+    const visible=categoryProjects.filter(p=>!query||(p.title+" "+p.description+" "+p.category).toLocaleLowerCase().includes(query));
+    if(sort==="title")visible.sort((a,b)=>a.title.localeCompare(b.title));else if(sort==="newest")visible.sort((a,b)=>String(b.id).localeCompare(String(a.id)));else visible.sort((a,b)=>Number(b.featured)-Number(a.featured)||a.sortOrder-b.sortOrder);
+    const current=filter==="all"?null:config[filter],intro=$("portfolio-category-intro");
+    if(intro){intro.innerHTML='<span class="portfolio-kicker">KATANA / '+(filter==="all"?"SELECTED WORK":safe(localized(current.title)).toUpperCase())+'</span><h3>'+safe(filter==="all"?"Selected work, crafted with purpose.":localized(current.title))+'</h3><p>'+safe(filter==="all"?"Explore our creative disciplines and selected projects.":localized(current.description))+'</p>';}
+    grid.innerHTML=visible.map(p=>'<article class="project portfolio-card"><button type="button" class="project-open" data-open-project="'+safe(p.id)+'" aria-label="View '+safe(p.title)+'">'+(p.image?'<img class="project-image" src="'+safe(p.image)+'" alt="'+safe(p.title)+'" loading="lazy">':'<div class="project-art" aria-hidden="true">刀</div>')+'<div class="project-copy"><span>'+safe(p.category)+(p.featured?' · FEATURED':'')+'</span><h3>'+safe(p.title)+'</h3><p>'+safe(p.description)+'</p><span class="project-open-link">VIEW PROJECT ↗</span></div></button></article>').join("");
+    $("portfolio-count").textContent=visible.length+" / "+categoryProjects.length+" projects";$("portfolio-empty").hidden=visible.length!==0;
+    if($("portfolio-empty"))$("portfolio-empty").textContent=categoryProjects.length?"No projects match your search.":"This area is ready for new work. Check back soon.";
+    if(list)list.innerHTML=categories.map(id=>{const items=projects.filter(p=>p.categoryKey===id),catLabel=localized(config[id].title);return '<section class="admin-category"><div class="admin-category-heading"><h4>'+safe(catLabel)+' <small>('+items.length+')</small></h4><button type="button" class="category-add" data-add-category="'+id+'">＋ ADD PROJECT</button></div><div class="admin-category-items">'+(items.length?items.map(p=>'<div class="admin-row"><div><strong>'+safe(p.title)+'</strong><small>'+safe(p.description)+'</small></div><div class="row-actions"><button type="button" data-edit="'+safe(p.id)+'">EDIT</button><button type="button" data-delete="'+safe(p.id)+'">DELETE</button></div></div>').join(""):'<p class="category-empty">No projects added yet.</p>')+'</div></section>';}).join("");
   }
-  async function loadProjects(){const q=await client.from("portfolio").select("id,slug,title,description,category,cover_image,status,sort_order").eq("status","published").order("sort_order").order("created_at",{ascending:false});if(q.error)throw q.error;projects=(q.data||[]).map(projectFromRow);render();}
+  async function loadProjects(){const q=await client.from("portfolio").select("id,slug,title,description,category,cover_image,images,is_featured,status,sort_order").eq("status","published").order("sort_order").order("created_at",{ascending:false});if(q.error)throw q.error;projects=(q.data||[]).map(projectFromRow);render();}
 
   const fontLocaleMeta=[
     ["fa","فارسی","Vazirmatn","Vazirmatn,Estedad,Shabnam,Sahel,Samim,Parastoo,Tanha,Gandom,Lalezar,system-ui"],
@@ -262,7 +300,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if(!select.dataset.ready){search.addEventListener("input",()=>renderOptions(search.value));select.addEventListener("change",()=>{activeFontLocale=select.value;renderFontLocaleEditor((siteSettings.appearance||{}).fonts||{});});select.dataset.ready="1";}
     search.value="";renderOptions("");
   }
-  const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",mapLocation:"Manhattan Beach, California, USA",mapLatitude:33.8847,mapLongitude:-118.4109,eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:"",fonts:{}}};
+  const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",mapLocation:"Manhattan Beach, California, USA",mapLatitude:33.8847,mapLongitude:-118.4109,eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:"",fonts:{}},portfolioCategories:portfolioCategoryDefaults};
   let siteSettings=JSON.parse(JSON.stringify(defaultSiteSettings));
   const localizedProfileCopy={
     en:{role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision."},
@@ -350,7 +388,8 @@ document.addEventListener("DOMContentLoaded", async () => {
           backgroundColor:oldAppearance.backgroundColor||(oldBackground.type==="color"?oldBackground.value:"")||oldTheme.background||defaultSiteSettings.appearance.backgroundColor,
           backgroundImage:oldAppearance.backgroundImage||(oldBackground.type==="image"?oldBackground.value:"")||"",
           fonts:oldAppearance.fonts||{}
-        }
+        },
+        portfolioCategories:normalizePortfolioCategories(raw.portfolioCategories)
       };
     }
     applySiteSettings();
@@ -574,7 +613,35 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   function openModal(){modal.hidden=false;document.body.classList.add("modal-open");}
   function closeModal(){modal.hidden=true;document.body.classList.remove("modal-open");resetForm();}
-  function resetForm(){form.reset();$("project-id").value="";$("modal-title").textContent="Add a project";$("cancel-edit").hidden=true;editingImageUrl="";setStatus("");}
+  let editingProjectImages=[];
+  let activePortfolioConfigId="graphic-design",activePortfolioConfigLanguage="en";
+  function fillPortfolioCategoryEditor(){
+    const config=portfolioCategoryConfig(),category=config[activePortfolioConfigId],language=activePortfolioConfigLanguage;
+    $("portfolio-category-config-select").value=activePortfolioConfigId;$("portfolio-category-language-select").value=language;
+    $("portfolio-category-title-input").value=category.title?.[language]||category.title?.en||"";
+    $("portfolio-category-description-input").value=category.description?.[language]||category.description?.en||"";
+    $("portfolio-category-enabled").checked=category.enabled!==false;
+  }
+  function initializePortfolioCategoryManager(){
+    const categorySelect=$("portfolio-category-config-select"),languageSelect=$("portfolio-category-language-select"),search=$("portfolio-category-language-search");
+    if(!categorySelect||!languageSelect||categorySelect.dataset.ready)return;
+    const renderLanguages=(query="")=>{const q=query.trim().toLocaleLowerCase(),matches=languageMeta.filter(([code,label])=>(code+" "+label).toLocaleLowerCase().includes(q));languageSelect.innerHTML=matches.map(([code,label])=>'<option value="'+code+'">'+safe(label)+'</option>').join("");if(matches.some(x=>x[0]===activePortfolioConfigLanguage))languageSelect.value=activePortfolioConfigLanguage;else if(matches.length){activePortfolioConfigLanguage=matches[0][0];languageSelect.value=activePortfolioConfigLanguage;}fillPortfolioCategoryEditor();};
+    categorySelect.addEventListener("change",()=>{activePortfolioConfigId=categorySelect.value;fillPortfolioCategoryEditor();});
+    languageSelect.addEventListener("change",()=>{activePortfolioConfigLanguage=languageSelect.value;fillPortfolioCategoryEditor();});
+    search.addEventListener("input",()=>renderLanguages(search.value));
+    $("save-portfolio-category").addEventListener("click",async()=>{
+      const button=$("save-portfolio-category"),status=$("portfolio-category-status");button.disabled=true;status.textContent="Saving area settings…";
+      try{
+        const latest=await client.from("site_settings").select("settings").eq("id",true).maybeSingle();if(latest.error)throw latest.error;if(!latest.data)throw new Error("Site settings row was not found.");
+        const current=latest.data.settings||{},updated=normalizePortfolioCategories(current.portfolioCategories||siteSettings.portfolioCategories||{});
+        updated[activePortfolioConfigId]={...updated[activePortfolioConfigId],title:{...updated[activePortfolioConfigId].title,[activePortfolioConfigLanguage]:$("portfolio-category-title-input").value.trim()},description:{...updated[activePortfolioConfigId].description,[activePortfolioConfigLanguage]:$("portfolio-category-description-input").value.trim()},enabled:$("portfolio-category-enabled").checked};
+        const saved=await client.from("site_settings").update({settings:{...current,portfolioCategories:updated},updated_at:new Date().toISOString()}).eq("id",true).select("id,settings").maybeSingle();if(saved.error)throw saved.error;if(!saved.data)throw new Error("No settings row was updated.");
+        siteSettings.portfolioCategories=normalizePortfolioCategories(saved.data.settings.portfolioCategories);render();status.textContent="Area settings saved and published.";
+      }catch(error){status.textContent=error.message||"Could not save area settings.";}finally{button.disabled=false;}
+    });
+    categorySelect.dataset.ready="1";renderLanguages("");
+  }
+  function resetForm(){form.reset();$("project-id").value="";$("modal-title").textContent="Add a project";$("cancel-edit").hidden=true;editingImageUrl="";editingProjectImages=[];$("project-featured").checked=false;$("project-sort-order").value="0";setStatus("");}
   function showLogin(){authPanel.hidden=false;workspace.hidden=true;form.hidden=true;}
   function initializeAdminNavigation(){
     const search=$("admin-section-search"),select=$("admin-section-select");if(!search||!select||select.dataset.ready)return;
@@ -583,7 +650,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const filter=()=>{const q=search.value.trim().toLocaleLowerCase();[...select.options].forEach(option=>{const section=sections.find(x=>x.id===option.value);option.hidden=!!q&&!((option.textContent+" "+(section?.dataset.adminSection||"")).toLocaleLowerCase().includes(q));});if(select.selectedOptions[0]?.hidden){const first=[...select.options].find(x=>!x.hidden);if(first){select.value=first.value;show(first.value);}}};
     search.addEventListener("input",filter);select.addEventListener("change",()=>show(select.value));select.dataset.ready="1";show(select.value||"admin-site-settings");
   }
-  function showWorkspace(user){authPanel.hidden=true;workspace.hidden=false;form.hidden=false;$("admin-identity").textContent=user.email||"Administrator";initializeAdminNavigation();fillSiteSettingsForm();}
+  function showWorkspace(user){authPanel.hidden=true;workspace.hidden=false;form.hidden=false;$("admin-identity").textContent=user.email||"Administrator";initializeAdminNavigation();initializePortfolioCategoryManager();fillSiteSettingsForm();}
   const OWNER_EMAIL="mehdi.reisee74.11.11@gmail.com";
   async function verifyAdmin(user){
     if(!user||!user.id)throw new Error("No authenticated user was returned. Please sign in again.");
@@ -610,7 +677,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");observer.unobserve(e.target);}}),{threshold:.15});document.querySelectorAll(".section,.service").forEach(el=>{el.classList.add("reveal");observer.observe(el);});
   const year=document.querySelector(".current-year");if(year)year.textContent=new Date().getFullYear();
   $("open-admin").addEventListener("click",openModal);$("close-admin").addEventListener("click",closeModal);$("cancel-edit").addEventListener("click",resetForm);
-  modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeModal();});$("portfolio-filter").addEventListener("change",render);
+  modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeModal();if(e.key==="Escape"&&!$("project-detail-modal").hidden)closeProjectDetail();});$("portfolio-filter").addEventListener("change",e=>{activePortfolioCategory=e.target.value;render();});$("portfolio-tabs").addEventListener("click",e=>{const tab=e.target.closest("[data-portfolio-category]");if(!tab)return;activePortfolioCategory=tab.dataset.portfolioCategory;$("portfolio-filter").value=activePortfolioCategory;render();});$("portfolio-search").addEventListener("input",render);$("portfolio-sort").addEventListener("change",render);grid.addEventListener("click",e=>{const open=e.target.closest("[data-open-project]");if(open){const p=projects.find(x=>x.id===open.dataset.openProject);if(p)openProjectDetail(p);}});$("project-detail-close").addEventListener("click",closeProjectDetail);$("project-detail-modal").addEventListener("click",e=>{if(e.target.id==="project-detail-modal")closeProjectDetail();});
   login.addEventListener("submit",async e=>{
     e.preventDefault();const b=login.querySelector('[type="submit"]');b.disabled=true;$("auth-status").textContent="Checking credentials…";
     try{
@@ -641,15 +708,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   list.addEventListener("click",async e=>{
     const add=e.target.closest("[data-add-category]");if(add){resetForm();$("project-category").value=add.dataset.addCategory;$("modal-title").textContent="Add to "+add.dataset.addCategory;form.hidden=false;$("project-title-en").focus();return;}
     const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");
-    if(edit){const p=projects.find(x=>x.id===edit.dataset.edit);if(!p)return;$("project-id").value=p.id;fillTranslations("project-title",p.titleData||{en:p.title});$("project-category").value=p.categoryKey;fillTranslations("project-description",p.descriptionData||{en:p.description});$("project-image").value=p.image.startsWith("http")?p.image:"";editingImageUrl=p.image;$("modal-title").textContent="Edit project";$("cancel-edit").hidden=false;setStatus("");$("project-title-en").focus();}
+    if(edit){const p=projects.find(x=>x.id===edit.dataset.edit);if(!p)return;$("project-id").value=p.id;fillTranslations("project-title",p.titleData||{en:p.title});$("project-category").value=p.categoryKey;fillTranslations("project-description",p.descriptionData||{en:p.description});$("project-image").value=p.image.startsWith("http")?p.image:"";editingImageUrl=p.image;editingProjectImages=[...(p.images||[])];$("project-featured").checked=!!p.featured;$("project-sort-order").value=String(p.sortOrder||0);$("modal-title").textContent="Edit project";$("cancel-edit").hidden=false;setStatus("");$("project-title-en").focus();}
     if(del){const p=projects.find(x=>x.id===del.dataset.delete);if(!p||!confirm('Delete "'+p.title+'"?'))return;const q=await client.from("portfolio").delete().eq("id",p.id);if(q.error){setStatus(q.error.message);return;}await loadProjects();}
   });
   form.addEventListener("submit",async e=>{
     e.preventDefault();const b=form.querySelector('[type="submit"]');b.disabled=true;setStatus("Saving to cloud…");
     try{
-      let image=$("project-image").value.trim()||editingImageUrl;const file=$("project-upload").files[0];
-      if(file){if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type))throw new Error("Choose JPG, PNG, WEBP or GIF.");if(file.size>5*1024*1024)throw new Error("Image must be 5 MB or smaller.");const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");const path="portfolio/"+crypto.randomUUID()+"."+ext;const up=await client.storage.from("katana-portfolio").upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;image=client.storage.from("katana-portfolio").getPublicUrl(path).data.publicUrl;}
-      const title=$("project-title-en").value.trim(),cat=$("project-category").value,desc=$("project-description-en").value.trim(),payload={slug:slugify(title),title:readTranslations("project-title"),description:readTranslations("project-description"),category:Object.fromEntries(languageMeta.map(([code])=>[code,cat])),cover_image:image||null,status:"published",updated_at:new Date().toISOString()};
+      let image=$("project-image").value.trim()||editingImageUrl;const file=$("project-upload").files[0],galleryFiles=[...($("project-gallery-upload").files||[])];
+      const uploadProjectImage=async(f)=>{if(!/^image\/(jpeg|png|webp|gif)$/.test(f.type))throw new Error("Choose JPG, PNG, WEBP or GIF images.");if(f.size>5*1024*1024)throw new Error("Each image must be 5 MB or smaller.");const ext=(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,""),path="portfolio/"+crypto.randomUUID()+"."+ext,up=await client.storage.from("katana-portfolio").upload(path,f,{upsert:false,contentType:f.type});if(up.error)throw up.error;return client.storage.from("katana-portfolio").getPublicUrl(path).data.publicUrl;};
+      if(file)image=await uploadProjectImage(file);const gallery=[...editingProjectImages];for(const galleryFile of galleryFiles)gallery.push(await uploadProjectImage(galleryFile));
+      const title=$("project-title-en").value.trim(),cat=$("project-category").value,payload={slug:slugify(title),title:readTranslations("project-title"),description:readTranslations("project-description"),category:Object.fromEntries(languageMeta.map(([code])=>[code,cat])),cover_image:image||null,images:gallery,is_featured:$("project-featured").checked,sort_order:Number($("project-sort-order").value)||0,status:"published",updated_at:new Date().toISOString()};
       const id=$("project-id").value,q=id?await client.from("portfolio").update(payload).eq("id",id):await client.from("portfolio").insert(payload);if(q.error)throw q.error;resetForm();await loadProjects();setStatus("Saved successfully to Supabase.");
     }catch(err){setStatus(err.message||"Could not save project.");}finally{b.disabled=false;}
   });
