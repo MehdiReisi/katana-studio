@@ -64,6 +64,7 @@ jobs:
           assert Path('robots.txt').exists() and Path('sitemap.xml').exists()
           script=Path('script.js').read_text()
           assert 'function setLanguage' in script
+          assert 'language=supported?lang:"en"' in script and 'pageText[language]||pageText.en' in script, 'Locale fallback logic missing'
           expected=('en','fa','ja','ko','ar','hi','es','fr','ru','sv','zh','de','he')
           brand=script.split('const localizedBrand={',1)[1].split('}',1)[0]
           for lang in expected:
@@ -75,5 +76,5 @@ jobs:
           config=Path('supabase-config.js').read_text()
           assert 'sb_publishable_' in config or 'publishable' in config.lower()
           assert 'service_role:' not in config.lower() and 'service_role"' not in config.lower()
-          print('Gallery structure, admin auth wiring, 13 locale identifiers, and privacy checks passed.')
+          print('Gallery structure, admin auth wiring, 13 selectable locale identifiers, safe fallback, and privacy checks passed.')
           PY
