@@ -311,10 +311,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     wrap.innerHTML='<div class="font-language-card"><strong>'+safe(label)+' <small>('+code+')</small></strong><label for="font-family-'+code+'">Font family</label><select id="font-family-'+code+'" data-font-locale="'+code+'">'+fontOptions(options).map(f=>'<option value="'+safe(f)+'"'+(f===selected?' selected':'')+'>'+safe(f)+'</option>').join("")+'</select><label class="font-upload-label">Upload custom font<input type="file" accept=".woff2,.woff,.otf,.ttf,font/woff2,font/woff,font/otf,font/ttf" data-font-upload="'+code+'"></label><small>'+(current.url?'Custom font uploaded':'Use library font or upload your own')+'</small></div>';
   }
   function initializeFontLanguagePicker(fonts){
-    const select=$("font-language-select"),search=$("font-language-search");if(!select||!search)return;
-    const renderOptions=(query="")=>{const q=query.trim().toLocaleLowerCase();const matches=fontLocaleMeta.filter(([code,label])=>(label+" "+code).toLocaleLowerCase().includes(q));select.innerHTML=matches.map(([code,label])=>'<option value="'+code+'">'+safe(label)+' ('+code+')</option>').join("");if(matches.some(x=>x[0]===activeFontLocale))select.value=activeFontLocale;else if(matches.length){activeFontLocale=matches[0][0];select.value=activeFontLocale;}renderFontLocaleEditor(fonts);};
-    if(!select.dataset.ready){search.addEventListener("input",()=>renderOptions(search.value));select.addEventListener("change",()=>{activeFontLocale=select.value;renderFontLocaleEditor((siteSettings.appearance||{}).fonts||{});});select.dataset.ready="1";}
-    search.value="";renderOptions("");
+    const select=$("font-language-select");if(!select)return;
+    select.innerHTML=fontLocaleMeta.map(([code,label])=>'<option value="'+code+'">'+safe(label)+' ('+code+')</option>').join("");
+    if(!select.dataset.ready){select.addEventListener("change",()=>{activeFontLocale=select.value;renderFontLocaleEditor((siteSettings.appearance||{}).fonts||{});});select.dataset.ready="1";}
+    select.value=activeFontLocale;renderFontLocaleEditor(fonts);
   }
   const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",mapLocation:"Manhattan Beach, California, USA",mapLatitude:33.8847,mapLongitude:-118.4109,eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:"",fonts:{}},portfolioCategories:portfolioCategoryDefaults};
   let siteSettings=JSON.parse(JSON.stringify(defaultSiteSettings));
@@ -417,7 +417,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   async function searchSiteMapPlace(){const query=$("site-map-search").value.trim()||$("site-map-location").value.trim();if(!query)return;const btn=$("site-map-search-btn");btn.disabled=true;btn.textContent="Searching…";try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query));if(!r.ok)throw new Error("Map search is unavailable. Try again.");const rows=await r.json();if(!rows.length)throw new Error("No matching place found.");const place=rows[0];$("site-map-location").value=place.display_name;setSiteMapPoint(Number(place.lat),Number(place.lon),false);}catch(e){$("site-map-coordinates").textContent=e.message||"Could not search this place.";}finally{btn.disabled=false;btn.textContent="Search map";}}
   function initializeSiteMapPicker(){const el=$("site-map-picker");if(!el||!window.L)return;if(!siteMapPicker){siteMapPicker=L.map(el).setView([siteMapCoords.lat,siteMapCoords.lng],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(siteMapPicker);siteMapMarker=L.marker([siteMapCoords.lat,siteMapCoords.lng],{draggable:true}).addTo(siteMapPicker);siteMapPicker.on("click",e=>setSiteMapPoint(e.latlng.lat,e.latlng.lng,true));siteMapMarker.on("dragend",e=>{const p=e.target.getLatLng();setSiteMapPoint(p.lat,p.lng,true);});$("site-map-search-btn").addEventListener("click",searchSiteMapPlace);$("site-map-search").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchSiteMapPlace();}});$("site-map-reset-btn").addEventListener("click",()=>{$("site-map-location").value="Manhattan Beach, California, USA";$("site-map-search").value="";setSiteMapPoint(33.8847,-118.4109,false);});}if(siteMapMarker){siteMapMarker.setLatLng([siteMapCoords.lat,siteMapCoords.lng]);siteMapPicker.setView([siteMapCoords.lat,siteMapCoords.lng],13);}const raw=$("site-map-location").value.trim();if(raw&&raw!=="Manhattan Beach, California, USA"&&!el.dataset.loadedLocation){el.dataset.loadedLocation=raw;fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(raw)).then(x=>x.json()).then(rows=>{if(rows&&rows[0])setSiteMapPoint(Number(rows[0].lat),Number(rows[0].lon),false);}).catch(()=>{});}setTimeout(()=>siteMapPicker.invalidateSize(),150);updateMapCoordinates();}
   function initializeSiteSubsections(){
-    const grid=document.querySelector("#site-settings-form > .admin-settings-grid"),search=$("site-subsection-search"),select=$("site-subsection-select");if(!grid||!search||!select||grid.dataset.grouped)return;
+    const grid=document.querySelector("#site-settings-form > .admin-settings-grid"),select=$("site-subsection-select");if(!grid||!select||grid.dataset.grouped)return;
     const groups={profile:[],appearance:[],address:[],map:[],contact:[],fonts:[]};
     [...grid.children].forEach(node=>{
       const has=id=>!!node.querySelector("#"+id)||node.id===id;
@@ -433,8 +433,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     Object.entries(groups).forEach(([key,nodes])=>{if(!nodes.length)return;const panel=document.createElement("div");panel.className="admin-subsection-panel";panel.dataset.adminSubsection=key;panel.setAttribute("aria-label",labels[key]);nodes.forEach(node=>panel.appendChild(node));grid.appendChild(panel);});
     const panels=[...grid.querySelectorAll("[data-admin-subsection]")];
     const show=key=>panels.forEach(panel=>{panel.hidden=panel.dataset.adminSubsection!==key;});
-    const filter=()=>{const q=search.value.trim().toLocaleLowerCase();[...select.options].forEach(option=>{option.hidden=!!q&&!(option.textContent+" "+option.value).toLocaleLowerCase().includes(q);});if(select.selectedOptions[0]?.hidden){const first=[...select.options].find(option=>!option.hidden);if(first)select.value=first.value;}if(select.value)show(select.value);};
-    search.addEventListener("input",filter);select.addEventListener("change",()=>show(select.value));grid.dataset.grouped="1";show(select.value||"profile");
+    select.addEventListener("change",()=>show(select.value));grid.dataset.grouped="1";show(select.value||"profile");
   }
   function fillSiteSettingsForm(){
     initializeSiteSubsections();
@@ -442,7 +441,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("site-profile-name").value=p.name||"";$("site-profile-role").value=p.role||"";$("site-profile-bio").value=p.bio||"";
     $("site-avatar-url").value=p.avatar||"";$("site-background-url").value=v.backgroundImage||"";$("site-avatar-upload").value="";$("site-background-upload").value="";
     $("site-contact-email").value=p.email||"";$("site-telegram-url").value=p.telegram||"";$("site-instagram-url").value=p.instagram||"";
-    const addressWrap=$("site-address-translations");if(addressWrap){if(!addressWrap.dataset.ready){addressWrap.innerHTML=languageMeta.map(([code,label])=>'<label>'+safe(label)+'<input id="site-address-'+code+'" type="text" maxlength="500" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'"></label>').join("");addressWrap.dataset.ready="1";}languageMeta.forEach(([code])=>{const input=$("site-address-"+code);if(input)input.value=typeof p.address==="string"?(code==="en"?p.address:""):((p.address&&p.address[code])||"");});}$("site-map-location").value=p.mapLocation||"Manhattan Beach, California, USA";siteMapCoords={lat:Number(p.mapLatitude)||33.8847,lng:Number(p.mapLongitude)||-118.4109};$("site-phone-1").value=p.phone1||"";$("site-phone-2").value=p.phone2||"";$("site-phone-3").value=p.phone3||"";
+    const addressWrap=$("site-address-translations");if(addressWrap){if(!addressWrap.dataset.ready){const options=languageMeta.map(([code,label])=>'<option value="'+code+'">'+safe(label)+' ( '+code+' )</option>').join("");addressWrap.innerHTML='<div class="translation-toolbar"><label>Choose language<select id="site-address-language-select">'+options+'</select></label></div>'+languageMeta.map(([code,label])=>'<label data-language-panel="'+code+'" '+(code==="en"?'':'hidden')+' >'+safe(label)+'<input id="site-address-'+code+'" type="text" maxlength="500" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'"></label>').join("");$("site-address-language-select").addEventListener("change",e=>addressWrap.querySelectorAll("[data-language-panel]").forEach(panel=>{panel.hidden=panel.dataset.languagePanel!==e.target.value;}));addressWrap.dataset.ready="1";}languageMeta.forEach(([code])=>{const input=$("site-address-"+code);if(input)input.value=typeof p.address==="string"?(code==="en"?p.address:""):((p.address&&p.address[code])||"");});}$("site-map-location").value=p.mapLocation||"Manhattan Beach, California, USA";siteMapCoords={lat:Number(p.mapLatitude)||33.8847,lng:Number(p.mapLongitude)||-118.4109};$("site-phone-1").value=p.phone1||"";$("site-phone-2").value=p.phone2||"";$("site-phone-3").value=p.phone3||"";
     $("site-eitaa-url").value=p.eitaa||"";$("site-whatsapp-url").value=p.whatsapp||"";$("site-rubika-url").value=p.rubika||"";
     $("site-twitter-url").value=p.twitter||"";$("site-facebook-url").value=p.facebook||"";$("site-youtube-url").value=p.youtube||"";
     $("site-template").value=v.template||"katana";
@@ -561,7 +560,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const languageMeta=[["en","🇬🇧 English"],["fa","🇮🇷 پارسی (Parsi)"],["ja","🇯🇵 日本語"],["ko","🇰🇷 한국어"],["ar","🇸🇦 العربية"],["hi","🇮🇳 हिन्दी"],["es","🇪🇸 Español"],["fr","🇫🇷 Français"],["ru","🇷🇺 Русский"],["sv","🇸🇪 Svenska"],["zh","🇨🇳 中文"],["de","🇩🇪 Deutsch"],["he","🇮🇱 עברית"]];
   function buildTranslationFields(prefix,kind,maxLength){
     const target=$(prefix+"-translations");if(!target)return;
-    target.innerHTML=languageMeta.map(([code,label])=>'<label>'+safe(label)+(code==="en"?' *':'')+(kind==="textarea"?'<textarea id="'+prefix+'-'+code+'" rows="2" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'></textarea>':'<input id="'+prefix+'-'+code+'" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'>')+'</label>').join("");
+    const options=languageMeta.map(([code,label])=>'<option value="'+code+'">'+safe(label)+' ( '+code+' )</option>').join("");
+    const fields=languageMeta.map(([code,label])=>'<label data-language-panel="'+code+'" '+(code==="en"?'':'hidden')+' >'+safe(label)+(code==="en"?' *':'')+(kind==="textarea"?'<textarea id="'+prefix+'-'+code+'" rows="2" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'></textarea>':'<input id="'+prefix+'-'+code+'" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'>')+'</label>').join("");
+    target.innerHTML='<div class="translation-toolbar"><label>Choose language<select data-translation-picker="'+prefix+'">'+options+'</select></label></div>'+fields;
+    const picker=target.querySelector("[data-translation-picker]");picker.addEventListener("change",()=>target.querySelectorAll("[data-language-panel]").forEach(panel=>{panel.hidden=panel.dataset.languagePanel!==picker.value;}));
   }
   function readTranslations(prefix){return Object.fromEntries(languageMeta.map(([code])=>[code,$(prefix+"-"+code)?.value.trim()||""]));}
   function fillTranslations(prefix,values){languageMeta.forEach(([code])=>{const el=$(prefix+"-"+code);if(el)el.value=values?.[code]||"";});}
@@ -572,7 +574,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const keySelect=$("content-key"),wrap=$("content-translations");
     const keys=Object.keys(pageText.en).filter(k=>typeof pageText.en[k]==="string");
     keySelect.innerHTML=keys.map(k=>'<option value="'+safe(k)+'">'+safe(k)+'</option>').join("");
-    wrap.innerHTML=languageMeta.map(([code,label])=>'<label>'+safe(label)+'<input type="text" data-content-language="'+code+'" maxlength="1200"></label>').join("");
+    const options=languageMeta.map(([code,label])=>'<option value="'+code+'">'+safe(label)+' ( '+code+' )</option>').join("");
+    wrap.innerHTML='<div class="translation-toolbar"><label>Choose language<select id="content-language-select">'+options+'</select></label></div>'+languageMeta.map(([code,label])=>'<label data-language-panel="'+code+'" '+(code==="en"?'':'hidden')+' >'+safe(label)+'<input type="text" data-content-language="'+code+'" maxlength="1200"></label>').join("");
+    $("content-language-select").addEventListener("change",e=>wrap.querySelectorAll("[data-language-panel]").forEach(panel=>{panel.hidden=panel.dataset.languagePanel!==e.target.value;}));
   }
   function fillContentEditor(row){
     $("content-id").value=row?.id||"";$("content-key").value=row?.content_key||$("content-key").value;
@@ -639,12 +643,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("portfolio-category-enabled").checked=category.enabled!==false;
   }
   function initializePortfolioCategoryManager(){
-    const categorySelect=$("portfolio-category-config-select"),languageSelect=$("portfolio-category-language-select"),search=$("portfolio-category-language-search");
+    const categorySelect=$("portfolio-category-config-select"),languageSelect=$("portfolio-category-language-select");
     if(!categorySelect||!languageSelect||categorySelect.dataset.ready)return;
-    const renderLanguages=(query="")=>{const q=query.trim().toLocaleLowerCase(),matches=languageMeta.filter(([code,label])=>(code+" "+label).toLocaleLowerCase().includes(q));languageSelect.innerHTML=matches.map(([code,label])=>'<option value="'+code+'">'+safe(label)+'</option>').join("");if(matches.some(x=>x[0]===activePortfolioConfigLanguage))languageSelect.value=activePortfolioConfigLanguage;else if(matches.length){activePortfolioConfigLanguage=matches[0][0];languageSelect.value=activePortfolioConfigLanguage;}fillPortfolioCategoryEditor();};
+    languageSelect.innerHTML=languageMeta.map(([code,label])=>'<option value="'+code+'">'+safe(label)+'</option>').join("");
     categorySelect.addEventListener("change",()=>{activePortfolioConfigId=categorySelect.value;fillPortfolioCategoryEditor();});
     languageSelect.addEventListener("change",()=>{activePortfolioConfigLanguage=languageSelect.value;fillPortfolioCategoryEditor();});
-    search.addEventListener("input",()=>renderLanguages(search.value));
     $("save-portfolio-category").addEventListener("click",async()=>{
       const button=$("save-portfolio-category"),status=$("portfolio-category-status");button.disabled=true;status.textContent="Saving area settings…";
       try{
@@ -655,16 +658,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         siteSettings.portfolioCategories=normalizePortfolioCategories(saved.data.settings.portfolioCategories);render();status.textContent="Area settings saved and published.";
       }catch(error){status.textContent=error.message||"Could not save area settings.";}finally{button.disabled=false;}
     });
-    categorySelect.dataset.ready="1";renderLanguages("");
+    categorySelect.dataset.ready="1";languageSelect.value=activePortfolioConfigLanguage;fillPortfolioCategoryEditor();
   }
   function resetForm(){form.reset();$("project-id").value="";$("modal-title").textContent="Add a project";$("cancel-edit").hidden=true;editingImageUrl="";editingProjectImages=[];$("project-featured").checked=false;$("project-sort-order").value="0";setStatus("");}
   function showLogin(){authPanel.hidden=false;workspace.hidden=true;form.hidden=true;}
   function initializeAdminNavigation(){
-    const search=$("admin-section-search"),select=$("admin-section-select");if(!search||!select||select.dataset.ready)return;
+    const select=$("admin-section-select");if(!select||select.dataset.ready)return;
     const sections=[...workspace.querySelectorAll("[data-admin-section]")];
     const show=id=>sections.forEach(section=>{section.hidden=section.id!==id;});
-    const filter=()=>{const q=search.value.trim().toLocaleLowerCase();[...select.options].forEach(option=>{const section=sections.find(x=>x.id===option.value);option.hidden=!!q&&!((option.textContent+" "+(section?.dataset.adminSection||"")).toLocaleLowerCase().includes(q));});if(select.selectedOptions[0]?.hidden){const first=[...select.options].find(x=>!x.hidden);if(first){select.value=first.value;show(first.value);}}};
-    search.addEventListener("input",filter);select.addEventListener("change",()=>show(select.value));select.dataset.ready="1";show(select.value||"admin-site-settings");
+    select.addEventListener("change",()=>show(select.value));select.dataset.ready="1";show(select.value||"admin-site-settings");
   }
   function showWorkspace(user){authPanel.hidden=true;workspace.hidden=false;form.hidden=false;$("admin-identity").textContent=user.email||"Administrator";initializeAdminNavigation();initializePortfolioCategoryManager();fillSiteSettingsForm();}
   const OWNER_EMAIL="mehdi.reisee74.11.11@gmail.com";
