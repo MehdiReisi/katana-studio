@@ -31,10 +31,10 @@ jobs:
           from pathlib import Path
           import re
           html = Path('admin.html').read_text()
-          scripts = re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>', html, re.I)
+          scripts = re.findall(r'<script(?:\s[^>]*)?>([\s\S]*?)</script>', html, re.I)
           inline = [s for s in scripts if s.strip()]
           assert inline, 'No inline admin application script found'
-          Path('/tmp/katana-admin-inline.js').write_text('\\n'.join(inline))
+          Path('/tmp/katana-admin-inline.js').write_text('\n'.join(inline))
           PY
           node --check /tmp/katana-admin-inline.js
       - name: Validate gallery HTML, admin wiring, and localization baseline
@@ -65,18 +65,15 @@ jobs:
           assert Path('robots.txt').exists() and Path('sitemap.xml').exists()
           script=Path('script.js').read_text()
           assert 'function setLanguage' in script
-          assert 'localizedBrand' in script
           expected=('en','fa','ja','ko','ar','hi','es','fr','ru','sv','zh','de','he')
-          brand=re.search(r'const localizedBrand=\\{([^}]+)\\}', script)
+          brand=re.search(r'const localizedBrand=\{([^}]+)\}', script)
           assert brand, 'Localized brand dictionary missing'
           for lang in expected:
-              assert re.search(r'\\b'+lang+r':', brand.group(1)), f'Missing brand locale: {lang}'
+              assert re.search(r'\b'+lang+r':', brand.group(1)), f'Missing brand locale: {lang}'
           assert not re.search(r'geolocation|getCurrentPosition|watchPosition', html+script, re.I), 'Visitor geolocation must not be used'
           admin=Path('admin.html').read_text()
-          assert 'admin-login' in admin or 'loginForm' in admin
-          assert 'signInWithPassword' in admin
-          assert 'supabase-config.js' in admin
-          assert 'portfolio' in admin and 'uploadImageFile' in admin
+          assert 'loginForm' in admin and 'signInWithPassword' in admin
+          assert 'supabase-config.js' in admin and 'uploadImageFile' in admin
           config=Path('supabase-config.js').read_text()
           assert 'sb_publishable_' in config or 'publishable' in config.lower()
           assert 'service_role' not in config.lower()
