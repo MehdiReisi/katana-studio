@@ -502,3 +502,14 @@ html[lang="en"] .footer-profile-copy h2 {
 .font-language-card>strong{font-size:14px;color:#f2eee9}
 .font-language-card>strong small{color:#999;font-weight:400}
 @media(max-width:600px){.admin-navigation,.font-language-tools{grid-template-columns:1fr}.admin-navigation h3,.admin-navigation>p{grid-column:auto}.admin-navigation{padding:13px}.font-manager{padding:12px}}
+
+/* Nested site-settings navigator: reveal one focused settings group at a time. */
+.admin-subnavigation{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.admin-subnavigation label{display:flex;flex-direction:column;gap:7px;color:#ccc;font-size:12px}
+.admin-subnavigation input,.admin-subnavigation select{width:100%;min-width:0;background:#080808;color:#f5f5f5;border:1px solid #555;border-radius:8px;padding:11px;font-size:13px}
+.admin-subsection-panel{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+.admin-subsection-panel[hidden]{display:none!important}
+.admin-subsection-panel>.wide,.admin-subsection-panel>.independent-setting{grid-column:1/-1}
+.admin-subsection-panel>.independent-setting{min-width:0}
+.admin-subsection-panel .admin-settings-grid{width:100%}
+@media(max-width:600px){.admin-subnavigation{grid-template-columns:1fr}.admin-subsection-panel{grid-template-columns:1fr}}
