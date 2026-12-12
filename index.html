@@ -130,11 +130,17 @@
     <input type="hidden" id="product-id">
     <div class="admin-settings-grid">
       <div id="product-title-translations" class="admin-settings-grid wide"></div>
-      <label>Category<input id="product-category" maxlength="60" placeholder="e.g. Design service"></label>
+      <label>Category<select id="product-category" required><option value="">Choose a category</option></select></label>
       <div id="product-description-translations" class="admin-settings-grid wide"></div>
-      <label>Price<input id="product-price" type="number" min="0" step="0.01"></label>
-      <label>Currency<select id="product-currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="IRR">IRR</option></select></label>
-      <label class="wide">Image URLs (one URL per line)<textarea id="product-images" rows="3" placeholder="https://..."></textarea></label>
+      <label class="wide">Price &amp; currency<input id="product-price" type="text" inputmode="decimal" maxlength="60" placeholder="25 USD · 25 EUR · 250000 IRR"></label>
+      <div class="product-image-picker wide">
+        <strong>Images</strong>
+        <div class="product-image-actions"><button class="cancel-button" id="product-gallery-button" type="button">Choose from gallery</button><button class="cancel-button" id="product-camera-button" type="button">Take a photo</button></div>
+        <input id="product-image-gallery" type="file" accept="image/*" multiple hidden>
+        <input id="product-image-camera" type="file" accept="image/*" capture="environment" hidden>
+        <p class="form-note">Choose up to 10 images. Original files are uploaded without resizing or compression; new images are added to existing images.</p>
+        <div id="product-image-preview" class="product-image-preview" aria-live="polite"></div>
+      </div>
       <label>Publication<select id="product-status"><option value="draft">Draft</option><option value="published">Published</option></select></label>
       <label class="settings-toggle"><input id="product-featured" type="checkbox"> Featured product</label>
     </div>
