@@ -55,8 +55,10 @@ jobs:
           assert Path('robots.txt').exists()
           assert Path('sitemap.xml').exists()
           assert 'admin-login' in html and 'create-admin' in html
-          assert 'project-title-fa' in html and 'project-title-ja' in html
-          assert 'project-description-fa' in html and 'project-description-ja' in html
+          assert 'project-title-translations' in html and 'project-description-translations' in html
+          assert 'buildTranslationFields' in script
+          assert '"project-title"' in script and '"project-description"' in script
+          assert '["fa",' in script and '["ja",' in script
           assert r'\n<div class="modal-backdrop"' not in html
           css=Path('style.css').read_text()
           assert 'data:image/webp;base64,' in css
