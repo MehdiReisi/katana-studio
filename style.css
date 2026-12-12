@@ -513,3 +513,42 @@ html[lang="en"] .footer-profile-copy h2 {
 .admin-subsection-panel>.independent-setting{min-width:0}
 .admin-subsection-panel .admin-settings-grid{width:100%}
 @media(max-width:600px){.admin-subnavigation{grid-template-columns:1fr}.admin-subsection-panel{grid-template-columns:1fr}}
+
+/* KATANA portfolio — four clear disciplines, editorial cards and responsive filters. */
+.portfolio-category-intro{max-width:760px;margin:36px 0 24px}
+.portfolio-kicker,.project-detail-kicker{display:block;color:var(--red);font-size:10px;letter-spacing:3px;margin-bottom:12px}
+.portfolio-category-intro h3{font-size:clamp(24px,4vw,38px);font-weight:600;letter-spacing:-.6px}
+.portfolio-category-intro p{color:#999;font-size:13px;line-height:1.8;margin-top:10px;max-width:640px}
+.portfolio-toolbar{display:grid;gap:18px;margin:28px 0 22px}
+.portfolio-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
+.portfolio-tab{flex:0 0 auto;background:#151515;color:#aaa;border:1px solid #383838;padding:12px 16px;font-size:11px;cursor:pointer;transition:.2s}
+.portfolio-tab span{color:#777;margin-left:8px;font-variant-numeric:tabular-nums}
+.portfolio-tab.active,.portfolio-tab:hover{border-color:var(--red);color:#fff;background:#211617}
+.portfolio-tab.active span{color:#f1a2a2}
+.portfolio-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.portfolio-search{flex:1 1 240px}.portfolio-search input,.portfolio-sort select{width:100%;background:#151515;color:#eee;border:1px solid #3e3e3e;padding:12px 14px;font-size:12px;min-height:42px}
+.portfolio-sort{flex:0 1 190px}.portfolio-controls>p{margin-left:auto;color:#888;font-size:11px;font-variant-numeric:tabular-nums}
+.project{min-height:320px;border-radius:4px}
+.project-open{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end}
+.project-image{transition:transform .65s ease,opacity .4s ease}
+.project:hover .project-image{transform:scale(1.045);opacity:.88}
+.project-copy{width:100%;padding:28px;min-height:170px;gap:2px}
+.project-copy>span:first-child{font-size:10px;letter-spacing:1.6px;text-transform:uppercase}
+.project-open-link{align-self:flex-start;margin-top:14px;color:#eee!important;font-size:9px!important;letter-spacing:2px;border-bottom:1px solid var(--red);padding-bottom:5px}
+.project-detail-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:18px}
+.project-detail-modal{position:relative;width:min(980px,100%);max-height:92vh;overflow:auto;background:#111;border:1px solid #454545;padding:clamp(22px,4vw,48px)}
+.project-detail-close{position:sticky;top:0;float:right;z-index:2;background:#181818;border:1px solid #555;color:#fff;width:40px;height:40px;font-size:26px;cursor:pointer}
+.project-detail-modal h2{font-size:clamp(28px,5vw,52px);margin:14px 52px 16px 0}
+.project-detail-description{max-width:760px;color:#bbb;font-size:14px;line-height:1.9;margin-bottom:26px;white-space:pre-wrap}
+.project-detail-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.project-detail-gallery img{width:100%;max-height:560px;object-fit:contain;background:#191919;border:1px solid #333}
+.project-detail-gallery img:first-child:nth-last-child(odd){grid-column:1/-1}
+.project-detail-art{min-height:280px;display:grid;place-items:center;background:#191919;color:#382626;font-size:180px}
+.portfolio-category-manager{border:1px solid #393939;background:#141414;padding:18px;margin:20px 0 26px}
+.portfolio-category-manager h4{font-size:14px;margin-bottom:14px}
+.portfolio-category-manager-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.portfolio-category-manager-grid label{display:flex;flex-direction:column;gap:7px;font-size:11px;color:#bbb}
+.portfolio-category-manager-grid input,.portfolio-category-manager-grid select,.portfolio-category-manager-grid textarea{width:100%;min-width:0;background:#090909;color:#f5f3ef;border:1px solid #444;padding:11px;font:inherit;font-size:12px}
+.portfolio-category-manager-grid .wide{grid-column:1/-1}
+.portfolio-category-manager-grid .settings-toggle{flex-direction:row;align-items:center}
+@media(max-width:600px){.portfolio-controls{align-items:stretch}.portfolio-sort{flex:1 1 100%}.portfolio-controls>p{margin-left:0}.project{min-height:300px}.project-copy{padding:22px}.project-detail-gallery{grid-template-columns:1fr}.portfolio-category-manager-grid{grid-template-columns:1fr}.portfolio-category-manager-grid .wide{grid-column:auto}.project-detail-modal{padding:20px 15px}}
