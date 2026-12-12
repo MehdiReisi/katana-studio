@@ -1,4 +1,4 @@
-name: Deploy travel demo to GitHub Pages
+name: Deploy travel demo to GitHub Pages (prototype)
 on:
   push:
     branches: [main]
