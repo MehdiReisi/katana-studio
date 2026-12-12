@@ -439,3 +439,12 @@ html[lang="fa"] :is(.hero-content,.hero-copy .hero-content) {
 .footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:22px;border-top:1px solid #292929;color:#777;font-size:10px;letter-spacing:1px}
 .footer-bottom a:hover{color:#eee!important}
 @media(max-width:650px){.site-footer{padding:42px 6% 22px}.footer-profile{align-items:flex-start;gap:15px}.footer-avatar{width:76px;height:76px;flex-basis:76px}.footer-profile-copy h2{font-size:21px}.footer-profile-copy p{font-size:12px}.footer-bottom{justify-content:center;text-align:center;flex-direction:column;gap:12px}}
+
+
+/* KATANA Persian font manager: the admin-selected/uploaded family applies site-wide. */
+html[lang="fa"] body,html[lang="fa"] body *:not(svg):not(path){font-family:var(--katana-persian-font,"B Nazanin"),"Vazirmatn",serif!important;letter-spacing:0!important}
+html[lang="fa"] .logo,html[lang="fa"] .logo span,html[lang="fa"] footer .footer-bottom span{font-family:"Manrope",sans-serif!important}
+.font-manager{grid-column:1/-1;padding:16px;border:1px solid #494949;border-radius:12px;background:#111}
+.font-manager>strong{display:block;color:#f2eee9;font-size:15px;margin-bottom:8px}
+.font-manager label{margin-top:12px}
+.font-manager .form-note{line-height:1.8}
