@@ -1,0 +1,15 @@
+/* KATANA Studio Persian web-font catalog. Binaries are delivered by jsDelivr from official upstream projects. See LICENSES.md. */
+@font-face{font-family:"Vazirmatn";src:url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@master/fonts/webfonts/Vazirmatn-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@master/fonts/webfonts/Vazirmatn-Bold.woff2") format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:"Estedad";src:url("https://cdn.jsdelivr.net/gh/aminabedi68/Estedad@master/fonts/webfonts/Estedad%5Bwght%5D.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Shabnam";src:url("https://cdn.jsdelivr.net/gh/rastikerdar/shabnam-font@master/dist/Shabnam.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Shabnam";src:url("https://cdn.jsdelivr.net/gh/rastikerdar/shabnam-font@master/dist/Shabnam-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Sahel";src:url("https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@master/dist/Sahel.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Sahel";src:url("https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@master/dist/Sahel-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Samim";src:url("https://cdn.jsdelivr.net/gh/rastikerdar/samim-font@master/dist/Samim.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Samim";src:url("https://cdn.jsdelivr.net/gh/rastikerdar/samim-font@master/dist/Samim-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Gandom";src:url("https://cdn.jsdelivr.net/gh/rastikerdar/gandom-font@master/dist/Gandom.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Parastoo";src:url("https://cdn.jsdelivr.net/gh/rastikerdar/parastoo-font@master/dist/Parastoo.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Parastoo";src:url("https://cdn.jsdelivr.net/gh/rastikerdar/parastoo-font@master/dist/Parastoo-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Tanha";src:url("https://cdn.jsdelivr.net/gh/rastikerdar/tanha-font@master/dist/Tanha.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Lalezar";src:url("https://cdn.jsdelivr.net/gh/BornaIz/Lalezar@master/fonts/webfonts/Lalezar-Regular.woff") format("woff");font-weight:400;font-display:swap}
