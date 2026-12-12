@@ -1,0 +1,84 @@
+name: KATANA pull request checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'admin.html'
+      - 'script.js'
+      - 'style.css'
+      - 'supabase-config.js'
+      - '.github/workflows/katana-pr-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check public JavaScript syntax
+        run: node --check script.js
+      - name: Check admin inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('admin.html').read_text()
+          scripts = re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>', html, re.I)
+          inline = [s for s in scripts if s.strip()]
+          assert inline, 'No inline admin application script found'
+          Path('/tmp/katana-admin-inline.js').write_text('\\n'.join(inline))
+          PY
+          node --check /tmp/katana-admin-inline.js
+      - name: Validate gallery HTML, admin wiring, and localization baseline
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+          class Check(HTMLParser):
+              void = {'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
+              def __init__(self):
+                  super().__init__()
+                  self.stack=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag not in self.void:
+                      self.stack.append(tag)
+              def handle_endtag(self, tag):
+                  if tag in self.void:
+                      return
+                  if not self.stack or self.stack[-1] != tag:
+                      raise SystemExit(f'Unexpected closing tag: {tag}')
+                  self.stack.pop()
+          html=Path('index.html').read_text()
+          parser=Check(); parser.feed(html); parser.close()
+          assert not parser.stack, f'Unclosed tags: {parser.stack}'
+          assert 'application/ld+json' in html and 'rel="canonical"' in html
+          assert 'supabase-js@2' in html and 'KATANA_CONFIG' in html
+          assert Path('robots.txt').exists() and Path('sitemap.xml').exists()
+          script=Path('script.js').read_text()
+          assert 'function setLanguage' in script
+          assert 'localizedBrand' in script
+          expected=('en','fa','ja','ko','ar','hi','es','fr','ru','sv','zh','de','he')
+          brand=re.search(r'const localizedBrand=\\{([^}]+)\\}', script)
+          assert brand, 'Localized brand dictionary missing'
+          for lang in expected:
+              assert re.search(r'\\b'+lang+r':', brand.group(1)), f'Missing brand locale: {lang}'
+          assert not re.search(r'geolocation|getCurrentPosition|watchPosition', html+script, re.I), 'Visitor geolocation must not be used'
+          admin=Path('admin.html').read_text()
+          assert 'admin-login' in admin or 'loginForm' in admin
+          assert 'signInWithPassword' in admin
+          assert 'supabase-config.js' in admin
+          assert 'portfolio' in admin and 'uploadImageFile' in admin
+          config=Path('supabase-config.js').read_text()
+          assert 'sb_publishable_' in config or 'publishable' in config.lower()
+          assert 'service_role' not in config.lower()
+          print('Gallery structure, admin auth wiring, 13 locale identifiers, and privacy checks passed.')
+          PY
