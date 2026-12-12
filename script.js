@@ -249,6 +249,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     ["zh","中文","Noto Sans SC","Noto Sans SC,system-ui,Arial"],["de","Deutsch","Manrope","Manrope,Cormorant Garamond,Arial,Georgia,system-ui"],["he","עברית","Noto Sans Hebrew","Noto Sans Hebrew,system-ui,Arial"]
   ];
   const fontOptions=list=>list.split(",").map(x=>x.trim()).filter(Boolean);
+  let activeFontLocale="fa";
+  function renderFontLocaleEditor(fonts){
+    const select=$("font-language-select"),wrap=$("site-font-library");if(!select||!wrap)return;
+    const meta=fontLocaleMeta.find(x=>x[0]===activeFontLocale)||fontLocaleMeta[0], [code,label,defaultFamily,options]=meta,current=fonts[code]||{},selected=current.family||defaultFamily;
+    select.value=code;
+    wrap.innerHTML='<div class="font-language-card"><strong>'+safe(label)+' <small>('+code+')</small></strong><label for="font-family-'+code+'">Font family</label><select id="font-family-'+code+'" data-font-locale="'+code+'">'+fontOptions(options).map(f=>'<option value="'+safe(f)+'"'+(f===selected?' selected':'')+'>'+safe(f)+'</option>').join("")+'</select><label class="font-upload-label">Upload custom font<input type="file" accept=".woff2,.woff,.otf,.ttf,font/woff2,font/woff,font/otf,font/ttf" data-font-upload="'+code+'"></label><small>'+(current.url?'Custom font uploaded':'Use library font or upload your own')+'</small></div>';
+  }
+  function initializeFontLanguagePicker(fonts){
+    const select=$("font-language-select"),search=$("font-language-search");if(!select||!search)return;
+    const renderOptions=(query="")=>{const q=query.trim().toLocaleLowerCase();const matches=fontLocaleMeta.filter(([code,label])=>(label+" "+code).toLocaleLowerCase().includes(q));select.innerHTML=matches.map(([code,label])=>'<option value="'+code+'">'+safe(label)+' ('+code+')</option>').join("");if(matches.some(x=>x[0]===activeFontLocale))select.value=activeFontLocale;else if(matches.length){activeFontLocale=matches[0][0];select.value=activeFontLocale;}renderFontLocaleEditor(fonts);};
+    if(!select.dataset.ready){search.addEventListener("input",()=>renderOptions(search.value));select.addEventListener("change",()=>{activeFontLocale=select.value;renderFontLocaleEditor((siteSettings.appearance||{}).fonts||{});});select.dataset.ready="1";}
+    search.value="";renderOptions("");
+  }
   const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",mapLocation:"Manhattan Beach, California, USA",mapLatitude:33.8847,mapLongitude:-118.4109,eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:"",fonts:{}}};
   let siteSettings=JSON.parse(JSON.stringify(defaultSiteSettings));
   const localizedProfileCopy={
@@ -358,7 +371,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("site-twitter-url").value=p.twitter||"";$("site-facebook-url").value=p.facebook||"";$("site-youtube-url").value=p.youtube||"";
     $("site-template").value=v.template||"katana";
     $("site-accent-color").value=v.accent||"#c62828";$("site-background-color").value=v.backgroundColor||"#101010";
-    const fontWrap=$("site-font-library");if(fontWrap){const fonts=v.fonts||{};fontWrap.innerHTML=fontLocaleMeta.map(([code,label,defaultFamily,options])=>{const current=fonts[code]||{},selected=current.family||((code==="fa"&&v.fontFamily)||defaultFamily);return '<div class="font-language-card"><label for="font-family-'+code+'">'+safe(label)+' <small>('+code+')</small></label><select id="font-family-'+code+'" data-font-locale="'+code+'">'+fontOptions(options).map(f=>'<option value="'+safe(f)+'"'+(f===selected?' selected':'')+'>'+safe(f)+'</option>').join("")+'</select><label class="font-upload-label">Upload custom font<input type="file" accept=".woff2,.woff,.otf,.ttf,font/woff2,font/woff,font/otf,font/ttf" data-font-upload="'+code+'"></label><small>'+(current.url?'Custom font uploaded':'Use library font or upload your own')+'</small></div>';}).join("");}
+    const fonts=v.fonts||{};initializeFontLanguagePicker(fonts);
     $("site-font-current").textContent="13 language font settings are managed centrally. Save once, then refresh the site.";
     initializeSiteMapPicker();
   }
@@ -388,7 +401,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           if(up.error)throw up.error;
           url=client.storage.from("katana-fonts").getPublicUrl(path).data.publicUrl;
         }
-        fontSettings[code]={family:selector?.value||defaultFamily,url};
+        fontSettings[code]=code===activeFontLocale?{family:selector?.value||previousFonts[code]?.family||defaultFamily,url}:{...(previousFonts[code]||{}),family:previousFonts[code]?.family||defaultFamily};
       }
       const nextSettings={...siteSettings,profile:{...(siteSettings.profile||{}),name:$("site-profile-name").value.trim(),role:$("site-profile-role").value.trim(),bio:$("site-profile-bio").value.trim(),avatar:avatarUpload||$("site-avatar-url").value.trim(),email:$("site-contact-email").value.trim(),telegram:$("site-telegram-url").value.trim(),instagram:$("site-instagram-url").value.trim(),phone1:$("site-phone-1").value.trim(),phone2:$("site-phone-2").value.trim(),phone3:$("site-phone-3").value.trim(),eitaa:$("site-eitaa-url").value.trim(),whatsapp:$("site-whatsapp-url").value.trim(),rubika:$("site-rubika-url").value.trim(),twitter:$("site-twitter-url").value.trim(),facebook:$("site-facebook-url").value.trim(),youtube:$("site-youtube-url").value.trim()},appearance:{...(siteSettings.appearance||{}),template:$("site-template").value,accent:$("site-accent-color").value,backgroundColor:$("site-background-color").value,backgroundImage:backgroundUpload||$("site-background-url").value.trim(),fonts:fontSettings}};
       const saved=await client.from("site_settings").update({settings:nextSettings,updated_at:new Date().toISOString()}).eq("id",true).select("id,settings,updated_at").maybeSingle();
@@ -542,7 +555,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   function closeModal(){modal.hidden=true;document.body.classList.remove("modal-open");resetForm();}
   function resetForm(){form.reset();$("project-id").value="";$("modal-title").textContent="Add a project";$("cancel-edit").hidden=true;editingImageUrl="";setStatus("");}
   function showLogin(){authPanel.hidden=false;workspace.hidden=true;form.hidden=true;}
-  function showWorkspace(user){authPanel.hidden=true;workspace.hidden=false;form.hidden=false;$("admin-identity").textContent=user.email||"Administrator";fillSiteSettingsForm();}
+  function initializeAdminNavigation(){
+    const search=$("admin-section-search"),select=$("admin-section-select");if(!search||!select||select.dataset.ready)return;
+    const sections=[...workspace.querySelectorAll("[data-admin-section]")];
+    const show=id=>sections.forEach(section=>{section.hidden=section.id!==id;});
+    const filter=()=>{const q=search.value.trim().toLocaleLowerCase();[...select.options].forEach(option=>{const section=sections.find(x=>x.id===option.value);option.hidden=!!q&&!((option.textContent+" "+(section?.dataset.adminSection||"")).toLocaleLowerCase().includes(q));});if(select.selectedOptions[0]?.hidden){const first=[...select.options].find(x=>!x.hidden);if(first){select.value=first.value;show(first.value);}}};
+    search.addEventListener("input",filter);select.addEventListener("change",()=>show(select.value));select.dataset.ready="1";show(select.value||"admin-site-settings");
+  }
+  function showWorkspace(user){authPanel.hidden=true;workspace.hidden=false;form.hidden=false;$("admin-identity").textContent=user.email||"Administrator";initializeAdminNavigation();fillSiteSettingsForm();}
   const OWNER_EMAIL="mehdi.reisee74.11.11@gmail.com";
   async function verifyAdmin(user){
     if(!user||!user.id)throw new Error("No authenticated user was returned. Please sign in again.");
