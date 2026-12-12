@@ -64,7 +64,7 @@ jobs:
           assert Path('robots.txt').exists() and Path('sitemap.xml').exists()
           script=Path('script.js').read_text()
           assert 'function setLanguage' in script
-          assert 'language=supported?lang:"en"' in script and 'pageText[language]||pageText.en' in script, 'Locale fallback logic missing'
+          assert 'language=supported?lang:"en"' in script and '...(pageText[language]||{})' in script, 'Locale fallback logic missing'
           expected=('en','fa','ja','ko','ar','hi','es','fr','ru','sv','zh','de','he')
           brand=script.split('const localizedBrand={',1)[1].split('}',1)[0]
           page_text=script.split('const pageText={',1)[1].split('let language=',1)[0]
