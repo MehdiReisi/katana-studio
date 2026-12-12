@@ -26,3 +26,13 @@ The included GitHub Actions workflow publishes only this `travel-demo/` folder t
 
 ## Customization before client handoff
 Replace the demo brand, destination content, email, social links and stock images with the client's approved details. Confirm the final page list, languages, booking workflow, currencies and content-management needs before production.
+
+
+## Booking prototype (new)
+- **Tours**: `tours.html` lists owner-created tours, upcoming availability and completed-tour history.
+- **Admin**: `admin.html` creates, edits and deletes tours; sets dates, duration, capacity (1–1,000), two description fields, price/currency, images, payment preference, contact links, written address and map embed.
+- **Reservations**: visitors can reserve 1–1,000 seats (subject to remaining capacity), see the total, add a message and attach small files. The browser demo stores attached files locally and the admin panel can download them.
+- **Capacity**: reservation counts are calculated from saved reservations; full tours cannot accept more seats.
+- **Storage**: all prototype data is stored in the current browser's localStorage. It is not shared across browsers or devices and has no owner authentication.
+- **Payments**: payment options are selectable per tour, but checkout is simulated. No card, PayPal, bank or crypto transaction is processed.
+- **Production work still required**: secure backend/database, atomic capacity locking against simultaneous bookings, authenticated admin accounts, private document storage, server-side file validation, payment-provider integration and verified payment webhooks. Never use this local demo to collect real identity documents or payments.
