@@ -1,0 +1,103 @@
+name: KATANA pull request checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'admin.html'
+      - 'script.js'
+      - 'style.css'
+      - 'supabase-config.js'
+      - '.github/workflows/katana-pr-check.yml'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check public JavaScript syntax
+        run: node --check script.js
+      - name: Check admin inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('admin.html').read_text()
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S | re.I)
+          inline = [s for s in scripts if s.strip()]
+          assert inline, 'No inline admin application script found'
+          Path('/tmp/katana-admin-inline.js').write_text(chr(10).join(inline))
+          PY
+          node --check /tmp/katana-admin-inline.js
+      - name: Validate gallery HTML, admin wiring, and localization baseline
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Check(HTMLParser):
+              void = {'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
+              def __init__(self):
+                  super().__init__()
+                  self.stack=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag not in self.void:
+                      self.stack.append(tag)
+              def handle_endtag(self, tag):
+                  if tag in self.void:
+                      return
+                  if not self.stack or self.stack[-1] != tag:
+                      raise SystemExit(f'Unexpected closing tag: {tag}')
+                  self.stack.pop()
+          html=Path('index.html').read_text()
+          parser=Check(); parser.feed(html); parser.close()
+          assert not parser.stack, f'Unclosed tags: {parser.stack}'
+          assert 'application/ld+json' in html and 'rel="canonical"' in html
+          assert 'supabase-js@2' in html and 'KATANA_CONFIG' in html
+          assert Path('robots.txt').exists() and Path('sitemap.xml').exists()
+          script=Path('script.js').read_text()
+          assert 'function setLanguage' in script
+          assert 'language=supported?lang:"en"' in script and '...(pageText[language]||{})' in script, 'Locale fallback logic missing'
+          expected=('en','fa','ja','ko','ar','hi','es','fr','ru','sv','zh','de','he')
+          brand=script.split('const localizedBrand={',1)[1].split('}',1)[0]
+          page_text=script.split('const pageText={',1)[1].split('let language=',1)[0]
+          for lang in expected:
+              assert lang+':{' in page_text, f'Missing gallery translation dictionary: {lang}'
+          for lang in expected:
+              assert lang+':' in brand, f'Missing brand locale: {lang}'
+          assert not any(term in (html+script).lower() for term in ('geolocation','getcurrentposition','watchposition')), 'Visitor geolocation must not be used'
+          admin=Path('admin.html').read_text()
+          assert 'loginForm' in admin and 'signInWithPassword' in admin
+          assert 'supabase-config.js' in admin and 'uploadImageFile' in admin
+          admin_locales=('fa','en','ja','ko','ar','hi','es','fr','ru','sv','zh','de','he')
+          assert 'id="adminLanguage"' in admin and 'function applyAdminLanguage' in admin
+          for lang in admin_locales:
+              assert "['"+lang+"'," in admin, f'Missing admin translation editor locale: {lang}'
+              assert lang+':{admin:' in admin, f'Missing admin UI locale dictionary: {lang}'
+          for field in ('titleTranslations','descriptionTranslations','categoryTranslations','contentTitleTranslations','contentBodyTranslations'):
+              assert 'id="'+field+'"' in admin, f'Missing 13-language editor: {field}'
+          assert "title:readTranslations('title')" in admin and "description:readTranslations('description')" in admin
+          assert "title:readTranslations('ct')" in admin and "body:readTranslations('cb')" in admin
+          assert "fillTranslations('title',t)" in admin and "fillTranslations('ct',t)" in admin
+          assert not any(old in admin for old in ('titleFa','titleEn','titleJa','descFa','descEn','descJa','ctFa','ctEn','ctJa','cbFa','cbEn','cbJa')), 'Legacy three-language-only fields remain'
+          field_keys=set(__import__('re').findall(r'data-admin-label="([^"]+)"', admin))
+          assert len(field_keys) >= 25, 'Expected localized admin field labels are missing'
+          assert 'adminFieldTranslations={' in admin, 'Admin field translations are missing'
+          for key in field_keys:
+              assert key+':[' in admin, f'Missing admin label translation: {key}'
+          deploy=Path('.github/workflows/deploy-pages.yml').read_text()
+          assert 'admin.html' in deploy and 'supabase-config.js' in deploy
+          assert 'cp index.html admin.html supabase-config.js' in deploy
+          config=Path('supabase-config.js').read_text()
+          assert 'sb_publishable_' in config or 'publishable' in config.lower()
+          assert 'service_role:' not in config.lower() and 'service_role"' not in config.lower()
+          print('Gallery structure, admin auth wiring, 13 gallery language dictionaries, selectable locale identifiers, safe fallback, and privacy checks passed.')
+          PY

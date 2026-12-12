@@ -374,3 +374,23 @@ html[lang="ko"] body,html[lang="ko"] .hero h1,html[lang="ko"] .hero-copy h1,html
     background-repeat:no-repeat!important;
   }
 }
+
+
+/* KATANA signature finish — gallery-focused visual refinement */
+:root{--katana-ink:#090909;--katana-red:#c62828;--katana-line:rgba(255,255,255,.11);--katana-muted:#aaa}
+::selection{background:var(--katana-red);color:#fff}
+body{background:var(--katana-ink)}
+header{backdrop-filter:blur(16px);background:rgba(9,9,9,.88);border-bottom-color:var(--katana-line)}
+.logo-lockup{transition:opacity .25s ease,transform .25s ease}
+.logo-lockup:hover{opacity:.82;transform:translateY(-1px)}
+nav a{transition:color .2s ease,opacity .2s ease}
+nav a:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--katana-red);outline-offset:4px}
+.section{position:relative}
+.section h2{letter-spacing:-.035em}
+#work .portfolio-card,.portfolio-card,.project-card{transition:transform .35s ease,border-color .35s ease,filter .35s ease}
+#work .portfolio-card:hover,.portfolio-card:hover,.project-card:hover{transform:translateY(-5px);filter:brightness(1.06)}
+button,.btn,.cta{transition:transform .2s ease,background-color .2s ease,border-color .2s ease}
+button:hover,.btn:hover,.cta:hover{transform:translateY(-1px)}
+footer{border-top:1px solid var(--katana-line)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:700px){header{padding-left:5%;padding-right:5%}.section{padding-left:6%;padding-right:6%}}
