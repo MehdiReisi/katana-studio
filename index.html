@@ -30,7 +30,7 @@
   <title>KATANA Studio | Brand Identity & Web Design</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Estedad:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261212-product-form-2">
+  <link rel="stylesheet" href="style.css?v=20261212-product-form-3">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><style>#site-map-picker{height:320px;min-height:260px;width:100%;border:1px solid #454545;border-radius:12px;z-index:1;background:#222}.map-picker-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.map-picker-tools input{flex:1;min-width:180px}.map-picker-tools button{padding:10px 14px;border:1px solid #555;background:#242424;color:#fff;border-radius:8px}.map-coordinates{font-size:12px;opacity:.75;margin-top:8px}</style>
 </head>
 <body>
@@ -130,7 +130,32 @@
     <input type="hidden" id="product-id">
     <div class="admin-settings-grid">
       <label>Category<select id="product-category" required><option value="">Choose a category</option></select></label>
-      <label class="wide">Price &amp; currency<input id="product-price" type="text" inputmode="decimal" maxlength="60" placeholder="25 USD · 25 EUR · 250000 IRR"></label>
+      <div class="product-image-picker wide product-pricing-panel" id="product-pricing-panel">
+        <strong>Price &amp; Currency</strong>
+        <div class="product-price-row">
+          <label for="product-price">Amount<input id="product-price" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter amount"></label>
+          <label for="product-currency">Currency<select id="product-currency">
+            <option value="USD">USD — US Dollar ($)</option><option value="EUR">EUR — Euro (€)</option><option value="GBP">GBP — British Pound (£)</option><option value="IRR">IRR — Iranian Rial (﷼)</option><option value="IRT">IRT — Iranian Toman</option><option value="USDT">USDT — Tether</option><option value="BTC">BTC — Bitcoin</option><option value="ETH">ETH — Ethereum</option><option value="AED">AED — UAE Dirham</option><option value="TRY">TRY — Turkish Lira</option><option value="JPY">JPY — Japanese Yen (¥)</option><option value="CNY">CNY — Chinese Yuan (¥)</option><option value="CAD">CAD — Canadian Dollar</option><option value="AUD">AUD — Australian Dollar</option><option value="CHF">CHF — Swiss Franc</option><option value="OTHER">Other</option>
+          </select></label>
+        </div>
+        <div class="product-payment-methods">
+          <span class="product-payment-title">Payment methods <small>(select all that apply)</small></span>
+          <div class="product-payment-options">
+            <label><input type="checkbox" data-payment-method value="bank_transfer"> Bank transfer</label>
+            <label><input type="checkbox" data-payment-method value="card_transfer"> Local card transfer</label>
+            <label><input type="checkbox" data-payment-method value="paypal"> PayPal</label>
+            <label><input type="checkbox" data-payment-method value="wise"> Wise</label>
+            <label><input type="checkbox" data-payment-method value="payoneer"> Payoneer</label>
+            <label><input type="checkbox" data-payment-method value="stripe"> Stripe</label>
+            <label><input type="checkbox" data-payment-method value="usdt_trc20"> USDT · TRC20</label>
+            <label><input type="checkbox" data-payment-method value="usdt_erc20"> USDT · ERC20</label>
+            <label><input type="checkbox" data-payment-method value="bitcoin"> Bitcoin</label>
+            <label><input type="checkbox" data-payment-method value="ethereum"> Ethereum</label>
+            <label><input type="checkbox" data-payment-method value="cash"> Cash</label>
+            <label><input type="checkbox" data-payment-method value="other"> Other</label>
+          </div>
+        </div>
+      </div>
       <div class="product-image-picker wide">
         <strong>Images</strong>
         <div class="product-image-actions"><button class="cancel-button" id="product-gallery-button" type="button">Choose from gallery</button><button class="cancel-button" id="product-camera-button" type="button">Take a photo</button></div>
@@ -181,6 +206,6 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>window.KATANA_CONFIG={supabaseUrl:"https://bvxtycmqjqqrflwnvbcz.supabase.co",supabaseKey:"sb_publishable_VuTSCnMQoidkoB7Q0GQzmQ_aawFnQhw"};</script>
-<script src="script.js?v=20261212-product-form-2"></script>
+<script src="script.js?v=20261212-product-form-3"></script>
 </body>
 </html>
