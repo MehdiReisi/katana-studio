@@ -268,7 +268,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     addPhone(p.phone1);addPhone(p.phone2);addPhone(p.phone3);
     if(p.email)entries.push('<a class="contact-chip" href="mailto:'+safe(p.email)+'"><span class="contact-mark">✉</span><span>EMAIL</span></a>');
     addLink("TELEGRAM","➤",p.telegram);addLink("INSTAGRAM","◎",p.instagram);addLink("EITAA","E",p.eitaa);addLink("WHATSAPP","◉",p.whatsapp);addLink("RUBIKA","R",p.rubika);addLink("X / TWITTER","𝕏",p.twitter);addLink("FACEBOOK","f",p.facebook);addLink("YOUTUBE","▶",p.youtube);
-    if(p.address)entries.push('<span class="contact-chip contact-address"><span class="contact-mark">⌖</span><span>'+safe(p.address)+'</span></span>');
+    const writtenAddress=localized(p.address);if(writtenAddress)entries.push('<span class="contact-chip contact-address"><span class="contact-mark">⌖</span><span>'+safe(writtenAddress)+'</span></span>');
     const linksHtml=entries.join("");
     $("profile-socials").innerHTML=linksHtml;
     $("contact-links").innerHTML=linksHtml;
@@ -280,8 +280,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       const locationTitle=document.querySelector("[data-page-i18n='locationTitle']");
       const locationText=document.querySelector("[data-page-i18n='locationText']");
       const mapFrame=$("location-map-frame"),mapLink=$("location-map-link"),encoded=encodeURIComponent(mapQuery);
-      if(locationTitle)locationTitle.textContent=language==="fa"?"موقعیت استودیو: "+mapQuery:language==="ja"?"スタジオ所在地: "+mapQuery:language==="ko"?"스튜디오 위치: "+mapQuery:mapQuery;
-      if(locationText)locationText.textContent=language==="fa"?"موقعیت انتخاب‌شده برای استودیو KATANA: "+mapQuery:language==="ja"?"KATANA Studio — "+mapQuery:language==="ko"?"KATANA Studio — "+mapQuery:"KATANA Studio — "+mapQuery;
+      const writtenAddress=localized(p.address);
+      if(locationTitle){locationTitle.textContent=writtenAddress;locationTitle.hidden=!writtenAddress;}
+      if(locationText){locationText.textContent="";locationText.hidden=true;}
       if(mapFrame){mapFrame.src="https://maps.google.com/maps?q="+encoded+"&t=&z=13&ie=UTF8&iwloc=&output=embed";mapFrame.title="Map: "+mapQuery;}
       if(mapLink)mapLink.href="https://www.google.com/maps/search/?api=1&query="+encoded;
     }
@@ -305,7 +306,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           phone1:oldProfile.phone1||oldContact.phone1||raw.phone1||"",
           phone2:oldProfile.phone2||oldContact.phone2||raw.phone2||"",
           phone3:oldProfile.phone3||oldContact.phone3||raw.phone3||"",
-          address:oldProfile.address||oldProfile.location||oldContact.address||raw.address||"",
+          address:oldProfile.address??oldContact.address??raw.address??"",
           mapLocation:oldProfile.mapLocation||"Manhattan Beach, California, USA",mapLatitude:Number(oldProfile.mapLatitude)||33.8847,mapLongitude:Number(oldProfile.mapLongitude)||-118.4109,
           eitaa:oldProfile.eitaa||oldContact.eitaa||raw.eitaa||"",
           whatsapp:oldProfile.whatsapp||oldContact.whatsapp||raw.whatsapp||"",
@@ -335,7 +336,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("site-profile-name").value=p.name||"";$("site-profile-role").value=p.role||"";$("site-profile-bio").value=p.bio||"";
     $("site-avatar-url").value=p.avatar||"";$("site-background-url").value=v.backgroundImage||"";$("site-avatar-upload").value="";$("site-background-upload").value="";
     $("site-contact-email").value=p.email||"";$("site-telegram-url").value=p.telegram||"";$("site-instagram-url").value=p.instagram||"";
-    $("site-location-text").value=p.address||p.location||"";$("site-map-location").value=p.mapLocation||"Manhattan Beach, California, USA";siteMapCoords={lat:Number(p.mapLatitude)||33.8847,lng:Number(p.mapLongitude)||-118.4109};$("site-phone-1").value=p.phone1||"";$("site-phone-2").value=p.phone2||"";$("site-phone-3").value=p.phone3||"";
+    const addressWrap=$("site-address-translations");if(addressWrap){if(!addressWrap.dataset.ready){addressWrap.innerHTML=languageMeta.map(([code,label])=>'<label>'+safe(label)+'<input id="site-address-'+code+'" type="text" maxlength="500" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'"></label>').join("");addressWrap.dataset.ready="1";}languageMeta.forEach(([code])=>{const input=$("site-address-"+code);if(input)input.value=typeof p.address==="string"?(code==="en"?p.address:""):((p.address&&p.address[code])||"");});}$("site-map-location").value=p.mapLocation||"Manhattan Beach, California, USA";siteMapCoords={lat:Number(p.mapLatitude)||33.8847,lng:Number(p.mapLongitude)||-118.4109};$("site-phone-1").value=p.phone1||"";$("site-phone-2").value=p.phone2||"";$("site-phone-3").value=p.phone3||"";
     $("site-eitaa-url").value=p.eitaa||"";$("site-whatsapp-url").value=p.whatsapp||"";$("site-rubika-url").value=p.rubika||"";
     $("site-twitter-url").value=p.twitter||"";$("site-facebook-url").value=p.facebook||"";$("site-youtube-url").value=p.youtube||"";
     $("site-template").value=v.template||"katana";
@@ -343,7 +344,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     initializeSiteMapPicker();
   }
   async function saveSiteSettings(e){
-    e.preventDefault();const previousMapLocation=(siteSettings.profile?.mapLocation||"Manhattan Beach, California, USA").trim();const requestedMapLocation=$("site-map-location").value.trim();if(!requestedMapLocation){$("site-settings-status").textContent="Enter a map location before saving.";return;}if(requestedMapLocation!==previousMapLocation&&!confirm("Confirm changing the public KATANA map location to:\n\n"+requestedMapLocation+"\n\nSave and publish this location?"))return;const b=document.querySelector('#site-settings-form [type="submit"]');b.disabled=true;$("site-settings-status").textContent="Saving design settings…";
+    e.preventDefault();const b=document.querySelector('#site-settings-form [type="submit"]');b.disabled=true;$("site-settings-status").textContent="Saving design settings…";
     try{
       const uploadAdminImage=async(file,prefix)=>{
         if(!file)return "";
@@ -356,7 +357,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       };
       const avatarUpload=await uploadAdminImage($("site-avatar-upload").files[0],"profile");
       const backgroundUpload=await uploadAdminImage($("site-background-upload").files[0],"background");
-      const nextSettings={...siteSettings,profile:{...(siteSettings.profile||{}),name:$("site-profile-name").value.trim(),role:$("site-profile-role").value.trim(),bio:$("site-profile-bio").value.trim(),avatar:avatarUpload||$("site-avatar-url").value.trim(),email:$("site-contact-email").value.trim(),telegram:$("site-telegram-url").value.trim(),instagram:$("site-instagram-url").value.trim(),phone1:$("site-phone-1").value.trim(),phone2:$("site-phone-2").value.trim(),phone3:$("site-phone-3").value.trim(),address:$("site-location-text").value.trim(),mapLocation:$("site-map-location").value.trim(),mapLatitude:siteMapCoords.lat,mapLongitude:siteMapCoords.lng,eitaa:$("site-eitaa-url").value.trim(),whatsapp:$("site-whatsapp-url").value.trim(),rubika:$("site-rubika-url").value.trim(),twitter:$("site-twitter-url").value.trim(),facebook:$("site-facebook-url").value.trim(),youtube:$("site-youtube-url").value.trim()},appearance:{...(siteSettings.appearance||{}),template:$("site-template").value,accent:$("site-accent-color").value,backgroundColor:$("site-background-color").value,backgroundImage:backgroundUpload||$("site-background-url").value.trim()}};
+      const nextSettings={...siteSettings,profile:{...(siteSettings.profile||{}),name:$("site-profile-name").value.trim(),role:$("site-profile-role").value.trim(),bio:$("site-profile-bio").value.trim(),avatar:avatarUpload||$("site-avatar-url").value.trim(),email:$("site-contact-email").value.trim(),telegram:$("site-telegram-url").value.trim(),instagram:$("site-instagram-url").value.trim(),phone1:$("site-phone-1").value.trim(),phone2:$("site-phone-2").value.trim(),phone3:$("site-phone-3").value.trim(),eitaa:$("site-eitaa-url").value.trim(),whatsapp:$("site-whatsapp-url").value.trim(),rubika:$("site-rubika-url").value.trim(),twitter:$("site-twitter-url").value.trim(),facebook:$("site-facebook-url").value.trim(),youtube:$("site-youtube-url").value.trim()},appearance:{...(siteSettings.appearance||{}),template:$("site-template").value,accent:$("site-accent-color").value,backgroundColor:$("site-background-color").value,backgroundImage:backgroundUpload||$("site-background-url").value.trim()}};
       const saved=await client.from("site_settings").update({settings:nextSettings,updated_at:new Date().toISOString()}).eq("id",true).select("id,settings,updated_at").maybeSingle();
       if(saved.error)throw saved.error;
       if(!saved.data)throw new Error("ذخیره انجام نشد: ردیف تنظیمات سایت به‌روزرسانی نشد. دسترسی مدیر یا سیاست‌های دیتابیس را بررسی کنید.");
@@ -365,6 +366,29 @@ document.addEventListener("DOMContentLoaded", async () => {
       $("site-settings-status").textContent="ذخیره و بازخوانی از پایگاه داده با موفقیت انجام شد.";
     }catch(err){$("site-settings-status").textContent=err.message||"Could not save settings.";}finally{b.disabled=false;}
   }
+  async function saveProfileSection(patch,statusId,buttonId){
+    const button=$(buttonId),status=$(statusId);if(button)button.disabled=true;if(status)status.textContent="Saving…";
+    try{
+      const latest=await client.from("site_settings").select("settings").eq("id",true).maybeSingle();
+      if(latest.error)throw latest.error;if(!latest.data)throw new Error("Site settings row was not found.");
+      const current=latest.data.settings||{},profile={...(current.profile||{}),...patch};
+      const saved=await client.from("site_settings").update({settings:{...current,profile},updated_at:new Date().toISOString()}).eq("id",true).select("id,settings").maybeSingle();
+      if(saved.error)throw saved.error;if(!saved.data)throw new Error("No settings row was updated.");
+      siteSettings={...siteSettings,...saved.data.settings,profile:{...defaultSiteSettings.profile,...(saved.data.settings.profile||{})}};
+      await loadSiteSettings();fillSiteSettingsForm();if(status)status.textContent="Saved. The other section was not changed.";
+    }catch(err){if(status)status.textContent=err.message||"Save failed.";}
+    finally{if(button)button.disabled=false;}
+  }
+  $("save-written-address").addEventListener("click",()=>{
+    const address=Object.fromEntries(languageMeta.map(([code])=>[code,$("site-address-"+code)?.value.trim()||""]));
+    saveProfileSection({address},"written-address-status","save-written-address");
+  });
+  $("save-map-location").addEventListener("click",()=>{
+    const requested=$("site-map-location").value.trim();if(!requested){$("map-location-status").textContent="Enter a map location first.";return;}
+    const previous=(siteSettings.profile?.mapLocation||"Manhattan Beach, California, USA").trim();
+    if(requested!==previous&&!confirm("Confirm changing the map location to:\\n\\n"+requested+"\\n\\nOnly map data will be saved."))return;
+    saveProfileSection({mapLocation:requested,mapLatitude:siteMapCoords.lat,mapLongitude:siteMapCoords.lng},"map-location-status","save-map-location");
+  });
   $("site-settings-form").addEventListener("submit",saveSiteSettings);
   $("site-settings-reset").addEventListener("click",()=>{if(!confirm("Reset profile and appearance settings to the KATANA defaults?"))return;siteSettings={...siteSettings,profile:{...defaultSiteSettings.profile},appearance:{...defaultSiteSettings.appearance}};fillSiteSettingsForm();$("site-settings-form").requestSubmit();});
 
