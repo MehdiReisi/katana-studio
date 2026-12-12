@@ -129,9 +129,7 @@
   <form id="product-form">
     <input type="hidden" id="product-id">
     <div class="admin-settings-grid">
-      <div id="product-title-translations" class="admin-settings-grid wide"></div>
       <label>Category<select id="product-category" required><option value="">Choose a category</option></select></label>
-      <div id="product-description-translations" class="admin-settings-grid wide"></div>
       <label class="wide">Price &amp; currency<input id="product-price" type="text" inputmode="decimal" maxlength="60" placeholder="25 USD · 25 EUR · 250000 IRR"></label>
       <div class="product-image-picker wide">
         <strong>Images</strong>
@@ -141,8 +139,6 @@
         <p class="form-note">Choose up to 10 images. Original files are uploaded without resizing or compression; new images are added to existing images.</p>
         <div id="product-image-preview" class="product-image-preview" aria-live="polite"></div>
       </div>
-      <label>Publication<select id="product-status"><option value="draft">Draft</option><option value="published">Published</option></select></label>
-      <label class="settings-toggle"><input id="product-featured" type="checkbox"> Featured product</label>
     </div>
     <div class="form-actions"><button class="cta form-save" type="submit">SAVE PRODUCT ↗</button><button class="cancel-button" id="product-cancel" type="button">CLEAR</button></div>
     <p class="form-status" id="product-status-message" role="status"></p>
