@@ -390,7 +390,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveProfileSection({mapLocation:requested,mapLatitude:siteMapCoords.lat,mapLongitude:siteMapCoords.lng},"map-location-status","save-map-location");
   });
   $("site-settings-form").addEventListener("submit",saveSiteSettings);
-  $("site-settings-reset").addEventListener("click",()=>{if(!confirm("Reset profile and appearance settings to the KATANA defaults?"))return;siteSettings={...siteSettings,profile:{...defaultSiteSettings.profile},appearance:{...defaultSiteSettings.appearance}};fillSiteSettingsForm();$("site-settings-form").requestSubmit();});
+  $("site-settings-reset").addEventListener("click",()=>{if(!confirm("Reset profile and appearance settings to the KATANA defaults? Written address translations and map data will be preserved."))return;const currentProfile=siteSettings.profile||{};siteSettings={...siteSettings,profile:{...defaultSiteSettings.profile,address:currentProfile.address??"",mapLocation:currentProfile.mapLocation||"Manhattan Beach, California, USA",mapLatitude:currentProfile.mapLatitude??33.8847,mapLongitude:currentProfile.mapLongitude??-118.4109},appearance:{...defaultSiteSettings.appearance}};fillSiteSettingsForm();$("site-settings-form").requestSubmit();});
 
   function renderProducts(){
     const target=$("admin-product-list");if(!target)return;
