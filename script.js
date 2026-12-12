@@ -241,7 +241,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   async function loadProjects(){const q=await client.from("portfolio").select("id,slug,title,description,category,cover_image,status,sort_order").eq("status","published").order("sort_order").order("created_at",{ascending:false});if(q.error)throw q.error;projects=(q.data||[]).map(projectFromRow);render();}
 
-  const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",mapLocation:"Manhattan Beach, California, USA",mapLatitude:33.8847,mapLongitude:-118.4109,eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:""}};
+  const fontLocaleMeta=[
+    ["fa","فارسی","Vazirmatn","Vazirmatn,Estedad,Shabnam,Sahel,Samim,Parastoo,Tanha,Gandom,Lalezar,system-ui"],
+    ["en","English","Inter","Inter,Arial,Georgia,system-ui"],["ja","日本語","system-ui","system-ui,Arial,Georgia"],["ko","한국어","system-ui","system-ui,Arial,Georgia"],
+    ["ar","العربية","system-ui","system-ui,Arial,Georgia"],["hi","हिन्दी","system-ui","system-ui,Arial,Georgia"],["es","Español","Inter","Inter,Arial,Georgia,system-ui"],
+    ["fr","Français","Inter","Inter,Arial,Georgia,system-ui"],["ru","Русский","system-ui","system-ui,Arial,Georgia"],["sv","Svenska","Inter","Inter,Arial,Georgia,system-ui"],
+    ["zh","中文","system-ui","system-ui,Arial,Georgia"],["de","Deutsch","Inter","Inter,Arial,Georgia,system-ui"],["he","עברית","system-ui","system-ui,Arial,Georgia"]
+  ];
+  const fontOptions=list=>list.split(",").map(x=>x.trim()).filter(Boolean);
+  const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",mapLocation:"Manhattan Beach, California, USA",mapLatitude:33.8847,mapLongitude:-118.4109,eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:"",fonts:{}}};
   let siteSettings=JSON.parse(JSON.stringify(defaultSiteSettings));
   const localizedProfileCopy={
     en:{role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision."},
@@ -260,7 +268,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
   function applySiteSettings(){
     const p={...defaultSiteSettings.profile,...(siteSettings.profile||{})},v={...defaultSiteSettings.appearance,...(siteSettings.appearance||{})};
-    const fontFamily=String(v.fontFamily||"Vazirmatn").replace(/[^a-zA-Z0-9 _-]/g,"");const fontUrl=String(v.fontUrl||"").replace(/["\\]/g,"");let fontStyle=document.getElementById("katana-custom-font-style");if(!fontStyle){fontStyle=document.createElement("style");fontStyle.id="katana-custom-font-style";document.head.appendChild(fontStyle);}fontStyle.textContent=fontUrl?"@font-face{font-family:\"KATANAUploadedFont\";src:url(\""+fontUrl+"\") format(\""+(fontUrl.toLowerCase().includes(".woff2")?"woff2":fontUrl.toLowerCase().includes(".woff")?"woff":fontUrl.toLowerCase().includes(".otf")?"opentype":"truetype")+"\");font-display:swap;}":"";document.documentElement.style.setProperty("--katana-persian-font",fontUrl?"\"KATANAUploadedFont\"":("\""+fontFamily+"\""));
+    const fonts=v.fonts||{},fontFaceRules=[];
+    fontLocaleMeta.forEach(([code,label,defaultFamily])=>{
+      const entry=fonts[code]||{},family=String(entry.family||((code==="fa"&&v.fontFamily)||defaultFamily)).replace(/[^a-zA-Z0-9 _-]/g,"")||"system-ui";
+      const url=String(entry.url||((code==="fa"&&v.fontUrl)||"")).trim(),safeUrl=/^https:\/\//i.test(url)?url:"";
+      const activeFamily=safeUrl?"KATANAFont_"+code:family;
+      if(safeUrl){const ext=safeUrl.split("?")[0].toLowerCase(),format=ext.endsWith(".woff2")?"woff2":ext.endsWith(".woff")?"woff":ext.endsWith(".otf")?"opentype":"truetype";fontFaceRules.push("@font-face{font-family:'"+activeFamily+"';src:url('"+safeUrl.replace(/['()\\]/g,"")+"') format('"+format+"');font-style:normal;font-weight:100 900;font-display:swap;}");}
+      document.documentElement.style.setProperty("--katana-font-"+code,"'"+activeFamily+"'");
+    });
+    let fontStyle=document.getElementById("katana-custom-font-style");if(!fontStyle){fontStyle=document.createElement("style");fontStyle.id="katana-custom-font-style";document.head.appendChild(fontStyle);}fontStyle.textContent=fontFaceRules.join("\n");
     const profileCopy=localizedProfileCopy[language]||localizedProfileCopy.en;const defaultRole=p.role==="Independent Creative Studio";const defaultBio=p.bio==="Brand identity, graphic design and digital experiences crafted with precision."; $("footer-profile-name").textContent=p.name;$("footer-profile-role").textContent=defaultRole?profileCopy.role:p.role;$("footer-profile-bio").textContent=defaultBio?profileCopy.bio:p.bio;
     const avatar=$("footer-profile-avatar");if(p.avatar){avatar.src=p.avatar;avatar.hidden=false;}else{avatar.hidden=true;avatar.removeAttribute("src");}
     const entries=[];
@@ -340,7 +356,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("site-eitaa-url").value=p.eitaa||"";$("site-whatsapp-url").value=p.whatsapp||"";$("site-rubika-url").value=p.rubika||"";
     $("site-twitter-url").value=p.twitter||"";$("site-facebook-url").value=p.facebook||"";$("site-youtube-url").value=p.youtube||"";
     $("site-template").value=v.template||"katana";
-    $("site-accent-color").value=v.accent||"#c62828";$("site-background-color").value=v.backgroundColor||"#101010";$("site-font-family").value=v.fontFamily||"Vazirmatn";$("site-font-current").textContent=v.fontUrl?"A custom uploaded font is active.":"The selected bundled font is ready; no upload needed.";
+    $("site-accent-color").value=v.accent||"#c62828";$("site-background-color").value=v.backgroundColor||"#101010";
+    const fontWrap=$("site-font-library");if(fontWrap){const fonts=v.fonts||{};fontWrap.innerHTML=fontLocaleMeta.map(([code,label,defaultFamily,options])=>{const current=fonts[code]||{},selected=current.family||((code==="fa"&&v.fontFamily)||defaultFamily);return '<div class="font-language-card"><label for="font-family-'+code+'">'+safe(label)+' <small>('+code+')</small></label><select id="font-family-'+code+'" data-font-locale="'+code+'">'+fontOptions(options).map(f=>'<option value="'+safe(f)+'"'+(f===selected?' selected':'')+'>'+safe(f)+'</option>').join("")+'</select><label class="font-upload-label">Upload custom font<input type="file" accept=".woff2,.woff,.otf,.ttf,font/woff2,font/woff,font/otf,font/ttf" data-font-upload="'+code+'"></label><small>'+(current.url?'Custom font uploaded':'Use library font or upload your own')+'</small></div>';}).join("");}
+    $("site-font-current").textContent="13 language font settings are managed centrally. Save once, then refresh the site.";
     initializeSiteMapPicker();
   }
   async function saveSiteSettings(e){
@@ -357,8 +375,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       };
       const avatarUpload=await uploadAdminImage($("site-avatar-upload").files[0],"profile");
       const backgroundUpload=await uploadAdminImage($("site-background-upload").files[0],"background");
-      const fontUrl=(siteSettings.appearance||{}).fontUrl||"";
-      const nextSettings={...siteSettings,profile:{...(siteSettings.profile||{}),name:$("site-profile-name").value.trim(),role:$("site-profile-role").value.trim(),bio:$("site-profile-bio").value.trim(),avatar:avatarUpload||$("site-avatar-url").value.trim(),email:$("site-contact-email").value.trim(),telegram:$("site-telegram-url").value.trim(),instagram:$("site-instagram-url").value.trim(),phone1:$("site-phone-1").value.trim(),phone2:$("site-phone-2").value.trim(),phone3:$("site-phone-3").value.trim(),eitaa:$("site-eitaa-url").value.trim(),whatsapp:$("site-whatsapp-url").value.trim(),rubika:$("site-rubika-url").value.trim(),twitter:$("site-twitter-url").value.trim(),facebook:$("site-facebook-url").value.trim(),youtube:$("site-youtube-url").value.trim()},appearance:{...(siteSettings.appearance||{}),template:$("site-template").value,accent:$("site-accent-color").value,backgroundColor:$("site-background-color").value,backgroundImage:backgroundUpload||$("site-background-url").value.trim(),fontFamily:$("site-font-family").value,fontUrl}};
+      const previousFonts={...((siteSettings.appearance||{}).fonts||{})},fontSettings={...previousFonts};
+      for(const [code,label,defaultFamily] of fontLocaleMeta){
+        const selector=$("font-family-"+code),upload=$("site-font-library")?.querySelector('[data-font-upload="'+code+'"]'),file=upload?.files?.[0];
+        let url=previousFonts[code]?.url||"";
+        if(file){
+          if(!/\.(woff2?|otf|ttf)$/i.test(file.name))throw new Error("Unsupported font file: "+file.name);
+          if(file.size>8*1024*1024)throw new Error("Font files must be 8 MB or smaller.");
+          const ext=file.name.split(".").pop().toLowerCase(),path="fonts/"+code+"-"+crypto.randomUUID()+"."+ext;
+          const up=await client.storage.from("katana-portfolio").upload(path,file,{upsert:false,contentType:file.type||"font/"+ext});
+          if(up.error)throw up.error;
+          url=client.storage.from("katana-portfolio").getPublicUrl(path).data.publicUrl;
+        }
+        fontSettings[code]={family:selector?.value||defaultFamily,url};
+      }
+      const nextSettings={...siteSettings,profile:{...(siteSettings.profile||{}),name:$("site-profile-name").value.trim(),role:$("site-profile-role").value.trim(),bio:$("site-profile-bio").value.trim(),avatar:avatarUpload||$("site-avatar-url").value.trim(),email:$("site-contact-email").value.trim(),telegram:$("site-telegram-url").value.trim(),instagram:$("site-instagram-url").value.trim(),phone1:$("site-phone-1").value.trim(),phone2:$("site-phone-2").value.trim(),phone3:$("site-phone-3").value.trim(),eitaa:$("site-eitaa-url").value.trim(),whatsapp:$("site-whatsapp-url").value.trim(),rubika:$("site-rubika-url").value.trim(),twitter:$("site-twitter-url").value.trim(),facebook:$("site-facebook-url").value.trim(),youtube:$("site-youtube-url").value.trim()},appearance:{...(siteSettings.appearance||{}),template:$("site-template").value,accent:$("site-accent-color").value,backgroundColor:$("site-background-color").value,backgroundImage:backgroundUpload||$("site-background-url").value.trim(),fonts:fontSettings}};
       const saved=await client.from("site_settings").update({settings:nextSettings,updated_at:new Date().toISOString()}).eq("id",true).select("id,settings,updated_at").maybeSingle();
       if(saved.error)throw saved.error;
       if(!saved.data)throw new Error("ذخیره انجام نشد: ردیف تنظیمات سایت به‌روزرسانی نشد. دسترسی مدیر یا سیاست‌های دیتابیس را بررسی کنید.");
