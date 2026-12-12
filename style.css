@@ -571,3 +571,6 @@ html[lang="en"] .footer-profile-copy h2 {
 body{background:#171513!important}
 .hero{background-color:#171513!important}
 .hero-copy{background:#171513!important}
+
+/* Four clear portfolio-entry fields; preserve original uploaded image files. */
+.portfolio-form-section{display:grid;gap:12px;padding:18px 0;border-bottom:1px solid #333;margin:4px 0 12px}.portfolio-form-section h4{font-size:14px;letter-spacing:.04em;margin:0;color:#e8e2d9}.portfolio-form-section>label{font-size:12px;color:#c9c4bc}.portfolio-form-section input[type="file"],.portfolio-form-section input[type="text"]{width:100%;min-width:0;background:#090909;color:#f5f3ef;border:1px solid #555;border-radius:7px;padding:12px;font:inherit}.portfolio-form-section .form-note{margin:0;color:#aaa;font-size:11px;line-height:1.8}.project-contact-link{display:inline-flex;margin:12px 0 18px;padding:10px 14px;border:1px solid #555;border-radius:7px;color:#f3e7d7;text-decoration:none;overflow-wrap:anywhere}
