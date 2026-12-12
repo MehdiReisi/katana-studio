@@ -425,3 +425,17 @@ html[lang="fa"] :is(.hero-content,.hero-copy .hero-content) {
   direction: rtl;
   text-align: right;
 }
+
+
+/* KATANA profile details are consolidated once in the site footer */
+.site-footer{display:block;padding:64px 10% 28px;border-top:1px solid var(--katana-line);background:#101010}
+.footer-profile{display:flex;align-items:center;justify-content:center;gap:26px;max-width:900px;margin:0 auto 30px;text-align:start}
+.footer-avatar{width:112px;height:112px;flex:0 0 112px;object-fit:cover;border-radius:50%;border:1px solid rgba(255,255,255,.2)}
+.footer-profile-copy{max-width:680px}
+.footer-profile-copy h2{font-size:clamp(22px,3vw,34px);margin:0 0 5px;color:#f0ece7}
+.footer-profile-copy h3{font-size:14px;color:var(--red);font-weight:600;margin:0 0 9px}
+.footer-profile-copy p{font-size:13px;line-height:2;color:#aaa;margin:0}
+.site-footer .contact-links{margin:0 auto 32px}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:22px;border-top:1px solid #292929;color:#777;font-size:10px;letter-spacing:1px}
+.footer-bottom a:hover{color:#eee!important}
+@media(max-width:650px){.site-footer{padding:42px 6% 22px}.footer-profile{align-items:flex-start;gap:15px}.footer-avatar{width:76px;height:76px;flex-basis:76px}.footer-profile-copy h2{font-size:21px}.footer-profile-copy p{font-size:12px}.footer-bottom{justify-content:center;text-align:center;flex-direction:column;gap:12px}}
