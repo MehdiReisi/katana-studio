@@ -243,10 +243,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const fontLocaleMeta=[
     ["fa","فارسی","Vazirmatn","Vazirmatn,Estedad,Shabnam,Sahel,Samim,Parastoo,Tanha,Gandom,Lalezar,system-ui"],
-    ["en","English","Inter","Inter,Arial,Georgia,system-ui"],["ja","日本語","system-ui","system-ui,Arial,Georgia"],["ko","한국어","system-ui","system-ui,Arial,Georgia"],
-    ["ar","العربية","system-ui","system-ui,Arial,Georgia"],["hi","हिन्दी","system-ui","system-ui,Arial,Georgia"],["es","Español","Inter","Inter,Arial,Georgia,system-ui"],
-    ["fr","Français","Inter","Inter,Arial,Georgia,system-ui"],["ru","Русский","system-ui","system-ui,Arial,Georgia"],["sv","Svenska","Inter","Inter,Arial,Georgia,system-ui"],
-    ["zh","中文","system-ui","system-ui,Arial,Georgia"],["de","Deutsch","Inter","Inter,Arial,Georgia,system-ui"],["he","עברית","system-ui","system-ui,Arial,Georgia"]
+    ["en","English","Manrope","Manrope,Cormorant Garamond,Arial,Georgia,system-ui"],["ja","日本語","Noto Sans JP","Noto Sans JP,system-ui,Arial"],["ko","한국어","Noto Sans KR","Noto Sans KR,system-ui,Arial"],
+    ["ar","العربية","Noto Sans Arabic","Noto Sans Arabic,system-ui,Arial"],["hi","हिन्दी","Noto Sans Devanagari","Noto Sans Devanagari,system-ui,Arial"],["es","Español","Manrope","Manrope,Cormorant Garamond,Arial,Georgia,system-ui"],
+    ["fr","Français","Manrope","Manrope,Cormorant Garamond,Arial,Georgia,system-ui"],["ru","Русский","Manrope","Manrope,Cormorant Garamond,Arial,Georgia,system-ui"],["sv","Svenska","Manrope","Manrope,Cormorant Garamond,Arial,Georgia,system-ui"],
+    ["zh","中文","Noto Sans SC","Noto Sans SC,system-ui,Arial"],["de","Deutsch","Manrope","Manrope,Cormorant Garamond,Arial,Georgia,system-ui"],["he","עברית","Noto Sans Hebrew","Noto Sans Hebrew,system-ui,Arial"]
   ];
   const fontOptions=list=>list.split(",").map(x=>x.trim()).filter(Boolean);
   const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",mapLocation:"Manhattan Beach, California, USA",mapLatitude:33.8847,mapLongitude:-118.4109,eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:"",fonts:{}}};
