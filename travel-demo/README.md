@@ -36,3 +36,5 @@ Replace the demo brand, destination content, email, social links and stock image
 - **Storage**: all prototype data is stored in the current browser's localStorage. It is not shared across browsers or devices and has no owner authentication.
 - **Payments**: payment options are selectable per tour, but checkout is simulated. No card, PayPal, bank or crypto transaction is processed.
 - **Production work still required**: secure backend/database, atomic capacity locking against simultaneous bookings, authenticated admin accounts, private document storage, server-side file validation, payment-provider integration and verified payment webhooks. Never use this local demo to collect real identity documents or payments.
+
+For a meaningful prototype test, create a tour in `admin.html`, then open `tours.html` in the same browser and device; both pages share the same local demo data.
