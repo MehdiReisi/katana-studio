@@ -565,3 +565,9 @@ html[lang="en"] .footer-profile-copy h2 {
 #site-address-translations>.translation-toolbar{grid-column:1/-1}
 .font-language-tools{grid-template-columns:1fr}
 @media(max-width:600px){.admin-navigation,.admin-subnavigation{grid-template-columns:1fr}.translation-toolbar label{max-width:none}}
+
+
+/* 2026-12-12: seamless hero artwork frame — match the page canvas to the artwork backdrop. */
+body{background:#171513!important}
+.hero{background-color:#171513!important}
+.hero-copy{background:#171513!important}
