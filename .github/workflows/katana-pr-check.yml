@@ -10,6 +10,7 @@ on:
       - 'style.css'
       - 'supabase-config.js'
       - '.github/workflows/katana-pr-check.yml'
+      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -76,6 +77,9 @@ jobs:
           admin=Path('admin.html').read_text()
           assert 'loginForm' in admin and 'signInWithPassword' in admin
           assert 'supabase-config.js' in admin and 'uploadImageFile' in admin
+          deploy=Path('.github/workflows/deploy-pages.yml').read_text()
+          assert 'admin.html' in deploy and 'supabase-config.js' in deploy
+          assert 'cp index.html admin.html supabase-config.js' in deploy
           config=Path('supabase-config.js').read_text()
           assert 'sb_publishable_' in config or 'publishable' in config.lower()
           assert 'service_role:' not in config.lower() and 'service_role"' not in config.lower()
