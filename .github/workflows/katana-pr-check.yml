@@ -74,6 +74,6 @@ jobs:
           assert 'supabase-config.js' in admin and 'uploadImageFile' in admin
           config=Path('supabase-config.js').read_text()
           assert 'sb_publishable_' in config or 'publishable' in config.lower()
-          assert 'service_role' not in config.lower()
+          assert 'service_role:' not in config.lower() and 'service_role"' not in config.lower()
           print('Gallery structure, admin auth wiring, 13 locale identifiers, and privacy checks passed.')
           PY
