@@ -26,6 +26,7 @@ jobs:
           from html.parser import HTMLParser
           from pathlib import Path
           html=Path('index.html').read_text()
+          script=Path('script.js').read_text()
           parser=HTMLParser()
           parser.feed(html)
           parser.close()
@@ -47,7 +48,6 @@ jobs:
           assert r'\n<div class="modal-backdrop"' not in html
           css=Path('style.css').read_text()
           assert 'data:image/webp;base64,' in css
-          script=Path('script.js').read_text()
           import re
           keys=set(re.findall(r'data-page-i18n="([^"]+)"',html))
           missing=sorted(k for k in keys if not re.search(r'\b'+re.escape(k)+r'\s*:',script))
