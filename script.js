@@ -27,6 +27,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const grid=$("portfolio-grid"),list=$("admin-project-list"),modal=$("portfolio-modal"),form=$("portfolio-form");
   const authPanel=$("admin-auth"),workspace=$("admin-workspace"),login=$("admin-login");
   let client=null,projects=[],productRows=[],contentRows=[],editingImageUrl="";
+  let existingProductImages=[],selectedProductImageFiles=[],productPreviewObjectUrls=[];
   const labels={en:{all:"All projects",empty:"No projects in this category yet.",about:"About",services:"Services",work:"Work",contact:"Contact",manage:"MANAGE PORTFOLIO"},fa:{all:"همه پروژه‌ها",empty:"هنوز پروژه‌ای در این دسته ثبت نشده است.",about:"درباره ما",services:"خدمات",work:"نمونه‌کارها",contact:"تماس",manage:"مدیریت نمونه‌کارها"},ja:{all:"すべての作品",empty:"このカテゴリーにはまだ作品がありません。",about:"概要",services:"サービス",work:"実績",contact:"お問い合わせ",manage:"ポートフォリオ管理"}};
   const pageText={
     en:{
@@ -238,7 +239,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("settings-close").addEventListener("click",closeSettings);
   settingsBackdrop.addEventListener("click",closeSettings);
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsPanel.classList.contains("open"))closeSettings();});
-  settingsPanel.querySelectorAll("[data-language]").forEach(btn=>btn.addEventListener("click",()=>{setLanguage(btn.dataset.language);translateSettings();}));
+  settingsPanel.querySelectorAll("[data-language]").forEach(btn=>btn.addEventListener("click",()=>{setLanguage(btn.dataset.language);translateSettings();renderProductCategoryOptions();}));
   $("setting-accent").addEventListener("change",e=>{prefs.accent=e.target.value;savePrefs();});
   $("setting-density").addEventListener("change",e=>{prefs.density=e.target.value;savePrefs();});
   $("setting-contrast").addEventListener("change",e=>{prefs.contrast=e.target.checked;savePrefs();});
@@ -514,29 +515,67 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("site-settings-form").addEventListener("submit",saveSiteSettings);
   $("site-settings-reset").addEventListener("click",()=>{if(!confirm("Reset profile and appearance settings to the KATANA defaults? Written address translations and map data will be preserved."))return;const currentProfile=siteSettings.profile||{};siteSettings={...siteSettings,profile:{...defaultSiteSettings.profile,address:currentProfile.address??"",mapLocation:currentProfile.mapLocation||"Manhattan Beach, California, USA",mapLatitude:currentProfile.mapLatitude??33.8847,mapLongitude:currentProfile.mapLongitude??-118.4109},appearance:{...defaultSiteSettings.appearance}};fillSiteSettingsForm();$("site-settings-form").requestSubmit();});
 
-  function renderProducts(){
-    const target=$("admin-product-list");if(!target)return;
-    target.innerHTML=productRows.length?productRows.map(p=>{
-      const title=localized(p.title)||"Untitled product",status=p.status||"draft";
-      return '<div class="admin-row"><div><strong>'+safe(title)+'</strong><small>'+safe(status.toUpperCase())+(p.is_featured?' · FEATURED':'')+(p.price!==null&&p.price!==undefined?' · '+safe(p.currency||'USD')+' '+safe(p.price):'')+'</small></div><div class="row-actions"><button type="button" data-product-edit="'+safe(p.id)+'">EDIT</button><button type="button" data-product-delete="'+safe(p.id)+'">DELETE</button></div></div>';
-    }).join(""):'<p class="category-empty">No products saved yet.</p>';
+  const productCategoryOptions=[
+    ["logo-branding",{en:"Logo & Brand Identity",fa:"لوگو و هویت برند",ja:"ロゴ・ブランドアイデンティティ",ko:"로고 및 브랜드 아이덴티티",ar:"الشعار وهوية العلامة التجارية",hi:"लोगो और ब्रांड पहचान",es:"Logotipo e identidad de marca",fr:"Logo et identité de marque",ru:"Логотип и фирменный стиль",sv:"Logotyp och varumärkesidentitet",zh:"标志与品牌形象",de:"Logo & Markenidentität",he:"לוגו וזהות מותג"}],
+    ["graphic-design",{en:"Graphic Design",fa:"طراحی گرافیک",ja:"グラフィックデザイン",ko:"그래픽 디자인",ar:"التصميم الجرافيكي",hi:"ग्राफ़िक डिज़ाइन",es:"Diseño gráfico",fr:"Design graphique",ru:"Графический дизайн",sv:"Grafisk design",zh:"平面设计",de:"Grafikdesign",he:"עיצוב גרפי"}],
+    ["web-design",{en:"Web Design",fa:"طراحی وب",ja:"ウェブデザイン",ko:"웹 디자인",ar:"تصميم الويب",hi:"वेब डिज़ाइन",es:"Diseño web",fr:"Design web",ru:"Веб-дизайн",sv:"Webbdesign",zh:"网页设计",de:"Webdesign",he:"עיצוב אתרים"}],
+    ["ui-ux",{en:"UI / UX Design",fa:"طراحی رابط و تجربه کاربری",ja:"UI / UXデザイン",ko:"UI / UX 디자인",ar:"تصميم واجهة وتجربة المستخدم",hi:"यूआई / यूएक्स डिज़ाइन",es:"Diseño UI / UX",fr:"Design UI / UX",ru:"Дизайн UI / UX",sv:"UI / UX-design",zh:"UI / UX 设计",de:"UI / UX Design",he:"עיצוב UI / UX"}],
+    ["social-media",{en:"Social Media & Banners",fa:"شبکه‌های اجتماعی و بنر",ja:"SNS・バナー",ko:"소셜 미디어 및 배너",ar:"وسائل التواصل واللافتات",hi:"सोशल मीडिया और बैनर",es:"Redes sociales y banners",fr:"Réseaux sociaux et bannières",ru:"Соцсети и баннеры",sv:"Sociala medier och banners",zh:"社交媒体与横幅",de:"Social Media & Banner",he:"רשתות חברתיות ובאנרים"}],
+    ["packaging",{en:"Packaging",fa:"بسته‌بندی",ja:"パッケージ",ko:"패키지 디자인",ar:"التغليف",hi:"पैकेजिंग",es:"Packaging",fr:"Packaging",ru:"Упаковка",sv:"Förpackning",zh:"包装设计",de:"Verpackungsdesign",he:"אריזות"}],
+    ["other",{en:"Other",fa:"سایر",ja:"その他",ko:"기타",ar:"أخرى",hi:"अन्य",es:"Otro",fr:"Autre",ru:"Другое",sv:"Övrigt",zh:"其他",de:"Sonstiges",he:"אחר"}]
+  ];
+  function renderProductCategoryOptions(){
+    const select=$("product-category");if(!select)return;
+    const selected=select.value;
+    select.innerHTML='<option value="">'+(language==="fa"?"دسته‌بندی را انتخاب کنید":language==="ja"?"カテゴリーを選択":"Choose a category")+'</option>'+productCategoryOptions.map(([key,labels])=>'<option value="'+key+'">'+safe(labels[language]||labels.en)+'</option>').join("");
+    if(productCategoryOptions.some(([key])=>key===selected))select.value=selected;
   }
-  async function loadProducts(){
-    const q=await client.from("products").select("id,slug,title,description,category,price,currency,images,is_featured,status,sort_order").order("sort_order").order("created_at",{ascending:false});
-    if(q.error)throw q.error;productRows=q.data||[];renderProducts();
+  function renderProductImagePreview(){
+    const target=$("product-image-preview");if(!target)return;
+    productPreviewObjectUrls.forEach(url=>URL.revokeObjectURL(url));productPreviewObjectUrls=[];
+    const existing=existingProductImages.map((url,i)=>'<div class="product-image-thumb"><img src="'+safe(url)+'" alt="Saved product image '+(i+1)+'"><span>Saved image '+(i+1)+'</span></div>').join("");
+    const pending=selectedProductImageFiles.map((file,i)=>{const url=URL.createObjectURL(file);productPreviewObjectUrls.push(url);return '<div class="product-image-thumb"><img src="'+url+'" alt="'+safe(file.name)+'"><span>'+safe(file.name)+'</span></div>';}).join("");
+    target.innerHTML=existing+pending||'<p class="form-note">No images selected.</p>';
   }
   function resetProductForm(){
     $("product-form").reset();$("product-id").value="";$("product-status").value="draft";$("product-status-message").textContent="";
+    existingProductImages=[];selectedProductImageFiles=[];$("product-image-gallery").value="";$("product-image-camera").value="";renderProductImagePreview();renderProductCategoryOptions();
   }
+  function addProductImageFiles(fileList){
+    const files=[...(fileList||[])];if(!files.length)return;
+    const next=[...selectedProductImageFiles,...files];
+    if(existingProductImages.length+next.length>10){$("product-status-message").textContent="A product can contain no more than 10 images.";return;}
+    const invalid=files.find(file=>!/^image\/(jpeg|png|webp|gif)$/i.test(file.type)||file.size>25*1024*1024);
+    if(invalid){$("product-status-message").textContent="Use JPG, PNG, WEBP or GIF images up to 25 MB each.";return;}
+    selectedProductImageFiles=next;$("product-status-message").textContent="Selected "+selectedProductImageFiles.length+" new image(s).";renderProductImagePreview();
+  }
+  $("product-gallery-button").addEventListener("click",()=>$("product-image-gallery").click());
+  $("product-camera-button").addEventListener("click",()=>$("product-image-camera").click());
+  $("product-image-gallery").addEventListener("change",e=>{addProductImageFiles(e.target.files);e.target.value="";});
+  $("product-image-camera").addEventListener("change",e=>{addProductImageFiles(e.target.files);e.target.value="";});
   $("product-cancel").addEventListener("click",resetProductForm);
   $("product-form").addEventListener("submit",async e=>{
     e.preventDefault();const b=document.querySelector('#product-form [type="submit"]');b.disabled=true;$("product-status-message").textContent="Saving product…";
     try{
       const titleEn=$("product-title-en").value.trim();if(!titleEn)throw new Error("Enter the English product title.");
-      const category=$("product-category").value.trim()||"Other";
-      const priceValue=$("product-price").value.trim();
-      const images=$("product-images").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-      const payload={slug:slugify(titleEn),title:readTranslations("product-title"),description:readTranslations("product-description"),category:Object.fromEntries(languageMeta.map(([code])=>[code,category])),price:priceValue===""?null:Number(priceValue),currency:$("product-currency").value,images,is_featured:$("product-featured").checked,status:$("product-status").value,updated_at:new Date().toISOString()};
+      const categoryKey=$("product-category").value;if(!categoryKey)throw new Error("Choose a product category.");
+      const categoryOption=productCategoryOptions.find(([key])=>key===categoryKey);
+      const category=Object.fromEntries(languageMeta.map(([code])=>[code,categoryOption[1][code]||categoryOption[1].en]));
+      const priceText=$("product-price").value.trim();let price=null,currency="USD";
+      if(priceText){
+        if(/\bEUR\b|€/i.test(priceText))currency="EUR";else if(/\bIRR\b|ریال|تومان/i.test(priceText))currency="IRR";else if(/\bUSD\b|\$/i.test(priceText))currency="USD";
+        const amount=priceText.replace(/\b(USD|EUR|IRR)\b/gi,"").replace(/[$€]/g,"").replace(/ریال|تومان/g,"").replace(/,/g,"").trim();
+        price=Number(amount);if(!Number.isFinite(price)||price<0)throw new Error("Enter a valid amount, for example 25 USD or 250000 IRR.");
+      }
+      const images=[...existingProductImages];
+      for(const file of selectedProductImageFiles){
+        const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+        const path="products/"+crypto.randomUUID()+"."+ext;
+        const upload=await client.storage.from("katana-products").upload(path,file,{upsert:false,contentType:file.type});
+        if(upload.error)throw upload.error;
+        images.push(client.storage.from("katana-products").getPublicUrl(path).data.publicUrl);
+      }
+      const payload={slug:slugify(titleEn),title:readTranslations("product-title"),description:readTranslations("product-description"),category,price,currency,images,is_featured:$("product-featured").checked,status:$("product-status").value,updated_at:new Date().toISOString()};
       const id=$("product-id").value;
       const q=id?await client.from("products").update(payload).eq("id",id):await client.from("products").insert(payload);
       if(q.error)throw q.error;
@@ -549,8 +588,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     if(edit){
       const p=productRows.find(x=>x.id===edit.dataset.productEdit);if(!p)return;
       $("product-id").value=p.id;fillTranslations("product-title",p.title);fillTranslations("product-description",p.description);
-      $("product-category").value=p.category?.en||"";$("product-price").value=p.price??"";$("product-currency").value=p.currency||"USD";
-      $("product-images").value=(p.images||[]).join("\n");$("product-featured").checked=!!p.is_featured;$("product-status").value=p.status||"draft";
+      const categoryValue=p.category?.en||"";
+      const match=productCategoryOptions.find(([key,labels])=>key===categoryValue||Object.values(labels).some(label=>String(label).toLowerCase()===String(categoryValue).toLowerCase()));
+      $("product-category").value=match?.[0]||"other";
+      $("product-price").value=p.price!==null&&p.price!==undefined?String(p.price)+" "+(p.currency||"USD"):"";
+      existingProductImages=Array.isArray(p.images)?[...p.images]:[];selectedProductImageFiles=[];
+      $("product-image-gallery").value="";$("product-image-camera").value="";renderProductImagePreview();
+      $("product-featured").checked=!!p.is_featured;$("product-status").value=p.status||"draft";
       $("product-status-message").textContent="Editing: "+(p.title?.en||"product");$("product-title-en").focus();
     }
     if(del){
@@ -561,8 +605,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const languageMeta=[["en","🇬🇧 English"],["fa","🇮🇷 پارسی (Parsi)"],["ja","🇯🇵 日本語"],["ko","🇰🇷 한국어"],["ar","🇸🇦 العربية"],["hi","🇮🇳 हिन्दी"],["es","🇪🇸 Español"],["fr","🇫🇷 Français"],["ru","🇷🇺 Русский"],["sv","🇸🇪 Svenska"],["zh","🇨🇳 中文"],["de","🇩🇪 Deutsch"],["he","🇮🇱 עברית"]];
   function buildTranslationFields(prefix,kind,maxLength){
     const target=$(prefix+"-translations");if(!target)return;
+    const isProduct=prefix.startsWith("product-");
     const options=languageMeta.map(([code,label])=>'<option value="'+code+'">'+safe(label)+' ( '+code+' )</option>').join("");
-    const fields=languageMeta.map(([code,label])=>'<label data-language-panel="'+code+'" '+(code==="en"?'':'hidden')+' >'+safe(label)+(code==="en"?' *':'')+(kind==="textarea"?'<textarea id="'+prefix+'-'+code+'" rows="2" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'></textarea>':'<input id="'+prefix+'-'+code+'" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'>')+'</label>').join("");
+    const fields=languageMeta.map(([code,label])=>'<label data-language-panel="'+code+'" '+(!isProduct&&code!=="en"?'hidden':'')+' >'+safe(label)+(code==="en"?' *':'')+(kind==="textarea"?'<textarea id="'+prefix+'-'+code+'" rows="2" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'></textarea>':'<input id="'+prefix+'-'+code+'" maxlength="'+maxLength+'" dir="'+(["fa","ar","he"].includes(code)?"rtl":"ltr")+'" '+(code==="en"?'required':'')+'>')+'</label>').join("");
+    if(isProduct){target.innerHTML=fields;return;}
     target.innerHTML='<div class="translation-toolbar"><label>Choose language<select data-translation-picker="'+prefix+'">'+options+'</select></label></div>'+fields;
     const picker=target.querySelector("[data-translation-picker]");picker.addEventListener("change",()=>target.querySelectorAll("[data-language-panel]").forEach(panel=>{panel.hidden=panel.dataset.languagePanel!==picker.value;}));
   }
