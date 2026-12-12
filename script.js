@@ -361,7 +361,28 @@ document.addEventListener("DOMContentLoaded", async () => {
   function setSiteMapPoint(lat,lng,reverse=true){siteMapCoords={lat:Number(lat),lng:Number(lng)};if(siteMapMarker)siteMapMarker.setLatLng([siteMapCoords.lat,siteMapCoords.lng]);if(siteMapPicker)siteMapPicker.setView([siteMapCoords.lat,siteMapCoords.lng],Math.max(siteMapPicker.getZoom(),13));updateMapCoordinates();if(reverse)reverseMapLocation(siteMapCoords.lat,siteMapCoords.lng);}
   async function searchSiteMapPlace(){const query=$("site-map-search").value.trim()||$("site-map-location").value.trim();if(!query)return;const btn=$("site-map-search-btn");btn.disabled=true;btn.textContent="Searching…";try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query));if(!r.ok)throw new Error("Map search is unavailable. Try again.");const rows=await r.json();if(!rows.length)throw new Error("No matching place found.");const place=rows[0];$("site-map-location").value=place.display_name;setSiteMapPoint(Number(place.lat),Number(place.lon),false);}catch(e){$("site-map-coordinates").textContent=e.message||"Could not search this place.";}finally{btn.disabled=false;btn.textContent="Search map";}}
   function initializeSiteMapPicker(){const el=$("site-map-picker");if(!el||!window.L)return;if(!siteMapPicker){siteMapPicker=L.map(el).setView([siteMapCoords.lat,siteMapCoords.lng],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(siteMapPicker);siteMapMarker=L.marker([siteMapCoords.lat,siteMapCoords.lng],{draggable:true}).addTo(siteMapPicker);siteMapPicker.on("click",e=>setSiteMapPoint(e.latlng.lat,e.latlng.lng,true));siteMapMarker.on("dragend",e=>{const p=e.target.getLatLng();setSiteMapPoint(p.lat,p.lng,true);});$("site-map-search-btn").addEventListener("click",searchSiteMapPlace);$("site-map-search").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchSiteMapPlace();}});$("site-map-reset-btn").addEventListener("click",()=>{$("site-map-location").value="Manhattan Beach, California, USA";$("site-map-search").value="";setSiteMapPoint(33.8847,-118.4109,false);});}if(siteMapMarker){siteMapMarker.setLatLng([siteMapCoords.lat,siteMapCoords.lng]);siteMapPicker.setView([siteMapCoords.lat,siteMapCoords.lng],13);}const raw=$("site-map-location").value.trim();if(raw&&raw!=="Manhattan Beach, California, USA"&&!el.dataset.loadedLocation){el.dataset.loadedLocation=raw;fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(raw)).then(x=>x.json()).then(rows=>{if(rows&&rows[0])setSiteMapPoint(Number(rows[0].lat),Number(rows[0].lon),false);}).catch(()=>{});}setTimeout(()=>siteMapPicker.invalidateSize(),150);updateMapCoordinates();}
+  function initializeSiteSubsections(){
+    const grid=document.querySelector("#site-settings-form > .admin-settings-grid"),search=$("site-subsection-search"),select=$("site-subsection-select");if(!grid||!search||!select||grid.dataset.grouped)return;
+    const groups={profile:[],appearance:[],address:[],map:[],contact:[],fonts:[]};
+    [...grid.children].forEach(node=>{
+      const has=id=>!!node.querySelector("#"+id)||node.id===id;
+      let key="profile";
+      if(has("site-address-translations"))key="address";
+      else if(has("site-map-picker")||has("site-map-location"))key="map";
+      else if(has("site-font-library"))key="fonts";
+      else if(has("site-background-url")||has("site-background-upload")||has("site-template")||has("site-accent-color")||has("site-background-color"))key="appearance";
+      else if(["site-contact-email","site-phone-1","site-phone-2","site-phone-3","site-telegram-url","site-instagram-url","site-eitaa-url","site-whatsapp-url","site-rubika-url","site-twitter-url","site-facebook-url","site-youtube-url"].some(has))key="contact";
+      groups[key].push(node);
+    });
+    const labels={profile:"Profile & identity",appearance:"Images & visual style",address:"Written address",map:"Map location",contact:"Contact & social links",fonts:"Fonts & typography"};
+    Object.entries(groups).forEach(([key,nodes])=>{if(!nodes.length)return;const panel=document.createElement("div");panel.className="admin-subsection-panel";panel.dataset.adminSubsection=key;panel.setAttribute("aria-label",labels[key]);nodes.forEach(node=>panel.appendChild(node));grid.appendChild(panel);});
+    const panels=[...grid.querySelectorAll("[data-admin-subsection]")];
+    const show=key=>panels.forEach(panel=>{panel.hidden=panel.dataset.adminSubsection!==key;});
+    const filter=()=>{const q=search.value.trim().toLocaleLowerCase();[...select.options].forEach(option=>{option.hidden=!!q&&!(option.textContent+" "+option.value).toLocaleLowerCase().includes(q);});if(select.selectedOptions[0]?.hidden){const first=[...select.options].find(option=>!option.hidden);if(first)select.value=first.value;}if(select.value)show(select.value);};
+    search.addEventListener("input",filter);select.addEventListener("change",()=>show(select.value));grid.dataset.grouped="1";show(select.value||"profile");
+  }
   function fillSiteSettingsForm(){
+    initializeSiteSubsections();
     const p=siteSettings.profile,v=siteSettings.appearance;
     $("site-profile-name").value=p.name||"";$("site-profile-role").value=p.role||"";$("site-profile-bio").value=p.bio||"";
     $("site-avatar-url").value=p.avatar||"";$("site-background-url").value=v.backgroundImage||"";$("site-avatar-upload").value="";$("site-background-upload").value="";
