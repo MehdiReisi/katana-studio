@@ -335,7 +335,8 @@ document.addEventListener("DOMContentLoaded", async () => {
           ...defaultSiteSettings.appearance,...oldAppearance,
           accent:oldAppearance.accent||oldTheme.accent||defaultSiteSettings.appearance.accent,
           backgroundColor:oldAppearance.backgroundColor||(oldBackground.type==="color"?oldBackground.value:"")||oldTheme.background||defaultSiteSettings.appearance.backgroundColor,
-          backgroundImage:oldAppearance.backgroundImage||(oldBackground.type==="image"?oldBackground.value:"")||""
+          backgroundImage:oldAppearance.backgroundImage||(oldBackground.type==="image"?oldBackground.value:"")||"",
+          fonts:oldAppearance.fonts||{}
         }
       };
     }
