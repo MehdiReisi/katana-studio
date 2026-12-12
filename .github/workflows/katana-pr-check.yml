@@ -88,6 +88,19 @@ jobs:
           assert "title:readTranslations('ct')" in admin and "body:readTranslations('cb')" in admin
           assert "fillTranslations('title',t)" in admin and "fillTranslations('ct',t)" in admin
           assert not any(old in admin for old in ('titleFa','titleEn','titleJa','descFa','descEn','descJa','ctFa','ctEn','ctJa','cbFa','cbEn','cbJa')), 'Legacy three-language-only fields remain'
+          field_keys=set(__import__('re').findall(r'data-admin-label="([^"]+)"', admin))
+          for key in field_keys:
+              match=__import__('re').search(r'^'+__import__('re').escape(key)+r':\[(.*?)\],?          deploy=Path('.github/workflows/deploy-pages.yml').read_text()
+          assert 'admin.html' in deploy and 'supabase-config.js' in deploy
+          assert 'cp index.html admin.html supabase-config.js' in deploy
+          config=Path('supabase-config.js').read_text()
+          assert 'sb_publishable_' in config or 'publishable' in config.lower()
+          assert 'service_role:' not in config.lower() and 'service_role"' not in config.lower()
+          print('Gallery structure, admin auth wiring, 13 gallery language dictionaries, selectable locale identifiers, safe fallback, and privacy checks passed.')
+          PY
+, admin, __import__('re').M)
+              assert match, f'Missing admin label translation: {key}'
+              assert match.group(1).count("'") == 26, f'Admin label {key} must have 13 translations'
           deploy=Path('.github/workflows/deploy-pages.yml').read_text()
           assert 'admin.html' in deploy and 'supabase-config.js' in deploy
           assert 'cp index.html admin.html supabase-config.js' in deploy
