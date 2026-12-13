@@ -276,7 +276,9 @@
       if(node.parentElement){const siblings=[...node.parentElement.children].filter(x=>x.tagName===node.tagName);if(siblings.length>1)part+=":nth-of-type("+(siblings.indexOf(node)+1)+")";}
       parts.unshift(part);node=node.parentElement;
     }
-    return "body>"+parts.join(">");
+    const stable="node-"+parts.join("-").replace(/[^a-zA-Z0-9_-]/g,"-");
+    el.dataset.kvcUniversalKey=stable;
+    return '[data-kvc-universal-key="'+stable+'"]';
   }
   function applyUniversalSettings(settings){
     const map=settings?.visualEditor?.elements||{};
@@ -322,7 +324,7 @@
   }
   function selectUniversalElement(el){
     if(selectedElement)selectedElement.classList.remove("kvc-universal-selected");
-    selectedElement=el;el.classList.add("kvc-universal-selected");setUniversalMode(false);fillUniversalFields();
+    selectedElement=el;if(el.parentElement)[...el.parentElement.children].forEach(elementKey);el.classList.add("kvc-universal-selected");setUniversalMode(false);fillUniversalFields();
     $("kvc-u-status").textContent="Selected: "+el.tagName.toLowerCase()+" · "+elementKey(el);
   }
   function fillUniversalFields(){
