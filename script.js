@@ -294,15 +294,36 @@ document.addEventListener("DOMContentLoaded", async () => {
     modal.hidden=false;document.body.classList.add("modal-open");$("project-detail-close").focus();
   }
   function closeProjectDetail(){const modal=$("project-detail-modal");if(modal){modal.hidden=true;document.body.classList.remove("modal-open");}}
+  const showcaseText={
+    en:{title:"KATANA / SELECTED WORK",mode:"3D PORTFOLIO LOOP",hint:"TAP A PROJECT TO EXPLORE",cards:{business:"BUSINESS CARD",interior:"INTERIOR DESIGN",banner:"PROMOTIONAL BANNER",signage:"SHOP SIGNAGE"}},
+    fa:{title:"KATANA / آثار منتخب",mode:"نمایش سه‌بعدی نمونه‌کارها",hint:"برای مشاهده، یک پروژه را لمس کنید",cards:{business:"کارت ویزیت",interior:"طراحی داخلی",banner:"بنر تبلیغاتی",signage:"تابلو و سردر"}},
+    ja:{title:"KATANA / 作品",mode:"3D ポートフォリオ",hint:"作品をタップして詳細を見る",cards:{business:"名刺デザイン",interior:"インテリア",banner:"プロモーションバナー",signage:"店舗サイン"}},
+    ko:{title:"KATANA / 주요 작업",mode:"3D 포트폴리오",hint:"프로젝트를 눌러 자세히 보기",cards:{business:"명함 디자인",interior:"인테리어",banner:"프로모션 배너",signage:"매장 간판"}},
+    ar:{title:"KATANA / أعمال مختارة",mode:"معرض أعمال ثلاثي الأبعاد",hint:"اضغط على مشروع لاستكشافه",cards:{business:"بطاقة عمل",interior:"تصميم داخلي",banner:"لافتة ترويجية",signage:"لافتة متجر"}},
+    hi:{title:"KATANA / चुनिंदा काम",mode:"3D पोर्टफ़ोलियो",hint:"देखने के लिए किसी प्रोजेक्ट पर टैप करें",cards:{business:"बिज़नेस कार्ड",interior:"इंटीरियर डिज़ाइन",banner:"प्रमोशनल बैनर",signage:"दुकान का साइन"}},
+    es:{title:"KATANA / Proyectos destacados",mode:"Portafolio 3D",hint:"Toca un proyecto para explorarlo",cards:{business:"Tarjeta de visita",interior:"Diseño interior",banner:"Banner promocional",signage:"Rótulo de tienda"}},
+    fr:{title:"KATANA / Projets sélectionnés",mode:"Portfolio 3D",hint:"Touchez un projet pour le découvrir",cards:{business:"Carte de visite",interior:"Design intérieur",banner:"Bannière promotionnelle",signage:"Enseigne de boutique"}},
+    ru:{title:"KATANA / Избранные работы",mode:"3D-портфолио",hint:"Нажмите на проект, чтобы посмотреть",cards:{business:"Визитная карточка",interior:"Дизайн интерьера",banner:"Рекламный баннер",signage:"Вывеска"}},
+    sv:{title:"KATANA / Utvalda arbeten",mode:"3D-portfölj",hint:"Tryck på ett projekt för att utforska",cards:{business:"Visitkort",interior:"Inredningsdesign",banner:"Reklambanner",signage:"Butiksskylt"}},
+    zh:{title:"KATANA / 精选作品",mode:"3D 作品集",hint:"点击项目查看详情",cards:{business:"名片设计",interior:"室内设计",banner:"宣传横幅",signage:"店铺招牌"}},
+    de:{title:"KATANA / Ausgewählte Arbeiten",mode:"3D-Portfolio",hint:"Projekt antippen, um es zu entdecken",cards:{business:"Visitenkarte",interior:"Innendesign",banner:"Werbebanner",signage:"Ladenschild"}},
+    he:{title:"KATANA / עבודות נבחרות",mode:"תיק עבודות בתלת־ממד",hint:"לחצו על פרויקט כדי לצפות בו",cards:{business:"כרטיס ביקור",interior:"עיצוב פנים",banner:"באנר פרסומי",signage:"שלט חנות"}}
+  };
   const fallbackShowcase=[
-    {id:"alice-business-card",title:"ALICE BARBERS",category:"BUSINESS CARD",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/business-card.svg",images:["assets/portfolio/alice-barbers/business-card.svg"]},
-    {id:"alice-interior",title:"ALICE BARBERS",category:"INTERIOR DESIGN",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/interior-design.svg",images:["assets/portfolio/alice-barbers/interior-design.svg"]},
-    {id:"alice-campaign",title:"ALICE BARBERS",category:"PROMOTIONAL BANNER",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/promotional-banner.svg",images:["assets/portfolio/alice-barbers/promotional-banner.svg"]},
-    {id:"alice-signage",title:"ALICE BARBERS",category:"SHOP SIGNAGE",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/shop-signage.svg",images:["assets/portfolio/alice-barbers/shop-signage.svg"]}
+    {id:"alice-business-card",title:"ALICE BARBERS",showcaseKey:"business",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/business-card.svg",images:["assets/portfolio/alice-barbers/business-card.svg"]},
+    {id:"alice-interior",title:"ALICE BARBERS",showcaseKey:"interior",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/interior-design.svg",images:["assets/portfolio/alice-barbers/interior-design.svg"]},
+    {id:"alice-campaign",title:"ALICE BARBERS",showcaseKey:"banner",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/promotional-banner.svg",images:["assets/portfolio/alice-barbers/promotional-banner.svg"]},
+    {id:"alice-signage",title:"ALICE BARBERS",showcaseKey:"signage",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/shop-signage.svg",images:["assets/portfolio/alice-barbers/shop-signage.svg"]}
   ];
   let heroShowcaseItems=[];
   function renderHeroShowcase(){
     const ring=$("katana-3d-ring");if(!ring)return;
+    const words=showcaseText[language]||showcaseText.en;
+    const shell=$("katana-hero-showcase");
+    if(shell){
+      const title=shell.querySelector("[data-showcase-title]"),mode=shell.querySelector("[data-showcase-mode]"),hint=shell.querySelector("[data-showcase-hint]");
+      if(title)title.textContent=words.title;if(mode)mode.textContent=words.mode;if(hint)hint.textContent=words.hint;
+    }
     const source=projects.length?projects.slice(0,6):fallbackShowcase;
     heroShowcaseItems=source.map((p,index)=>({...p,image:p.image||(p.images||[])[0]||"",category:p.category||p.categoryKey||"KATANA / SELECTED WORK",images:p.images||[]}));
     const count=heroShowcaseItems.length;
@@ -310,7 +331,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     ring.innerHTML=heroShowcaseItems.map((p,index)=>{
       const angle=(360/count)*index;
       const title=safe(p.title||"KATANA STUDIO");
-      const label=safe((p.category||"SELECTED WORK").toString().replace(/-/g," ").toUpperCase());
+      const label=safe(p.showcaseKey?words.cards[p.showcaseKey]:(p.category||"SELECTED WORK").toString().replace(/-/g," ").toUpperCase());
       const media=p.image?'<img src="'+safe(p.image)+'" alt="'+title+'" '+(index===0?'fetchpriority="high"':'loading="lazy"')+' draggable="false">':'<div class="katana-showcase-card-art" aria-hidden="true"><span>刀</span></div>';
       return '<button class="katana-showcase-card" type="button" data-showcase-index="'+index+'" aria-label="Explore '+title+'" style="transform:translate(-50%,-50%) rotateY('+angle+'deg) translateZ(var(--katana-ring-depth))">'+media+'<span class="katana-showcase-card-copy"><span>'+label+'</span><strong>'+title+'</strong></span></button>';
     }).join("");
