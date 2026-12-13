@@ -53,3 +53,18 @@
 .kvc-universal-selected{outline:2px solid #e34b50!important;outline-offset:3px!important;cursor:pointer!important}
 body.kvc-universal-picking main *{cursor:crosshair!important}
 @media(max-width:520px){#kvc-universal-panel .kvc-u-grid{grid-template-columns:1fr}#kvc-universal-panel{max-height:58vh}}
+
+
+/* Universal visual personalizer */
+#kvc-universal-panel{margin-top:12px;padding:14px;border:1px solid #494949;border-radius:12px;background:#111;max-height:min(65vh,620px);overflow:auto}
+#kvc-universal-panel[hidden]{display:none!important}
+#kvc-universal-panel label{display:grid;gap:6px;color:#ccc;font-size:11px;margin:9px 0}
+#kvc-universal-panel input,#kvc-universal-panel select{width:100%;min-width:0;min-height:38px;padding:8px;background:#080808;border:1px solid #4b4b4b;border-radius:7px;color:#fff;font:inherit}
+#kvc-universal-panel input[type=color]{height:40px;padding:3px}
+#kvc-universal-panel .kvc-u-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+#kvc-universal-panel .kvc-u-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+#kvc-universal-panel .kvc-u-actions button{flex:1 1 120px}
+#kvc-universal-panel .kvc-u-help{color:#aaa;font-size:11px;line-height:1.6}
+.kvc-universal-selected{outline:2px solid #e34b50!important;outline-offset:3px!important;cursor:pointer!important}
+body.kvc-universal-picking main *{cursor:crosshair!important}
+@media(max-width:520px){#kvc-universal-panel .kvc-u-grid{grid-template-columns:1fr}#kvc-universal-panel{max-height:58vh}}
