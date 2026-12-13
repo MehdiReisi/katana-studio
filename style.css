@@ -698,3 +698,15 @@ body{background:#171513!important}
  .site-footer .contact-links{gap:8px;margin-bottom:24px}
  .site-footer .contact-chip{min-height:40px;padding:7px 11px}
 }
+
+
+/* Related work thumbnails inside the 3D project detail view */
+.project-detail-related{margin:28px 0 4px;padding-top:20px;border-top:1px solid rgba(180,150,105,.28)}
+.project-detail-related h3{margin:0 0 14px;font-size:clamp(14px,2vw,18px);letter-spacing:.08em}
+.project-detail-related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.project-detail-related-item{display:flex;flex-direction:column;gap:7px;min-width:0;padding:0;border:1px solid rgba(180,150,105,.22);border-radius:9px;overflow:hidden;background:rgba(255,255,255,.035);color:inherit;text-align:left;cursor:pointer}
+.project-detail-related-item img,.project-detail-related-art{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#171717}
+.project-detail-related-art{display:grid;place-items:center;font-size:30px}
+.project-detail-related-item>span:last-child{padding:0 9px 10px;font-size:12px;line-height:1.4}
+.project-detail-related-item:hover,.project-detail-related-item:focus-visible{border-color:var(--accent,#b68b58);transform:translateY(-2px)}
+@media(max-width:520px){.project-detail-related-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
