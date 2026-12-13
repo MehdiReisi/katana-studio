@@ -681,3 +681,20 @@ body{background:#171513!important}
 .product-image-thumb-actions{margin-top:7px}
 .product-image-thumb-actions button{flex:1 1 auto}
 @media(max-width:600px){.admin-product-row{align-items:flex-start;flex-wrap:wrap}.admin-product-actions{width:100%}.admin-product-actions button{flex:1}.admin-product-image{width:64px;height:64px;flex-basis:64px}}
+
+
+/* 2026-12-13: show contact details only once, in a compact professional footer. */
+.contact.section{padding-top:clamp(44px,6vw,68px);padding-bottom:clamp(42px,5vw,60px)}
+.contact.section>p{max-width:560px;margin-left:auto;margin-right:auto}
+.site-footer{display:block;padding:clamp(38px,5vw,58px) 8% 24px}
+.site-footer .footer-profile{margin-bottom:26px}
+.site-footer .contact-links{margin:0 auto 28px;max-width:900px}
+.site-footer .contact-chip{min-height:44px;padding:9px 15px;font-size:11px}
+.footer-bottom{max-width:1100px;margin:0 auto}
+@media(max-width:650px){
+ .contact.section{padding:42px 7% 40px}
+ .site-footer{padding:36px 6% 20px}
+ .site-footer .footer-profile{margin-bottom:22px}
+ .site-footer .contact-links{gap:8px;margin-bottom:24px}
+ .site-footer .contact-chip{min-height:40px;padding:7px 11px}
+}
