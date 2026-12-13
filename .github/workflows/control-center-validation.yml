@@ -1,0 +1,45 @@
+name: KATANA Control Center validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "control-center.html"
+      - "control-center.css"
+      - "control-center.js"
+      - "visual-editor.js"
+      - ".github/workflows/control-center-validation.yml"
+  push:
+    branches:
+      - "work/katana-studio-control-center"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check control-center.js
+          node --check script.js
+          node --check visual-editor.js
+      - name: Validate HTML structure and unique IDs
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from collections import Counter
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids=[]
+              def handle_starttag(self, tag, attrs):
+                  for k,v in attrs:
+                      if k=="id" and v: self.ids.append(v)
+          p=Check()
+          with open("control-center.html", encoding="utf-8") as f: p.feed(f.read())
+          duplicates=[k for k,n in Counter(p.ids).items() if n>1]
+          assert not duplicates, f"Duplicate IDs: {duplicates}"
+          assert "control-center.js" in open("control-center.html", encoding="utf-8").read()
+          print(f"HTML parsed; {len(p.ids)} unique IDs.")
+          PY
