@@ -430,6 +430,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.documentElement.style.setProperty("--katana-font-"+code,"'"+activeFamily+"'");
     });
     let fontStyle=document.getElementById("katana-custom-font-style");if(!fontStyle){fontStyle=document.createElement("style");fontStyle.id="katana-custom-font-style";document.head.appendChild(fontStyle);}fontStyle.textContent=fontFaceRules.join("\n");
+    const typography=v.typography||{};if(typography.fontSize&&Number(typography.fontSize)>=10&&Number(typography.fontSize)<=40)document.body.style.fontSize=Number(typography.fontSize)+"px";if(typography.lineHeight&&Number(typography.lineHeight)>=1&&Number(typography.lineHeight)<=3)document.body.style.lineHeight=String(typography.lineHeight);
     const profileCopy=localizedProfileCopy[language]||localizedProfileCopy.en;const defaultRole=p.role==="Independent Creative Studio";const defaultBio=p.bio==="Brand identity, graphic design and digital experiences crafted with precision."; $("footer-profile-name").textContent=p.name;$("footer-profile-role").textContent=defaultRole?profileCopy.role:p.role;$("footer-profile-bio").textContent=defaultBio?profileCopy.bio:p.bio;
     const avatar=$("footer-profile-avatar");if(p.avatar){avatar.src=p.avatar;avatar.hidden=false;}else{avatar.hidden=true;avatar.removeAttribute("src");}
     const entries=[];
