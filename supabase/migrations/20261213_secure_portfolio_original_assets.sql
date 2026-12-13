@@ -7,6 +7,11 @@ values ('katana-originals','katana-originals',false,26214400,array['image/jpeg',
 on conflict (id) do update
 set public=false,file_size_limit=26214400,allowed_mime_types=array['image/jpeg','image/png','image/webp']::text[];
 
+drop policy if exists "katana_originals_admin_select" on storage.objects;
+drop policy if exists "katana_originals_admin_insert" on storage.objects;
+drop policy if exists "katana_originals_admin_update" on storage.objects;
+drop policy if exists "katana_originals_admin_delete" on storage.objects;
+
 create policy "katana_originals_admin_select"
 on storage.objects for select to authenticated
 using (bucket_id='katana-originals' and (select private.is_admin()));
