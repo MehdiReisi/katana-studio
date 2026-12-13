@@ -860,7 +860,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const select=$("admin-section-select");if(!select||select.dataset.ready)return;
     const sections=[...workspace.querySelectorAll("[data-admin-section]")];
     const show=id=>sections.forEach(section=>{section.hidden=section.id!==id;});
-    select.addEventListener("change",()=>show(select.value));select.dataset.ready="1";show(select.value||"admin-site-settings");
+    select.addEventListener("change",()=>show(select.value));workspace.addEventListener("click",event=>{const shortcut=event.target.closest("[data-open-admin-section]");if(!shortcut)return;select.value=shortcut.dataset.openAdminSection;select.dispatchEvent(new Event("change"));});select.dataset.ready="1";show(select.value||"admin-unified-dashboard");
   }
   function showWorkspace(user){authPanel.hidden=true;workspace.hidden=false;form.hidden=false;$("admin-identity").textContent=user.email||"Administrator";initializeAdminNavigation();initializePortfolioCategoryManager();fillSiteSettingsForm();}
   const OWNER_EMAIL="mehdi.reisee74.11.11@gmail.com";
