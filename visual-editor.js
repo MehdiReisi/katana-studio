@@ -288,7 +288,8 @@
       if(!el)return;
       Object.entries(value.styles||{}).forEach(([prop,val])=>{if(universalStyleKeys.includes(prop))el.style[prop]=val;});
       if(value.src&&el.tagName==="IMG")el.src=value.src;
-      if(value.hidden)el.hidden=true;
+      if(typeof value.text==="string"&&el.children.length===0)el.textContent=value.text;
+      if(Object.prototype.hasOwnProperty.call(value,"hidden"))el.hidden=value.hidden===true;
     });
     const orders=settings?.visualEditor?.orders||{};
     Object.entries(orders).forEach(([parentKey,keys])=>{
