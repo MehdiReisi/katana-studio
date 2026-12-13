@@ -31,7 +31,7 @@
   function build(){
     if($("katana-pro-launch"))return;
     const bar=$("katana-visual-toolbar");if(!bar)return;
-    const launch=document.createElement("button");launch.type="button";launch.id="katana-pro-launch";launch.textContent="مدیریت کامل سایت";launch.addEventListener("click",open);
+    const launch=document.createElement("button");launch.type="button";launch.id="katana-pro-launch";launch.textContent="مدیریت کامل سایت";launch.addEventListener("click",()=>{window.location.href="./studio.html";});
     const actions=bar.querySelector(".kvc-actions");if(actions)actions.insertBefore(launch,actions.firstChild);
     const panel=document.createElement("section");panel.id="katana-pro-panel";panel.hidden=true;
     panel.innerHTML=
