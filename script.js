@@ -273,7 +273,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   function projectFromRow(r){
     const categoryKey=normalizePortfolioGroup(r.category),config=portfolioCategoryConfig();
-    return {id:r.id,title:localized(r.title),titleData:r.title,category:localized(config[categoryKey].title),categoryKey,description:localized(r.description),descriptionData:r.description,image:r.cover_image||"",images:Array.isArray(r.images)?r.images:[],contactLink:r.contact_link||"",featured:!!r.is_featured,sortOrder:Number(r.sort_order)||0,createdAt:r.created_at||"",slug:r.slug};
+    return {id:r.id,title:localized(r.title),titleData:r.title,category:localized(config[categoryKey].title),categoryKey,description:localized(r.description),descriptionData:r.description,image:r.cover_image||"",images:Array.isArray(r.images)?r.images:[],contactLink:r.contact_link||"",featured:!!r.is_featured,showIn3d:!!r.show_in_3d,sortOrder:Number(r.sort_order)||0,createdAt:r.created_at||"",slug:r.slug};
   }
   let activePortfolioCategory="all";
   function renderPortfolioTabs(config,ui){
@@ -319,7 +319,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function productAsPortfolioItem(p){
     const categoryKey=normalizePortfolioGroup(p.category),config=portfolioCategoryConfig();
     const images=Array.isArray(p.images)?p.images:[];
-    return {id:"product:"+p.id,title:localized(p.title)||"KATANA STUDIO",category:localized(config[categoryKey].title),categoryKey,description:localized(p.description),image:images[0]||"",images:images.slice(1),contactLink:"",featured:true,sortOrder:Number(p.sort_order)||0,createdAt:p.created_at||"",slug:p.slug};
+    return {id:"product:"+p.id,showIn3d:!!p.show_in_3d,title:localized(p.title)||"KATANA STUDIO",category:localized(config[categoryKey].title),categoryKey,description:localized(p.description),image:images[0]||"",images:images.slice(1),contactLink:"",featured:true,sortOrder:Number(p.sort_order)||0,createdAt:p.created_at||"",slug:p.slug};
   }
   function homepagePortfolioItems(){
     return [...projects,...productRows.filter(p=>p.status==="published"&&p.is_featured).map(productAsPortfolioItem)];
@@ -332,11 +332,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       const title=shell.querySelector("[data-showcase-title]"),mode=shell.querySelector("[data-showcase-mode]"),hint=shell.querySelector("[data-showcase-hint]");
       if(title)title.textContent=words.title;if(mode)mode.textContent=words.mode;if(hint)hint.textContent=words.hint;
     }
-    const selectedProducts=productRows.filter(p=>p.status==="published"&&p.is_featured).map(productAsPortfolioItem);
-    const source=[...selectedProducts,...(projects.length?projects.slice(0,Math.max(0,6-selectedProducts.length)):fallbackShowcase)].slice(0,6);
+    const selectedProducts=productRows.filter(p=>p.status==="published"&&p.show_in_3d).map(productAsPortfolioItem);
+    const selectedProjects=projects.filter(p=>p.showIn3d);
+    const source=[...selectedProjects,...selectedProducts].slice(0,6);
     heroShowcaseItems=source.map((p,index)=>({...p,image:p.image||(p.images||[])[0]||"",category:p.category||p.categoryKey||"KATANA / SELECTED WORK",images:p.images||[]}));
     const count=heroShowcaseItems.length;
-    ring.style.setProperty("--katana-card-count",count);
+    ring.style.setProperty("--katana-card-count",Math.max(1,count));
+    if(!count){ring.innerHTML='<div class="katana-showcase-card-art" aria-hidden="true"><span>刀</span></div>';return;}
     ring.innerHTML=heroShowcaseItems.map((p,index)=>{
       const angle=(360/count)*index;
       const title=safe(p.title||"KATANA STUDIO");
@@ -366,9 +368,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("portfolio-count").textContent=ui.count(visible.length,categoryProjects.length);$("portfolio-empty").hidden=visible.length!==0;
     if($("portfolio-empty"))$("portfolio-empty").textContent=categoryProjects.length?ui.noMatch:ui.empty;
     renderHeroShowcase();
-    if(list)list.innerHTML=categories.map(id=>{const items=projects.filter(p=>p.categoryKey===id),catLabel=localized(config[id].title);return '<section class="admin-category"><div class="admin-category-heading"><h4>'+safe(catLabel)+' <small>('+items.length+')</small></h4><button type="button" class="category-add" data-add-category="'+id+'">＋ ADD PROJECT</button></div><div class="admin-category-items">'+(items.length?items.map(p=>'<div class="admin-row"><div><strong>'+safe(p.title)+'</strong><small>'+safe(p.description)+'</small>'+(p.contactLink?'<small>↗ '+safe(p.contactLink)+'</small>':'')+'</div><div class="row-actions"><button type="button" data-edit="'+safe(p.id)+'">EDIT</button><button type="button" data-delete="'+safe(p.id)+'">DELETE</button></div></div>').join(""):'<p class="category-empty">No projects added yet.</p>')+'</div></section>';}).join("");
+    if(list)list.innerHTML=categories.map(id=>{const items=projects.filter(p=>p.categoryKey===id),catLabel=localized(config[id].title);return '<section class="admin-category"><div class="admin-category-heading"><h4>'+safe(catLabel)+' <small>('+items.length+')</small></h4><button type="button" class="category-add" data-add-category="'+id+'">＋ ADD PROJECT</button></div><div class="admin-category-items">'+(items.length?items.map(p=>'<div class="admin-row"><div><strong>'+safe(p.title)+'</strong><small>'+safe(p.description)+'</small>'+(p.contactLink?'<small>↗ '+safe(p.contactLink)+'</small>':'')+'</div><div class="row-actions"><button type="button" data-edit="'+safe(p.id)+'">EDIT</button><button type="button" data-portfolio-3d="'+safe(p.id)+'">'+(p.showIn3d?"★ REMOVE FROM 3D":"☆ SHOW IN 3D")+'</button><button type="button" data-delete="'+safe(p.id)+'">DELETE</button></div></div>').join(""):'<p class="category-empty">No projects added yet.</p>')+'</div></section>';}).join("");
   }
-  async function loadProjects(){const q=await client.from("portfolio").select("id,slug,title,description,category,cover_image,images,contact_link,is_featured,status,sort_order,created_at").eq("status","published").order("sort_order").order("created_at",{ascending:false});if(q.error)throw q.error;projects=(q.data||[]).map(projectFromRow);render();}
+  async function loadProjects(){const q=await client.from("portfolio").select("id,slug,title,description,category,cover_image,images,contact_link,is_featured,show_in_3d,status,sort_order,created_at").eq("status","published").order("sort_order").order("created_at",{ascending:false});if(q.error)throw q.error;projects=(q.data||[]).map(projectFromRow);render();}
 
   const fontLocaleMeta=[
     ["fa","فارسی","Vazirmatn","Vazirmatn,Estedad,Shabnam,Sahel,Samim,Parastoo,Tanha,Gandom,Lalezar,system-ui"],
@@ -599,7 +601,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   ];
   async function loadProducts(){
     const target=$("admin-product-list");if(target)target.innerHTML='<p class="form-note">Loading saved products…</p>';
-    const q=await client.from("products").select("id,slug,title,description,category,price,currency,payment_methods,images,is_featured,status,sort_order,created_at").order("created_at",{ascending:false});
+    const q=await client.from("products").select("id,slug,title,description,category,price,currency,payment_methods,images,is_featured,show_in_3d,status,sort_order,created_at").order("created_at",{ascending:false});
     if(q.error){if(target)target.innerHTML='<p class="form-note">Could not load products: '+safe(q.error.message)+'</p>';throw q.error;}
     productRows=q.data||[];
     render();
@@ -608,7 +610,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const name=p.title?.[language]||p.title?.en||"Untitled product",category=p.category?.[language]||p.category?.en||"";
       const image=Array.isArray(p.images)&&p.images[0]?'<img class="admin-product-image" src="'+safe(p.images[0])+'" alt="" loading="lazy">':'<div class="admin-product-image admin-product-no-image">K</div>';
       const price=p.price===null||p.price===undefined?"":'<small>'+safe(String(p.price))+' '+safe(p.currency||"")+'</small>';
-      return '<article class="admin-product-row">'+image+'<div class="admin-product-info"><strong>'+safe(name)+'</strong><small>'+safe(category)+' · '+safe(p.status||"draft")+'</small>'+price+'<small>'+((p.images||[]).length)+' image(s)</small></div><div class="admin-product-actions"><button type="button" class="cancel-button" data-product-edit="'+safe(p.id)+'">EDIT</button><button type="button" class="cancel-button" data-product-featured="'+safe(p.id)+'">'+(p.is_featured?"★ HOME + 3D":"☆ SHOW ON HOME + 3D")+'</button><button type="button" class="cancel-button" data-product-delete="'+safe(p.id)+'">DELETE</button></div></article>';
+      return '<article class="admin-product-row">'+image+'<div class="admin-product-info"><strong>'+safe(name)+'</strong><small>'+safe(category)+' · '+safe(p.status||"draft")+'</small>'+price+'<small>'+((p.images||[]).length)+' image(s)</small></div><div class="admin-product-actions"><button type="button" class="cancel-button" data-product-edit="'+safe(p.id)+'">EDIT</button><button type="button" class="cancel-button" data-product-featured="'+safe(p.id)+'">'+(p.is_featured?"★ HOME GALLERY":"☆ SHOW IN HOME GALLERY")+'</button><button type="button" class="cancel-button" data-product-3d="'+safe(p.id)+'">'+(p.show_in_3d?"★ REMOVE FROM 3D":"☆ SHOW IN 3D") +'</button><button type="button" class="cancel-button" data-product-delete="'+safe(p.id)+'">DELETE</button></div></article>';
     }).join(""):'<p class="form-note">No products saved yet.</p>';
   }
   function renderProductCategoryOptions(){
@@ -713,8 +715,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     finally{b.disabled=false;}
   });
   $("admin-product-list").addEventListener("click",async e=>{
-    const edit=e.target.closest("[data-product-edit]"),del=e.target.closest("[data-product-delete]"),feature=e.target.closest("[data-product-featured]");
-    if(feature){const p=productRows.find(x=>x.id===feature.dataset.productFeatured);if(!p)return;feature.disabled=true;try{const q=await client.from("products").update({is_featured:!p.is_featured,updated_at:new Date().toISOString()}).eq("id",p.id);if(q.error)throw q.error;await loadProducts();$("product-status-message").textContent=p.is_featured?"Product selected for the homepage gallery and 3D animation.":"Product removed from homepage gallery and 3D animation.";}catch(err){$("product-status-message").textContent=err.message||"Could not update featured status.";}finally{feature.disabled=false;}}
+    const edit=e.target.closest("[data-product-edit]"),del=e.target.closest("[data-product-delete]"),feature=e.target.closest("[data-product-featured]"),threeD=e.target.closest("[data-product-3d]");
+    if(threeD){const p=productRows.find(x=>x.id===threeD.dataset.product3d);if(!p)return;threeD.disabled=true;try{const q=await client.from("products").update({show_in_3d:!p.show_in_3d,updated_at:new Date().toISOString()}).eq("id",p.id);if(q.error)throw q.error;await loadProducts();$("product-status-message").textContent=p.show_in_3d?"Removed from 3D showcase.":"Selected for 3D showcase.";}catch(err){$("product-status-message").textContent=err.message||"Could not update 3D selection.";}finally{threeD.disabled=false;}return;}
+    if(feature){const p=productRows.find(x=>x.id===feature.dataset.productFeatured);if(!p)return;feature.disabled=true;try{const q=await client.from("products").update({is_featured:!p.is_featured,updated_at:new Date().toISOString()}).eq("id",p.id);if(q.error)throw q.error;await loadProducts();$("product-status-message").textContent=p.is_featured?"Product selected for the homepage gallery.":"Product removed from homepage gallery.";}catch(err){$("product-status-message").textContent=err.message||"Could not update featured status.";}finally{feature.disabled=false;}}
 
     if(edit){
       const p=productRows.find(x=>x.id===edit.dataset.productEdit);if(!p)return;
@@ -905,7 +908,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("admin-logout").addEventListener("click",async()=>{await client.auth.signOut();showLogin();});
   list.addEventListener("click",async e=>{
     const add=e.target.closest("[data-add-category]");if(add){resetForm();$("project-category").value=add.dataset.addCategory;$("modal-title").textContent="Add to "+add.dataset.addCategory;form.hidden=false;$("project-title-en").focus();return;}
-    const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");
+    const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]"),threeD=e.target.closest("[data-portfolio-3d]");
+    if(threeD){const p=projects.find(x=>x.id===threeD.dataset.portfolio3d);if(!p)return;threeD.disabled=true;try{const q=await client.from("portfolio").update({show_in_3d:!p.showIn3d,updated_at:new Date().toISOString()}).eq("id",p.id);if(q.error)throw q.error;await loadProjects();setStatus(p.showIn3d?"Removed from 3D showcase.":"Selected for 3D showcase.");}catch(err){setStatus(err.message||"Could not update 3D selection.");}finally{threeD.disabled=false;}return;}
     if(edit){const p=projects.find(x=>x.id===edit.dataset.edit);if(!p)return;$("project-id").value=p.id;fillTranslations("project-title",p.titleData||{en:p.title});$("project-category").value=p.categoryKey;fillTranslations("project-description",p.descriptionData||{en:p.description});$("project-image").value=p.image.startsWith("http")?p.image:"";editingImageUrl=p.image;editingProjectImages=[...(p.images||[])];$("project-contact-link").value=p.contactLink||"";$("project-featured").checked=!!p.featured;$("project-sort-order").value=String(p.sortOrder||0);$("modal-title").textContent="Edit project";$("cancel-edit").hidden=false;setStatus("");$("project-title-en").focus();}
     if(del){const p=projects.find(x=>x.id===del.dataset.delete);if(!p||!confirm('Delete "'+p.title+'"?'))return;const q=await client.from("portfolio").delete().eq("id",p.id);if(q.error){setStatus(q.error.message);return;}await loadProjects();}
   });
