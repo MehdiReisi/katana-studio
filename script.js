@@ -656,10 +656,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
     const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Image optimization is unavailable on this browser.");
     ctx.drawImage(source,0,0,canvas.width,canvas.height);if(bitmap)bitmap.close();
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
+    let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
     if(!blob)throw new Error("Could not optimize image: "+file.name);
-    const safeName=(file.name.replace(/\\.[^.]+$/,"")||"product-image")+".webp";
-    return new File([blob],safeName,{type:"image/webp",lastModified:Date.now()});
+    if(blob.type!=="image/webp")blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.84));
+    if(!blob)throw new Error("Could not encode image: "+file.name);
+    const ext=blob.type==="image/webp"?"webp":blob.type==="image/jpeg"?"jpg":"png";
+    const safeName=(file.name.replace(/\\.[^.]+$/,"")||"product-image")+"."+ext;
+    return new File([blob],safeName,{type:blob.type||"image/png",lastModified:Date.now()});
   }
   $("product-cancel").addEventListener("click",resetProductForm);
   $("product-form").addEventListener("submit",async e=>{
