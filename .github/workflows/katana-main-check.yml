@@ -35,7 +35,7 @@ jobs:
                   if self.in_script: self.current.append(data)
               def handle_endtag(self, tag):
                   if tag=="script" and self.in_script: self.parts.append("".join(self.current)); self.in_script=False
-          p=Scripts(); p.feed(Path("studio.html").read_text()); Path("/tmp/studio-inline.js").write_text("\\n".join(p.parts))
+          p=Scripts(); p.feed(Path("studio.html").read_text()); Path("/tmp/studio-inline.js").write_text("\n".join(p.parts))
           assert len(p.parts)>=2, "Expected inline Supabase config and editor scripts"
           from html.parser import HTMLParser
           class HTMLCheck(HTMLParser): pass
