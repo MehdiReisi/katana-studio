@@ -637,6 +637,30 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("product-camera-button").addEventListener("click",()=>$("product-image-camera").click());
   $("product-image-gallery").addEventListener("change",e=>{addProductImageFiles(e.target.files);e.target.value="";});
   $("product-image-camera").addEventListener("change",e=>{addProductImageFiles(e.target.files);e.target.value="";});
+  async function optimizeProductImage(file){
+    if(file.type==="image/gif")return file;
+    const maxSide=1800;
+    let bitmap=null,source=null,width=0,height=0;
+    if(typeof createImageBitmap==="function"){
+      try{bitmap=await createImageBitmap(file);source=bitmap;width=bitmap.width;height=bitmap.height;}catch(_){}
+    }
+    if(!source){
+      const url=URL.createObjectURL(file);
+      try{
+        const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("Could not read image: "+file.name));image.src=url;});
+        source=img;width=img.naturalWidth;height=img.naturalHeight;
+      }finally{URL.revokeObjectURL(url);}
+    }
+    const scale=Math.min(1,maxSide/Math.max(width,height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+    const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Image optimization is unavailable on this browser.");
+    ctx.drawImage(source,0,0,canvas.width,canvas.height);if(bitmap)bitmap.close();
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
+    if(!blob)throw new Error("Could not optimize image: "+file.name);
+    const safeName=(file.name.replace(/\\.[^.]+$/,"")||"product-image")+".webp";
+    return new File([blob],safeName,{type:"image/webp",lastModified:Date.now()});
+  }
   $("product-cancel").addEventListener("click",resetProductForm);
   $("product-form").addEventListener("submit",async e=>{
     e.preventDefault();const b=document.querySelector('#product-form [type="submit"]');b.disabled=true;$("product-status-message").textContent="Saving product…";
@@ -647,21 +671,26 @@ document.addEventListener("DOMContentLoaded", async () => {
       const priceText=$("product-price").value.trim();let price=null;const currency=$("product-currency").value||"USD";
       if(priceText){price=Number(priceText);if(!Number.isFinite(price)||price<0)throw new Error("Enter a valid product price.");}
       const paymentMethods=[...document.querySelectorAll("[data-payment-method]:checked")].map(el=>el.value);
-      const images=[...existingProductImages];
-      for(const file of selectedProductImageFiles){
-        const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
-        const path="products/"+crypto.randomUUID()+"."+ext;
-        const upload=await client.storage.from("katana-products").upload(path,file,{upsert:false,contentType:file.type});
-        if(upload.error)throw upload.error;
-        images.push(client.storage.from("katana-products").getPublicUrl(path).data.publicUrl);
-      }
       const id=$("product-id").value;
       const title=readTranslations("product-title"),description=readTranslations("product-description");
       if(!title.en)throw new Error("Enter the product title in English.");
+      const images=[...existingProductImages];
+      for(let index=0;index<selectedProductImageFiles.length;index++){
+        const file=selectedProductImageFiles[index];
+        $("product-status-message").textContent="Optimizing image "+(index+1)+" of "+selectedProductImageFiles.length+"…";
+        const optimized=await optimizeProductImage(file);
+        const ext=optimized.type==="image/webp"?"webp":(optimized.name.split(".").pop()||"gif").toLowerCase().replace(/[^a-z0-9]/g,"");
+        const path="products/"+crypto.randomUUID()+"."+ext;
+        $("product-status-message").textContent="Uploading image "+(index+1)+" of "+selectedProductImageFiles.length+"…";
+        const upload=await client.storage.from("katana-products").upload(path,optimized,{upsert:false,contentType:optimized.type});
+        if(upload.error)throw new Error("Image "+(index+1)+" ("+file.name+"): "+upload.error.message);
+        images.push(client.storage.from("katana-products").getPublicUrl(path).data.publicUrl);
+      }
+      $("product-status-message").textContent="Saving product details…";
       const payload={category,title,description,price,currency,payment_methods:paymentMethods,images,is_featured:$("product-featured")?.checked||false,updated_at:new Date().toISOString()};
       if(!id){
         payload.slug="product-"+crypto.randomUUID();
-        payload.is_featured=false;payload.status="published";
+        payload.status="published";
       }
       const q=id?await client.from("products").update(payload).eq("id",id):await client.from("products").insert(payload);
       if(q.error)throw q.error;
