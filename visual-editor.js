@@ -250,7 +250,7 @@
   async function checkAdmin(){
     try{
       if(!window.supabase||!CONFIG.supabaseUrl||!CONFIG.supabaseKey)return;
-      client=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey);
+      client=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey);window.katanaSupabaseClient=client;
       client.auth.onAuthStateChange((event,session)=>{
         if(event==="SIGNED_OUT"){isAdmin=false;if(editing)stopEditing(true);$("katana-visual-toolbar")?.remove();return;}
         if(session?.user) setTimeout(()=>activateAdmin(session),0);
