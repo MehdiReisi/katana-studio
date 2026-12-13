@@ -31,6 +31,10 @@
     bar.innerHTML='<div class="kvc-brand"><span class="kvc-dot"></span><span>KATANA <small>VISUAL CMS</small></span></div><div class="kvc-actions"><button type="button" id="kvc-edit"></button><button type="button" id="kvc-save" hidden></button><button type="button" id="kvc-cancel" hidden></button><button type="button" id="kvc-panel"></button></div><p id="katana-visual-status" role="status" aria-live="polite"></p>';
     document.body.appendChild(bar);
     $("kvc-edit").addEventListener("click",()=>editing?stopEditing(false):startEditing());
+    document.addEventListener("input",event=>{
+      const el=event.target.closest?.(".kvc-editable");
+      if(el&&el.dataset.kvcKey)dirty.set(el.dataset.kvcKey,el.textContent.trim());
+    });
     $("kvc-save").addEventListener("click",saveChanges);
     $("kvc-cancel").addEventListener("click",()=>stopEditing(true));
     $("kvc-panel").addEventListener("click",openAdminPanel);
@@ -56,7 +60,7 @@
       el.setAttribute("spellcheck","false");
       el.dataset.kvcKey=key;
       el.classList.add("kvc-editable");
-      el.addEventListener("input",()=>dirty.set(key,el.textContent.trim()),{passive:true});
+
     });
     editing=true;
     $("kvc-edit").textContent=t("cancel");
@@ -100,24 +104,27 @@
     if(settings){settings.click();return;}
     setStatus("Open the administrator menu from the header.");
   }
+  async function activateAdmin(session){
+    try{
+      const user=session?.user;
+      if(!user?.email_confirmed_at){isAdmin=false;if(editing)stopEditing(true);$("katana-visual-toolbar")?.remove();return;}
+      const {data:profile,error}=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();
+      if(error)throw error;
+      if(profile?.role!=="admin"){isAdmin=false;if(editing)stopEditing(true);$("katana-visual-toolbar")?.remove();return;}
+      isAdmin=true;buildToolbar();
+    }catch(error){console.warn("KATANA visual CMS permission check:",error?.message||error);}
+  }
   async function checkAdmin(){
     try{
       if(!window.supabase||!CONFIG.supabaseUrl||!CONFIG.supabaseKey)return;
       client=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey);
+      client.auth.onAuthStateChange((event,session)=>{
+        if(event==="SIGNED_OUT"){isAdmin=false;if(editing)stopEditing(true);$("katana-visual-toolbar")?.remove();return;}
+        if(session?.user) setTimeout(()=>activateAdmin(session),0);
+      });
       const {data,error}=await client.auth.getSession();
       if(error)throw error;
-      const user=data?.session?.user;
-      if(!user?.email_confirmed_at)return;
-      const {data:profile,error:profileError}=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();
-      if(profileError)throw profileError;
-      if(profile?.role!=="admin")return;
-      isAdmin=true;buildToolbar();
-      client.auth.onAuthStateChange((event,session)=>{
-        Promise.resolve().then(()=>{
-          if(!session?.user){isAdmin=false;if(editing)stopEditing(true);$("katana-visual-toolbar")?.remove();}
-          else if(event==="SIGNED_IN"){checkAdmin();}
-        });
-      });
+      await activateAdmin(data?.session);
     }catch(error){console.warn("KATANA visual CMS unavailable:",error?.message||error);}
   }
   document.addEventListener("DOMContentLoaded",checkAdmin,{once:true});
