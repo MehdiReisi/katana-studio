@@ -39,9 +39,9 @@ jobs:
           # Give every deployed asset a unique URL so browsers cannot reuse stale CSS/JS.
           sed -i "s|style.css?v=[^\"']*|style.css?v=${GITHUB_SHA}|g" dist/index.html
           sed -i "s|script.js?v=[^\"']*|script.js?v=${GITHUB_SHA}|g" dist/index.html
-          sed -i "s|visual-editor.js?v=[^\\\"\x27]*|visual-editor.js?v=${GITHUB_SHA}|g" dist/index.html
-          sed -i "s|visual-editor.css?v=[^\\\"\x27]*|visual-editor.css?v=${GITHUB_SHA}|g" dist/index.html
-          sed -i "s|premium.css?v=[^\\\"\x27]*|premium.css?v=${GITHUB_SHA}|g" dist/index.html
+          sed -i "s|visual-editor.js?v=[^\"']*|style.css?v=${GITHUB_SHA}|g" dist/index.html
+          sed -i "s|visual-editor.css?v=[^\"']*|style.css?v=${GITHUB_SHA}|g" dist/index.html
+          sed -i "s|premium.css?v=[^\"']*|style.css?v=${GITHUB_SHA}|g" dist/index.html
           touch dist/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
