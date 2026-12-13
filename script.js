@@ -421,18 +421,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     const linksHtml=entries.join("");
     $("footer-contact-links").innerHTML=linksHtml;
     $("footer-contact-links").hidden=!entries.length;
+    const mainContactLinks=$("main-contact-links");if(mainContactLinks){mainContactLinks.innerHTML=linksHtml;mainContactLinks.hidden=!entries.length;}
     const locationSection=document.querySelector(".location");
     if(locationSection){
       locationSection.hidden=false;
-      const mapQuery=(p.mapLocation||"Manhattan Beach, California, USA").trim()||"Manhattan Beach, California, USA";
+      const mapLat=Number(p.mapLatitude),mapLng=Number(p.mapLongitude),hasMapCoordinates=Number.isFinite(mapLat)&&Number.isFinite(mapLng)&&Math.abs(mapLat)<=90&&Math.abs(mapLng)<=180;const mapQuery=hasMapCoordinates?mapLat+","+mapLng:String(p.mapLocation||"").trim();
       const locationTitle=document.querySelector("[data-page-i18n='locationTitle']");
       const locationText=document.querySelector("[data-page-i18n='locationText']");
       const mapFrame=$("location-map-frame"),mapLink=$("location-map-link"),encoded=encodeURIComponent(mapQuery);
       const writtenAddress=localized(p.address);
       if(locationTitle){locationTitle.textContent=pageText[language]?.locationTitle||pageText.en.locationTitle;locationTitle.hidden=false;}
       if(locationText){locationText.textContent="";locationText.hidden=true;}
-      if(mapFrame){mapFrame.src="https://maps.google.com/maps?q="+encoded+"&t=&z=13&ie=UTF8&iwloc=&output=embed";mapFrame.title="Map: "+mapQuery;}
-      if(mapLink)mapLink.href="https://www.google.com/maps/search/?api=1&query="+encoded;
+      if(mapFrame){if(mapQuery){const lat=hasMapCoordinates?mapLat:0,lng=hasMapCoordinates?mapLng:0,delta=0.012,bbox=hasMapCoordinates?[lng-delta,lat-delta,lng+delta,lat+delta].join("%2C"):"";mapFrame.src=hasMapCoordinates?"https://www.openstreetmap.org/export/embed.html?bbox="+bbox+"&layer=mapnik&marker="+encodeURIComponent(mapLat+","+mapLng):"https://maps.google.com/maps?q="+encoded+"&t=&z=13&ie=UTF8&iwloc=&output=embed";mapFrame.hidden=false;mapFrame.title="Map: "+mapQuery;}else{mapFrame.removeAttribute("src");mapFrame.hidden=true;}}
+      if(mapLink){mapLink.href=hasMapCoordinates?"https://www.openstreetmap.org/?mlat="+encodeURIComponent(mapLat)+"&mlon="+encodeURIComponent(mapLng)+"#map=15/"+encodeURIComponent(mapLat)+"/"+encodeURIComponent(mapLng):"https://www.google.com/maps/search/?api=1&query="+encoded;mapLink.hidden=!mapQuery;}
     }
     document.body.classList.remove("template-minimal","template-teal","template-gold");if(v.template!=="katana")document.body.classList.add("template-"+v.template);
     document.documentElement.style.setProperty("--red",v.accent||"#c62828");document.documentElement.style.setProperty("--black",v.backgroundColor||"#101010");
@@ -449,19 +450,19 @@ document.addEventListener("DOMContentLoaded", async () => {
           ...defaultSiteSettings.profile,...oldProfile,
           name:oldProfile.name||raw.site_name||defaultSiteSettings.profile.name,
           email:oldProfile.email||oldContact.email||raw.email||"",
-          telegram:oldProfile.telegram||oldContact.telegram||raw.telegram||"",
-          instagram:oldProfile.instagram||oldContact.instagram||raw.instagram||"",
-          phone1:oldProfile.phone1||oldContact.phone1||raw.phone1||"",
-          phone2:oldProfile.phone2||oldContact.phone2||raw.phone2||"",
-          phone3:oldProfile.phone3||oldContact.phone3||raw.phone3||"",
+          telegram:oldProfile.telegram||oldContact.telegram||oldContact.socials?.telegram||raw.telegram||"",
+          instagram:oldProfile.instagram||oldContact.instagram||oldContact.socials?.instagram||raw.instagram||"", 
+          phone1:oldProfile.phone1||oldContact.phone1||(Array.isArray(oldContact.phones)?oldContact.phones[0]:"")||raw.phone1||"",
+          phone2:oldProfile.phone2||oldContact.phone2||(Array.isArray(oldContact.phones)?oldContact.phones[1]:"")||raw.phone2||"",
+          phone3:oldProfile.phone3||oldContact.phone3||(Array.isArray(oldContact.phones)?oldContact.phones[2]:"")||raw.phone3||"", 
           address:oldProfile.address??oldContact.address??raw.address??"",
-          mapLocation:oldProfile.mapLocation||"Manhattan Beach, California, USA",mapLatitude:Number(oldProfile.mapLatitude)||33.8847,mapLongitude:Number(oldProfile.mapLongitude)||-118.4109,
+          mapLocation:oldProfile.mapLocation||oldContact.mapLocation||"",mapLatitude:oldProfile.mapLatitude??oldContact.mapLatitude??null,mapLongitude:oldProfile.mapLongitude??oldContact.mapLongitude??null,
           eitaa:oldProfile.eitaa||oldContact.eitaa||raw.eitaa||"",
-          whatsapp:oldProfile.whatsapp||oldContact.whatsapp||raw.whatsapp||"",
-          rubika:oldProfile.rubika||oldContact.rubika||raw.rubika||"",
-          twitter:oldProfile.twitter||oldContact.twitter||raw.twitter||"",
-          facebook:oldProfile.facebook||oldContact.facebook||raw.facebook||"",
-          youtube:oldProfile.youtube||oldContact.youtube||raw.youtube||""
+          whatsapp:oldProfile.whatsapp||oldContact.whatsapp||oldContact.socials?.whatsapp||raw.whatsapp||"",
+          rubika:oldProfile.rubika||oldContact.rubika||oldContact.socials?.rubika||raw.rubika||"", 
+          twitter:oldProfile.twitter||oldContact.twitter||oldContact.socials?.x||raw.twitter||"",
+          facebook:oldProfile.facebook||oldContact.facebook||oldContact.socials?.facebook||raw.facebook||"",
+          youtube:oldProfile.youtube||oldContact.youtube||oldContact.socials?.youtube||raw.youtube||""
         },
         appearance:{
           ...defaultSiteSettings.appearance,...oldAppearance,
