@@ -28,7 +28,7 @@
     const bar=document.createElement("aside");
     bar.id="katana-visual-toolbar";
     bar.setAttribute("aria-label","KATANA visual editor");
-    bar.innerHTML='<div class="kvc-brand"><span class="kvc-dot"></span><span>KATANA <small>VISUAL CMS</small></span></div><div class="kvc-actions"><button type="button" id="kvc-edit"></button><button type="button" id="kvc-save" hidden></button><button type="button" id="kvc-cancel" hidden></button><button type="button" id="kvc-panel"></button></div><p id="katana-visual-status" role="status" aria-live="polite"></p>';
+    bar.innerHTML='<div class="kvc-brand"><span class="kvc-dot"></span><span>KATANA <small>VISUAL CMS</small></span></div><div class="kvc-actions"><button type="button" id="kvc-edit"></button><button type="button" id="kvc-design">Design &amp; media</button><button type="button" id="kvc-save" hidden></button><button type="button" id="kvc-cancel" hidden></button><button type="button" id="kvc-panel"></button></div><section id="kvc-design-panel" hidden aria-label="Visual design settings"></section><p id="katana-visual-status" role="status" aria-live="polite"></p>';
     document.body.appendChild(bar);
     $("kvc-edit").addEventListener("click",()=>editing?stopEditing(false):startEditing());
     document.addEventListener("input",event=>{
@@ -38,6 +38,10 @@
     $("kvc-save").addEventListener("click",saveChanges);
     $("kvc-cancel").addEventListener("click",()=>stopEditing(true));
     $("kvc-panel").addEventListener("click",openAdminPanel);
+    $("kvc-design").addEventListener("click",toggleDesignPanel);
+    $("kvc-design-panel").addEventListener("input",previewDesign);
+    $("kvc-design-panel").addEventListener("change",previewDesign);
+
     refreshLabels();
     $("site-language")?.addEventListener("change",()=>{if(editing)stopEditing(true);refreshLabels();});
   }
@@ -97,6 +101,137 @@
     }catch(error){setStatus(t("failed")+(error?.message||"Unknown error"));console.error("KATANA visual editor:",error);}
     finally{save.disabled=false;}
   }
+
+  const VISUAL_SECTIONS=[
+    {id:"hero",label:"3D showcase",selector:".hero"},
+    {id:"hero-copy",label:"Introduction",selector:".hero-copy"},
+    {id:"about",label:"About",selector:"#about"},
+    {id:"services",label:"Services",selector:"#services"},
+    {id:"work",label:"Portfolio",selector:"#work"},
+    {id:"location",label:"Location / map",selector:"#location"},
+    {id:"contact",label:"Contact",selector:"#contact"}
+  ];
+  let visualSettingsSnapshot=null,visualOrder=[...VISUAL_SECTIONS.map(x=>x.id)];
+  function currentVisualLanguage(){return language();}
+  function designPanelMarkup(settings){
+    const a=settings.appearance||{},p=settings.profile||{},v=settings.visualEditor||{};
+    const visibility=v.sectionVisibility||{};
+    visualOrder=Array.isArray(v.sectionOrder)?v.sectionOrder.filter(id=>VISUAL_SECTIONS.some(x=>x.id===id)):VISUAL_SECTIONS.map(x=>x.id);
+    VISUAL_SECTIONS.forEach(x=>{if(!visualOrder.includes(x.id))visualOrder.push(x.id);});
+    return '<div class="kvc-panel-head"><strong>VISUAL CONTROL CENTER</strong><button type="button" id="kvc-design-close" aria-label="Close">×</button></div>'+
+      '<div class="kvc-design-grid">'+
+      '<label>Accent color<input id="kvc-accent" type="color" value="'+safeColor(a.accent||"#c62828")+'"></label>'+
+      '<label>Background color<input id="kvc-background-color" type="color" value="'+safeColor(a.backgroundColor||"#101010")+'"></label>'+
+      '<label class="kvc-wide">Background image URL<input id="kvc-background-url" type="url" value="'+escapeAttr(a.backgroundImage||"")+'" placeholder="https://..."></label>'+
+      '<label class="kvc-wide">Upload background image<input id="kvc-background-file" type="file" accept="image/jpeg,image/png,image/webp"></label>'+
+      '<label class="kvc-wide">Profile / studio image URL<input id="kvc-avatar-url" type="url" value="'+escapeAttr(p.avatar||"")+'" placeholder="https://..."></label>'+
+      '<label class="kvc-wide">Upload profile image<input id="kvc-avatar-file" type="file" accept="image/jpeg,image/png,image/webp"></label>'+
+      '<label class="kvc-wide">Font family for current language<input id="kvc-font-family" type="text" value="'+escapeAttr((a.fonts?.[currentVisualLanguage()]?.family)||"")+'" placeholder="system-ui, Georgia, ..."></label></div>'+
+      '<div class="kvc-sections-head"><strong>Page sections</strong><span>Show / hide and reorder</span></div>'+
+      '<div id="kvc-section-list">'+visualOrder.map((id,index)=>{const s=VISUAL_SECTIONS.find(x=>x.id===id);return '<div class="kvc-section-row" data-section-row="'+id+'"><label><input type="checkbox" data-section-visible="'+id+'" '+(visibility[id]===false?'':'checked')+'> '+s.label+'</label><span><button type="button" data-move-section="'+id+'" data-direction="-1" '+(index===0?'disabled':'')+'>↑</button><button type="button" data-move-section="'+id+'" data-direction="1" '+(index===visualOrder.length-1?'disabled':'')+'>↓</button></span></div>';}).join("")+'</div>'+
+      '<div class="kvc-design-actions"><button type="button" id="kvc-design-reset">Discard preview</button><button type="button" id="kvc-design-save">Save design</button></div>'+
+      '<p class="kvc-design-note">Changes are previewed here first. Saving updates the shared site settings for every visitor.</p>';
+  }
+  function safeColor(value){return /^#[0-9a-f]{6}$/i.test(String(value))?value:"#101010";}
+  function escapeAttr(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  async function toggleDesignPanel(){
+    const panel=$("kvc-design-panel");
+    if(!panel.hidden){panel.hidden=true;return;}
+    try{
+      const {data,error}=await client.from("site_settings").select("settings").eq("id",true).maybeSingle();
+      if(error)throw error;if(!data?.settings)throw new Error("Site settings were not found.");
+      visualSettingsSnapshot=JSON.parse(JSON.stringify(data.settings));
+      panel.innerHTML=designPanelMarkup(visualSettingsSnapshot);panel.hidden=false;
+      $("kvc-design-close").addEventListener("click",()=>panel.hidden=true);
+      $("kvc-design-reset").addEventListener("click",()=>{applyVisualSettings(visualSettingsSnapshot);panel.innerHTML=designPanelMarkup(visualSettingsSnapshot);wireDesignPanel();});
+      $("kvc-design-save").addEventListener("click",saveVisualSettings);
+      wireDesignPanel();
+      setStatus("Design controls loaded. Preview changes before saving.");
+    }catch(error){setStatus("Could not open design controls: "+(error.message||error));}
+  }
+  function wireDesignPanel(){
+    $("kvc-design-close")?.addEventListener("click",()=>{$("kvc-design-panel").hidden=true;});
+    $("kvc-design-save")?.addEventListener("click",saveVisualSettings);
+    $("kvc-design-reset")?.addEventListener("click",()=>{
+      if(visualSettingsSnapshot)applyVisualSettings(visualSettingsSnapshot);
+      $("kvc-design-panel").innerHTML=designPanelMarkup(visualSettingsSnapshot||{});
+      wireDesignPanel();
+    });
+    $("kvc-section-list")?.addEventListener("click",event=>{
+      const button=event.target.closest("[data-move-section]");if(!button)return;
+      const id=button.dataset.moveSection,from=visualOrder.indexOf(id),to=from+Number(button.dataset.direction);
+      if(to<0||to>=visualOrder.length)return;
+      [visualOrder[from],visualOrder[to]]=[visualOrder[to],visualOrder[from]];
+      const list=$("kvc-section-list");
+      [...list.children].sort((a,b)=>visualOrder.indexOf(a.dataset.sectionRow)-visualOrder.indexOf(b.dataset.sectionRow)).forEach(row=>list.appendChild(row));
+      list.querySelectorAll("[data-move-section]").forEach(b=>{const index=visualOrder.indexOf(b.dataset.moveSection),direction=Number(b.dataset.direction);b.disabled=index+direction<0||index+direction>=visualOrder.length;});
+      previewDesign();
+    });
+  }
+  function previewDesign(){
+    const panel=$("kvc-design-panel");if(!panel||panel.hidden)return;
+    const state={
+      appearance:{accent:$("kvc-accent")?.value,backgroundColor:$("kvc-background-color")?.value,backgroundImage:$("kvc-background-url")?.value},
+      profile:{avatar:$("kvc-avatar-url")?.value},
+      visualEditor:{sectionVisibility:Object.fromEntries(VISUAL_SECTIONS.map(s=>[s.id,panel.querySelector('[data-section-visible="'+s.id+'"]')?.checked!==false])),sectionOrder:[...visualOrder]}
+    };
+    const font=$("kvc-font-family")?.value.trim();if(font)state.appearance.fonts={[currentVisualLanguage()]:{family:font}};
+    applyVisualSettings({...visualSettingsSnapshot,...state,appearance:{...(visualSettingsSnapshot?.appearance||{}),...state.appearance,fonts:{...(visualSettingsSnapshot?.appearance?.fonts||{}),...(state.appearance.fonts||{})}},profile:{...(visualSettingsSnapshot?.profile||{}),...state.profile}});
+  }
+  function applyVisualSettings(settings){
+    const a=settings?.appearance||{},p=settings?.profile||{},v=settings?.visualEditor||{};
+    if(a.accent)document.documentElement.style.setProperty("--red",a.accent);
+    if(a.backgroundColor){document.documentElement.style.setProperty("--black",a.backgroundColor);document.body.style.backgroundColor=a.backgroundColor;}
+    const hero=document.querySelector(".hero");
+    if(hero){if(a.backgroundImage)hero.style.backgroundImage='linear-gradient(90deg,rgba(16,16,16,.16),rgba(16,16,16,.04)),url("'+String(a.backgroundImage).replace(/["\\]/g,"")+'")';else hero.style.backgroundImage="";}
+    if(p.avatar){const avatar=$("footer-profile-avatar");if(avatar){avatar.src=p.avatar;avatar.hidden=false;}}
+    const family=a.fonts?.[currentVisualLanguage()]?.family;
+    if(family)document.documentElement.style.setProperty("--katana-font-"+currentVisualLanguage(),"'"+String(family).replace(/[^a-zA-Z0-9 _-]/g,"")+"'");
+    VISUAL_SECTIONS.forEach(section=>{const el=document.querySelector(section.selector);if(el&&v.sectionVisibility&&Object.prototype.hasOwnProperty.call(v.sectionVisibility,section.id))el.hidden=v.sectionVisibility[section.id]===false;});
+    const main=document.querySelector("main");
+    if(main&&Array.isArray(v.sectionOrder)){
+      v.sectionOrder.forEach(id=>{const section=VISUAL_SECTIONS.find(x=>x.id===id),el=section&&document.querySelector(section.selector);if(el&&el.parentElement===main)main.appendChild(el);});
+    }
+  }
+  async function saveVisualSettings(){
+    const button=$("kvc-design-save");if(button)button.disabled=true;setStatus("Saving visual design…");
+    try{
+      const {data:sessionData,error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;
+      const user=sessionData?.session?.user;if(!user?.email_confirmed_at)throw new Error("Administrator session expired. Sign in again.");
+      const {data:role,error:roleError}=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();
+      if(roleError)throw roleError;if(role?.role!=="admin")throw new Error("Administrator permission is required.");
+      const latest=await client.from("site_settings").select("settings").eq("id",true).maybeSingle();
+      if(latest.error)throw latest.error;if(!latest.data?.settings)throw new Error("Site settings row was not found.");
+      const current=latest.data.settings,appearance={...(current.appearance||{})},profile={...(current.profile||{})};
+      const upload=async(file,prefix)=>{
+        if(!file)return "";
+        if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error("Use JPG, PNG or WEBP images.");
+        if(file.size>5*1024*1024)throw new Error("Each image must be 5 MB or smaller.");
+        const ext=file.type.split("/")[1].replace("jpeg","jpg"),path="site/visual-"+prefix+"-"+crypto.randomUUID()+"."+ext;
+        const up=await client.storage.from("katana-portfolio").upload(path,file,{upsert:false,contentType:file.type});
+        if(up.error)throw up.error;
+        return client.storage.from("katana-portfolio").getPublicUrl(path).data.publicUrl;
+      };
+      const bgFile=$("kvc-background-file")?.files?.[0],avatarFile=$("kvc-avatar-file")?.files?.[0];
+      const bgUpload=await upload(bgFile,"background"),avatarUpload=await upload(avatarFile,"profile");
+      appearance.accent=$("kvc-accent").value;
+      appearance.backgroundColor=$("kvc-background-color").value;
+      appearance.backgroundImage=bgUpload||$("kvc-background-url").value.trim();
+      const fonts={...(appearance.fonts||{})},family=$("kvc-font-family").value.trim();
+      if(family)fonts[currentVisualLanguage()]={...(fonts[currentVisualLanguage()]||{}),family};
+      appearance.fonts=fonts;
+      profile.avatar=avatarUpload||$("kvc-avatar-url").value.trim();
+      const sectionVisibility=Object.fromEntries(VISUAL_SECTIONS.map(s=>[s.id,$("kvc-design-panel").querySelector('[data-section-visible="'+s.id+'"]')?.checked!==false]));
+      const visualEditor={...(current.visualEditor||{}),sectionVisibility,sectionOrder:[...visualOrder]};
+      const next={...current,appearance,profile,visualEditor};
+      const saved=await client.from("site_settings").update({settings:next,updated_at:new Date().toISOString()}).eq("id",true).select("id,settings,updated_at").maybeSingle();
+      if(saved.error)throw saved.error;if(!saved.data)throw new Error("No settings row was updated. Check administrator access.");
+      visualSettingsSnapshot=saved.data.settings;applyVisualSettings(visualSettingsSnapshot);
+      $("kvc-design-panel").hidden=true;setStatus("Visual design saved and verified in the database.");
+    }catch(error){setStatus("Save failed: "+(error.message||error));}
+    finally{if(button)button.disabled=false;}
+  }
+
   function openAdminPanel(){
     const opener=$("open-admin");
     if(opener){opener.click();return;}
