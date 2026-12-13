@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'studio.html'
+      - 'katana-pro-editor.js'
       - 'script.js'
       - 'style.css'
       - 'robots.txt'
@@ -19,7 +21,28 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check script.js
+        run: |
+          node --check script.js
+          node --check katana-pro-editor.js
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self): super().__init__(); self.in_script=False; self.parts=[]; self.current=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag=="script" and not dict(attrs).get("src"): self.in_script=True; self.current=[]
+              def handle_data(self, data):
+                  if self.in_script: self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag=="script" and self.in_script: self.parts.append("".join(self.current)); self.in_script=False
+          p=Scripts(); p.feed(Path("studio.html").read_text()); Path("/tmp/studio-inline.js").write_text("\\n".join(p.parts))
+          assert len(p.parts)>=2, "Expected inline Supabase config and editor scripts"
+          from html.parser import HTMLParser
+          class HTMLCheck(HTMLParser): pass
+          q=HTMLCheck(); q.feed(Path("studio.html").read_text()); q.close()
+          print("Studio HTML parsed; inline scripts extracted.")
+          PY
+          node --check /tmp/studio-inline.js
       - name: Validate HTML structure and Supabase wiring
         run: |
           python3 - <<'PY'
