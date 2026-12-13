@@ -28,7 +28,7 @@
     const bar=document.createElement("aside");
     bar.id="katana-visual-toolbar";
     bar.setAttribute("aria-label","KATANA visual editor");
-    bar.innerHTML='<div class="kvc-brand"><span class="kvc-dot"></span><span>KATANA <small>VISUAL CMS</small></span></div><div class="kvc-actions"><button type="button" id="kvc-edit"></button><button type="button" id="kvc-design">Design &amp; media</button><button type="button" id="kvc-save" hidden></button><button type="button" id="kvc-cancel" hidden></button><button type="button" id="kvc-panel"></button></div><section id="kvc-design-panel" hidden aria-label="Visual design settings"></section><p id="katana-visual-status" role="status" aria-live="polite"></p>';
+    bar.innerHTML='<div class="kvc-brand"><span class="kvc-dot"></span><span>KATANA <small>VISUAL CMS</small></span></div><div class="kvc-actions"><button type="button" id="kvc-edit"></button><button type="button" id="kvc-universal">Universal editor</button><button type="button" id="kvc-design">Design &amp; media</button><button type="button" id="kvc-save" hidden></button><button type="button" id="kvc-cancel" hidden></button><button type="button" id="kvc-panel"></button></div><section id="kvc-design-panel" hidden aria-label="Visual design settings"></section><p id="katana-visual-status" role="status" aria-live="polite"></p>';
     document.body.appendChild(bar);
     $("kvc-edit").addEventListener("click",()=>editing?stopEditing(false):startEditing());
     document.addEventListener("input",event=>{
@@ -42,6 +42,7 @@
     $("kvc-design-panel").addEventListener("input",previewDesign);
     $("kvc-design-panel").addEventListener("change",previewDesign);
 
+    universalPanel();
     refreshLabels();
     $("site-language")?.addEventListener("change",()=>{if(editing)stopEditing(true);refreshLabels();});
   }
@@ -182,6 +183,7 @@
     const family=a.fonts?.[currentVisualLanguage()]?.family;
     if(family)document.documentElement.style.setProperty("--katana-font-"+currentVisualLanguage(),"'"+String(family).replace(/[^a-zA-Z0-9 _-]/g,"")+"'");
     VISUAL_SECTIONS.forEach(section=>{const el=document.querySelector(section.selector);if(el&&v.sectionVisibility&&Object.prototype.hasOwnProperty.call(v.sectionVisibility,section.id))el.hidden=v.sectionVisibility[section.id]===false;});
+    applyUniversalSettings(settings);
     const main=document.querySelector("main");
     if(main&&Array.isArray(v.sectionOrder)){
       v.sectionOrder.forEach(id=>{const section=VISUAL_SECTIONS.find(x=>x.id===id),el=section&&document.querySelector(section.selector);if(el&&el.parentElement===main)main.appendChild(el);});
@@ -260,5 +262,125 @@
       await activateAdmin(data?.session);
     }catch(error){console.warn("KATANA visual CMS unavailable:",error?.message||error);}
   }
-  document.addEventListener("DOMContentLoaded",checkAdmin,{once:true});
+
+  // Universal visual editor: select, style, replace media and reorder page elements.
+  let universalMode=false, selectedElement=null, universalSnapshot={};
+  const universalStyleKeys=["color","backgroundColor","fontSize","fontFamily","fontWeight","textAlign","padding","margin","borderRadius","width","maxWidth"];
+  function elementKey(el){
+    if(el.id)return "#"+el.id;
+    if(el.dataset.pageI18n)return '[data-page-i18n="'+el.dataset.pageI18n+'"]';
+    if(el.dataset.kvcUniversalKey)return '[data-kvc-universal-key="'+el.dataset.kvcUniversalKey+'"]';
+    const parts=[];let node=el;
+    while(node&&node!==document.body&&parts.length<7){
+      let part=node.tagName.toLowerCase();
+      if(node.parentElement){const siblings=[...node.parentElement.children].filter(x=>x.tagName===node.tagName);if(siblings.length>1)part+=":nth-of-type("+(siblings.indexOf(node)+1)+")";}
+      parts.unshift(part);node=node.parentElement;
+    }
+    return "body>"+parts.join(">");
+  }
+  function applyUniversalSettings(settings){
+    const map=settings?.visualEditor?.elements||{};
+    Object.entries(map).forEach(([key,value])=>{
+      let el;try{el=document.querySelector(key);}catch(_){return;}
+      if(!el)return;
+      Object.entries(value.styles||{}).forEach(([prop,val])=>{if(universalStyleKeys.includes(prop))el.style[prop]=val;});
+      if(value.src&&el.tagName==="IMG")el.src=value.src;
+      if(value.hidden)el.hidden=true;
+    });
+    const orders=settings?.visualEditor?.orders||{};
+    Object.entries(orders).forEach(([parentKey,keys])=>{
+      let parent;try{parent=document.querySelector(parentKey);}catch(_){return;}
+      if(!parent||!Array.isArray(keys))return;
+      keys.forEach(key=>{let child;try{child=document.querySelector(key);}catch(_){return;}if(child&&child.parentElement===parent)parent.appendChild(child);});
+    });
+  }
+  function universalPanel(){
+    if($("kvc-universal-panel"))return;
+    const panel=document.createElement("section");panel.id="kvc-universal-panel";panel.hidden=true;
+    panel.innerHTML='<div class="kvc-panel-head"><strong>UNIVERSAL SITE PERSONALIZER</strong><button type="button" id="kvc-u-close">×</button></div><p class="kvc-u-help">Enable selection, then tap any page element. Changes are saved for all visitors.</p><div class="kvc-u-actions"><button type="button" id="kvc-u-pick">Select page element</button><button type="button" id="kvc-u-up">Move up</button><button type="button" id="kvc-u-down">Move down</button><button type="button" id="kvc-u-hide">Hide / show</button></div><label>Selected text<input id="kvc-u-text" type="text"></label><label>Image URL (for images)<input id="kvc-u-src" type="url" placeholder="https://..."></label><div class="kvc-u-grid"><label>Text color<input id="kvc-u-color" type="color" value="#f5f0e9"></label><label>Background<input id="kvc-u-bg" type="color" value="#101010"></label><label>Font size<input id="kvc-u-size" type="text" placeholder="18px"></label><label>Font family<input id="kvc-u-font" type="text" placeholder="Georgia, sans-serif"></label><label>Text align<select id="kvc-u-align"><option value="">Default</option><option>left</option><option>center</option><option>right</option></select></label><label>Padding<input id="kvc-u-padding" type="text" placeholder="20px"></label><label>Margin<input id="kvc-u-margin" type="text" placeholder="0 auto"></label><label>Border radius<input id="kvc-u-radius" type="text" placeholder="12px"></label><label>Width<input id="kvc-u-width" type="text" placeholder="100%"></label></div><div class="kvc-u-actions"><button type="button" id="kvc-u-apply">Preview changes</button><button type="button" id="kvc-u-save">Save permanently</button><button type="button" id="kvc-u-reset">Clear selected styles</button></div><p id="kvc-u-status" role="status"></p>';
+    $("katana-visual-toolbar").appendChild(panel);
+    $("kvc-universal").addEventListener("click",()=>{panel.hidden=!panel.hidden;});
+    $("kvc-u-close").addEventListener("click",()=>{panel.hidden=true;setUniversalMode(false);});
+    $("kvc-u-pick").addEventListener("click",()=>setUniversalMode(!universalMode));
+    $("kvc-u-apply").addEventListener("click",previewUniversal);
+    $("kvc-u-save").addEventListener("click",saveUniversal);
+    $("kvc-u-reset").addEventListener("click",()=>{if(!selectedElement)return;selectedElement.removeAttribute("style");fillUniversalFields();});
+    $("kvc-u-up").addEventListener("click",()=>moveSelected(-1));
+    $("kvc-u-down").addEventListener("click",()=>moveSelected(1));
+    $("kvc-u-hide").addEventListener("click",()=>{if(!selectedElement)return;selectedElement.hidden=!selectedElement.hidden;});
+    document.addEventListener("click",event=>{
+      if(!universalMode||event.target.closest("#katana-visual-toolbar"))return;
+      const el=event.target.closest("main *");if(!el||el===document.querySelector("main"))return;
+      event.preventDefault();event.stopPropagation();selectUniversalElement(el);
+    },true);
+    $("kvc-universal-panel").addEventListener("keydown",event=>event.stopPropagation());
+  }
+  function setUniversalMode(on){
+    universalMode=on;document.body.classList.toggle("kvc-universal-picking",on);
+    $("kvc-u-pick").textContent=on?"Tap an element… (cancel)":"Select page element";
+    setStatus(on?"Tap any text, image, card, button or section to select it.":"Element selection closed.");
+  }
+  function selectUniversalElement(el){
+    if(selectedElement)selectedElement.classList.remove("kvc-universal-selected");
+    selectedElement=el;el.classList.add("kvc-universal-selected");setUniversalMode(false);fillUniversalFields();
+    $("kvc-u-status").textContent="Selected: "+el.tagName.toLowerCase()+" · "+elementKey(el);
+  }
+  function fillUniversalFields(){
+    if(!selectedElement)return;
+    const el=selectedElement,style=el.style;
+    $("kvc-u-text").value=/^(INPUT|TEXTAREA|SELECT|IMG|VIDEO|SVG)$/.test(el.tagName)?"":el.textContent.trim().slice(0,500);
+    $("kvc-u-src").value=el.tagName==="IMG"?(el.getAttribute("src")||""):"";
+    $("kvc-u-color").value=rgbToHex(getComputedStyle(el).color)||"#f5f0e9";
+    $("kvc-u-bg").value=rgbToHex(getComputedStyle(el).backgroundColor)||"#101010";
+    $("kvc-u-size").value=style.fontSize||"";
+    $("kvc-u-font").value=style.fontFamily||"";
+    $("kvc-u-align").value=style.textAlign||"";
+    $("kvc-u-padding").value=style.padding||"";
+    $("kvc-u-margin").value=style.margin||"";
+    $("kvc-u-radius").value=style.borderRadius||"";
+    $("kvc-u-width").value=style.width||"";
+  }
+  function rgbToHex(value){const m=String(value).match(/\d+/g);if(!m||m.length<3)return "";return "#"+m.slice(0,3).map(n=>Number(n).toString(16).padStart(2,"0")).join("");}
+  function previewUniversal(){
+    if(!selectedElement)return $("kvc-u-status").textContent="Select an element first.";
+    const el=selectedElement,txt=$("kvc-u-text").value;
+    if(txt&& !/^(INPUT|TEXTAREA|SELECT|IMG|VIDEO|SVG)$/.test(el.tagName))el.textContent=txt;
+    if(el.tagName==="IMG"&&$("kvc-u-src").value.trim())el.src=$("kvc-u-src").value.trim();
+    const pairs={color:$("kvc-u-color").value,backgroundColor:$("kvc-u-bg").value,fontSize:$("kvc-u-size").value,fontFamily:$("kvc-u-font").value,textAlign:$("kvc-u-align").value,padding:$("kvc-u-padding").value,margin:$("kvc-u-margin").value,borderRadius:$("kvc-u-radius").value,width:$("kvc-u-width").value};
+    Object.entries(pairs).forEach(([k,v])=>{if(v)el.style[k]=v;});
+    $("kvc-u-status").textContent="Preview updated. Save to publish.";
+  }
+  function moveSelected(direction){
+    if(!selectedElement?.parentElement)return;
+    const parent=selectedElement.parentElement;
+    if(direction<0&&selectedElement.previousElementSibling)parent.insertBefore(selectedElement,selectedElement.previousElementSibling);
+    if(direction>0&&selectedElement.nextElementSibling)parent.insertBefore(selectedElement.nextElementSibling,selectedElement);
+    $("kvc-u-status").textContent="Position changed. Save to keep the new order.";
+  }
+  async function saveUniversal(){
+    const button=$("kvc-u-save");button.disabled=true;
+    try{
+      const session=await client.auth.getSession();if(session.error)throw session.error;
+      const user=session.data?.session?.user;if(!user?.email_confirmed_at)throw new Error("Administrator session expired.");
+      const role=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();
+      if(role.error)throw role.error;if(role.data?.role!=="admin")throw new Error("Administrator permission required.");
+      const latest=await client.from("site_settings").select("settings").eq("id",true).maybeSingle();
+      if(latest.error)throw latest.error;if(!latest.data?.settings)throw new Error("Settings record not found.");
+      const current=latest.data.settings,visualEditor={...(current.visualEditor||{})},elements={...(visualEditor.elements||{})};
+      if(selectedElement){
+        const key=elementKey(selectedElement),styles={...(elements[key]?.styles||{})};
+        ["color","backgroundColor","fontSize","fontFamily","fontWeight","textAlign","padding","margin","borderRadius","width","maxWidth"].forEach(prop=>{if(selectedElement.style[prop])styles[prop]=selectedElement.style[prop];});
+        elements[key]={...elements[key],styles,src:selectedElement.tagName==="IMG"?selectedElement.getAttribute("src"):undefined,hidden:selectedElement.hidden};
+        const parent=selectedElement.parentElement;
+        if(parent){const parentKey=elementKey(parent);visualEditor.orders={...(visualEditor.orders||{}),[parentKey]:[...parent.children].map(elementKey)};}
+      }
+      visualEditor.elements=elements;
+      const saved=await client.from("site_settings").update({settings:{...current,visualEditor},updated_at:new Date().toISOString()}).eq("id",true).select("id,settings").maybeSingle();
+      if(saved.error)throw saved.error;if(!saved.data)throw new Error("No settings row was updated.");
+      visualSettingsSnapshot=saved.data.settings;$("kvc-u-status").textContent="Saved and verified. Changes are live.";
+    }catch(error){$("kvc-u-status").textContent="Save failed: "+(error.message||error);}
+    finally{button.disabled=false;}
+  }
+
+    document.addEventListener("DOMContentLoaded",checkAdmin,{once:true});
 })();
