@@ -421,7 +421,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const linksHtml=entries.join("");
     $("footer-contact-links").innerHTML=linksHtml;
     $("footer-contact-links").hidden=!entries.length;
-    const mainContactLinks=$("main-contact-links");if(mainContactLinks){mainContactLinks.innerHTML=linksHtml;mainContactLinks.hidden=!entries.length;}
     const locationSection=document.querySelector(".location");
     if(locationSection){
       locationSection.hidden=false;
