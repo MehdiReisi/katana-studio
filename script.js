@@ -316,6 +316,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     {id:"alice-signage",title:"ALICE BARBERS",showcaseKey:"signage",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/shop-signage.svg",images:["assets/portfolio/alice-barbers/shop-signage.svg"]}
   ];
   let heroShowcaseItems=[];
+  function productAsPortfolioItem(p){
+    const categoryKey=normalizePortfolioGroup(p.category),config=portfolioCategoryConfig();
+    const images=Array.isArray(p.images)?p.images:[];
+    return {id:"product:"+p.id,title:localized(p.title)||"KATANA STUDIO",category:localized(config[categoryKey].title),categoryKey,description:localized(p.description),image:images[0]||"",images:images.slice(1),contactLink:"",featured:true,sortOrder:Number(p.sort_order)||0,createdAt:p.created_at||"",slug:p.slug};
+  }
+  function homepagePortfolioItems(){
+    return [...projects,...productRows.filter(p=>p.status==="published"&&p.is_featured).map(productAsPortfolioItem)];
+  }
   function renderHeroShowcase(){
     const ring=$("katana-3d-ring");if(!ring)return;
     const words=showcaseText[language]||showcaseText.en;
@@ -324,7 +332,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       const title=shell.querySelector("[data-showcase-title]"),mode=shell.querySelector("[data-showcase-mode]"),hint=shell.querySelector("[data-showcase-hint]");
       if(title)title.textContent=words.title;if(mode)mode.textContent=words.mode;if(hint)hint.textContent=words.hint;
     }
-    const source=projects.length?projects.slice(0,6):fallbackShowcase;
+    const selectedProducts=productRows.filter(p=>p.status==="published"&&p.is_featured).map(productAsPortfolioItem);
+    const source=[...selectedProducts,...(projects.length?projects.slice(0,Math.max(0,6-selectedProducts.length)):fallbackShowcase)].slice(0,6);
     heroShowcaseItems=source.map((p,index)=>({...p,image:p.image||(p.images||[])[0]||"",category:p.category||p.categoryKey||"KATANA / SELECTED WORK",images:p.images||[]}));
     const count=heroShowcaseItems.length;
     ring.style.setProperty("--katana-card-count",count);
@@ -347,7 +356,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const config=portfolioCategoryConfig(),ui=portfolioUiText[language]||portfolioUiText.en;renderPortfolioTabs(config,ui);
     const sortSelect=$("portfolio-sort"),selectedSort=sortSelect.value||"featured";$("portfolio-search").placeholder=ui.search;$("portfolio-search").setAttribute("aria-label",ui.search);sortSelect.setAttribute("aria-label",ui.title);sortSelect.innerHTML='<option value="featured">'+safe(ui.featuredFirst)+'</option><option value="newest">'+safe(ui.newest)+'</option><option value="title">'+safe(ui.title)+'</option>';sortSelect.value=selectedSort;
     const filter=activePortfolioCategory,query=($("portfolio-search")?.value||"").trim().toLocaleLowerCase(),sort=sortSelect.value;
-    const categoryProjects=projects.filter(p=>filter==="all"||p.categoryKey===filter);
+    const allItems=homepagePortfolioItems();
+    const categoryProjects=allItems.filter(p=>filter==="all"||p.categoryKey===filter);
     const visible=categoryProjects.filter(p=>!query||(p.title+" "+p.description+" "+p.category).toLocaleLowerCase().includes(query));
     if(sort==="title")visible.sort((a,b)=>a.title.localeCompare(b.title));else if(sort==="newest")visible.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));else visible.sort((a,b)=>Number(b.featured)-Number(a.featured)||a.sortOrder-b.sortOrder);
     const current=filter==="all"?null:config[filter],intro=$("portfolio-category-intro");
@@ -592,12 +602,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     const q=await client.from("products").select("id,slug,title,description,category,price,currency,payment_methods,images,is_featured,status,sort_order,created_at").order("created_at",{ascending:false});
     if(q.error){if(target)target.innerHTML='<p class="form-note">Could not load products: '+safe(q.error.message)+'</p>';throw q.error;}
     productRows=q.data||[];
+    render();
     if(!target)return;
     target.innerHTML=productRows.length?productRows.map(p=>{
       const name=p.title?.[language]||p.title?.en||"Untitled product",category=p.category?.[language]||p.category?.en||"";
       const image=Array.isArray(p.images)&&p.images[0]?'<img class="admin-product-image" src="'+safe(p.images[0])+'" alt="" loading="lazy">':'<div class="admin-product-image admin-product-no-image">K</div>';
       const price=p.price===null||p.price===undefined?"":'<small>'+safe(String(p.price))+' '+safe(p.currency||"")+'</small>';
-      return '<article class="admin-product-row">'+image+'<div class="admin-product-info"><strong>'+safe(name)+'</strong><small>'+safe(category)+' · '+safe(p.status||"draft")+'</small>'+price+'<small>'+((p.images||[]).length)+' image(s)</small></div><div class="admin-product-actions"><button type="button" class="cancel-button" data-product-edit="'+safe(p.id)+'">EDIT</button><button type="button" class="cancel-button" data-product-featured="'+safe(p.id)+'">'+(p.is_featured?"★ FEATURED":"☆ FEATURE")+'</button><button type="button" class="cancel-button" data-product-delete="'+safe(p.id)+'">DELETE</button></div></article>';
+      return '<article class="admin-product-row">'+image+'<div class="admin-product-info"><strong>'+safe(name)+'</strong><small>'+safe(category)+' · '+safe(p.status||"draft")+'</small>'+price+'<small>'+((p.images||[]).length)+' image(s)</small></div><div class="admin-product-actions"><button type="button" class="cancel-button" data-product-edit="'+safe(p.id)+'">EDIT</button><button type="button" class="cancel-button" data-product-featured="'+safe(p.id)+'">'+(p.is_featured?"★ HOME + 3D":"☆ SHOW ON HOME + 3D")+'</button><button type="button" class="cancel-button" data-product-delete="'+safe(p.id)+'">DELETE</button></div></article>';
     }).join(""):'<p class="form-note">No products saved yet.</p>';
   }
   function renderProductCategoryOptions(){
@@ -703,7 +714,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("admin-product-list").addEventListener("click",async e=>{
     const edit=e.target.closest("[data-product-edit]"),del=e.target.closest("[data-product-delete]"),feature=e.target.closest("[data-product-featured]");
-    if(feature){const p=productRows.find(x=>x.id===feature.dataset.productFeatured);if(!p)return;feature.disabled=true;try{const q=await client.from("products").update({is_featured:!p.is_featured,updated_at:new Date().toISOString()}).eq("id",p.id);if(q.error)throw q.error;await loadProducts();$("product-status-message").textContent="Featured status updated.";}catch(err){$("product-status-message").textContent=err.message||"Could not update featured status.";}finally{feature.disabled=false;}}
+    if(feature){const p=productRows.find(x=>x.id===feature.dataset.productFeatured);if(!p)return;feature.disabled=true;try{const q=await client.from("products").update({is_featured:!p.is_featured,updated_at:new Date().toISOString()}).eq("id",p.id);if(q.error)throw q.error;await loadProducts();$("product-status-message").textContent=p.is_featured?"Product selected for the homepage gallery and 3D animation.":"Product removed from homepage gallery and 3D animation.";}catch(err){$("product-status-message").textContent=err.message||"Could not update featured status.";}finally{feature.disabled=false;}}
 
     if(edit){
       const p=productRows.find(x=>x.id===edit.dataset.productEdit);if(!p)return;
@@ -864,7 +875,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");observer.unobserve(e.target);}}),{threshold:.15});document.querySelectorAll(".section,.service").forEach(el=>{el.classList.add("reveal");observer.observe(el);});
   const year=document.querySelector(".current-year");if(year)year.textContent=new Date().getFullYear();
   $("open-admin").addEventListener("click",openModal);$("close-admin").addEventListener("click",closeModal);$("cancel-edit").addEventListener("click",resetForm);
-  modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeModal();if(e.key==="Escape"&&!$("project-detail-modal").hidden)closeProjectDetail();});$("portfolio-filter").addEventListener("change",e=>{activePortfolioCategory=e.target.value;render();});$("portfolio-tabs").addEventListener("click",e=>{const tab=e.target.closest("[data-portfolio-category]");if(!tab)return;activePortfolioCategory=tab.dataset.portfolioCategory;$("portfolio-filter").value=activePortfolioCategory;render();});$("portfolio-search").addEventListener("input",render);$("portfolio-sort").addEventListener("change",render);grid.addEventListener("click",e=>{const open=e.target.closest("[data-open-project]");if(open){const p=projects.find(x=>x.id===open.dataset.openProject);if(p)openProjectDetail(p);}});$("project-detail-close").addEventListener("click",closeProjectDetail);$("project-detail-modal").addEventListener("click",e=>{if(e.target.id==="project-detail-modal")closeProjectDetail();});
+  modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeModal();if(e.key==="Escape"&&!$("project-detail-modal").hidden)closeProjectDetail();});$("portfolio-filter").addEventListener("change",e=>{activePortfolioCategory=e.target.value;render();});$("portfolio-tabs").addEventListener("click",e=>{const tab=e.target.closest("[data-portfolio-category]");if(!tab)return;activePortfolioCategory=tab.dataset.portfolioCategory;$("portfolio-filter").value=activePortfolioCategory;render();});$("portfolio-search").addEventListener("input",render);$("portfolio-sort").addEventListener("change",render);grid.addEventListener("click",e=>{const open=e.target.closest("[data-open-project]");if(open){const id=open.dataset.openProject,p=projects.find(x=>x.id===id)||(id.startsWith("product:")?productRows.find(x=>x.id===id.slice(8)):null);if(p)openProjectDetail(id.startsWith("product:")?productAsPortfolioItem(p):p);}});$("project-detail-close").addEventListener("click",closeProjectDetail);$("project-detail-modal").addEventListener("click",e=>{if(e.target.id==="project-detail-modal")closeProjectDetail();});
   login.addEventListener("submit",async e=>{
     e.preventDefault();const b=login.querySelector('[type="submit"]');b.disabled=true;$("auth-status").textContent="Checking credentials…";
     try{
