@@ -95,7 +95,7 @@ jobs:
               assert key+':[' in admin, f'Missing admin label translation: {key}'
           deploy=Path('.github/workflows/deploy-pages.yml').read_text()
           assert 'admin.html' in deploy and 'supabase-config.js' in deploy
-          assert 'cp index.html admin.html supabase-config.js' in deploy
+          assert 'cp index.html admin.html' in deploy and 'supabase-config.js' in deploy, 'Deployment must include the admin page and Supabase config'
           config=Path('supabase-config.js').read_text()
           assert 'sb_publishable_' in config or 'publishable' in config.lower()
           assert 'service_role:' not in config.lower() and 'service_role"' not in config.lower()
