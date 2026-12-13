@@ -896,7 +896,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const q=await client.auth.signInWithPassword({email:$("admin-email").value.trim().toLowerCase(),password:$("admin-password").value});
       if(q.error)throw q.error;
       await verifyAdmin(q.data.user);showWorkspace(q.data.user);$("auth-status").textContent="";
-      await loadProjects();
+      await loadProjects();await loadProducts();await loadContent();
     }catch(err){
       $("auth-status").textContent=err.message||"Sign in failed. Check the email and password.";
       if(client&&(/not approved|not created|not verified/i.test(err.message||"")))await client.auth.signOut();
