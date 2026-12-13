@@ -588,6 +588,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     ["packaging",{en:"Packaging",fa:"بسته‌بندی",ja:"パッケージ",ko:"패키지 디자인",ar:"التغليف",hi:"पैकेजिंग",es:"Packaging",fr:"Packaging",ru:"Упаковка",sv:"Förpackning",zh:"包装设计",de:"Verpackungsdesign",he:"אריזות"}],
     ["other",{en:"Other",fa:"سایر",ja:"その他",ko:"기타",ar:"أخرى",hi:"अन्य",es:"Otro",fr:"Autre",ru:"Другое",sv:"Övrigt",zh:"其他",de:"Sonstiges",he:"אחר"}]
   ];
+  async function loadProducts(){
+    const target=$("admin-product-list");if(target)target.innerHTML='<p class="form-note">Loading saved products…</p>';
+    const q=await client.from("products").select("id,slug,title,description,category,price,currency,payment_methods,images,is_featured,status,sort_order,created_at").order("created_at",{ascending:false});
+    if(q.error){if(target)target.innerHTML='<p class="form-note">Could not load products: '+safe(q.error.message)+'</p>';throw q.error;}
+    productRows=q.data||[];
+    if(!target)return;
+    target.innerHTML=productRows.length?productRows.map(p=>{
+      const name=p.title?.[language]||p.title?.en||"Untitled product",category=p.category?.[language]||p.category?.en||"";
+      const image=Array.isArray(p.images)&&p.images[0]?'<img class="admin-product-image" src="'+safe(p.images[0])+'" alt="" loading="lazy">':'<div class="admin-product-image admin-product-no-image">K</div>';
+      const price=p.price===null||p.price===undefined?"":'<small>'+safe(String(p.price))+' '+safe(p.currency||"")+'</small>';
+      return '<article class="admin-product-row">'+image+'<div class="admin-product-info"><strong>'+safe(name)+'</strong><small>'+safe(category)+' · '+safe(p.status||"draft")+'</small>'+price+'<small>'+((p.images||[]).length)+' image(s)</small></div><div class="admin-product-actions"><button type="button" class="cancel-button" data-product-edit="'+safe(p.id)+'">EDIT</button><button type="button" class="cancel-button" data-product-featured="'+safe(p.id)+'">'+(p.is_featured?"★ FEATURED":"☆ FEATURE")+'</button><button type="button" class="cancel-button" data-product-delete="'+safe(p.id)+'">DELETE</button></div></article>';
+    }).join(""):'<p class="form-note">No products saved yet.</p>';
+  }
   function renderProductCategoryOptions(){
     const select=$("product-category");if(!select)return;
     const selected=select.value;
@@ -599,12 +612,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   function renderProductImagePreview(){
     const target=$("product-image-preview");if(!target)return;
     productPreviewObjectUrls.forEach(url=>URL.revokeObjectURL(url));productPreviewObjectUrls=[];
-    const existing=existingProductImages.map((url,i)=>'<div class="product-image-thumb"><img src="'+safe(url)+'" alt="Saved product image '+(i+1)+'"><span>Saved image '+(i+1)+'</span></div>').join("");
-    const pending=selectedProductImageFiles.map((file,i)=>{const url=URL.createObjectURL(file);productPreviewObjectUrls.push(url);return '<div class="product-image-thumb"><img src="'+url+'" alt="'+safe(file.name)+'"><span>'+safe(file.name)+'</span></div>';}).join("");
+    const existing=existingProductImages.map((url,i)=>'<div class="product-image-thumb"><img src="'+safe(url)+'" alt="Saved product image '+(i+1)+'"><span>Saved image '+(i+1)+(i===0?' · PRIMARY':'')+'</span><div class="product-image-thumb-actions"><button type="button" data-product-image-primary="'+i+'" '+(i===0?'disabled':'')+'>Set primary</button><button type="button" data-product-image-remove="'+i+'">Remove</button></div></div>').join("");
+    const pending=selectedProductImageFiles.map((file,i)=>{const url=URL.createObjectURL(file);productPreviewObjectUrls.push(url);return '<div class="product-image-thumb"><img src="'+url+'" alt="'+safe(file.name)+'"><span>'+safe(file.name)+'</span><div class="product-image-thumb-actions"><button type="button" data-product-pending-remove="'+i+'">Remove</button></div></div>';}).join("");
     target.innerHTML=existing+pending||'<p class="form-note">No images selected.</p>';
   }
   function resetProductForm(){
-    $("product-form").reset();$("product-id").value="";$("product-status-message").textContent="";
+    $("product-form").reset();$("product-id").value="";$("product-status-message").textContent="";if($("product-featured"))$("product-featured").checked=false;
     existingProductImages=[];selectedProductImageFiles=[];$("product-image-gallery").value="";$("product-image-camera").value="";renderProductImagePreview();renderProductCategoryOptions();
   }
   function addProductImageFiles(fileList){
@@ -615,6 +628,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     if(invalid){$("product-status-message").textContent="Use JPG, PNG, WEBP or GIF images up to 25 MB each.";return;}
     selectedProductImageFiles=next;$("product-status-message").textContent="Selected "+selectedProductImageFiles.length+" new image(s).";renderProductImagePreview();
   }
+  $("product-image-preview").addEventListener("click",e=>{
+    const remove=e.target.closest("[data-product-image-remove]"),primary=e.target.closest("[data-product-image-primary]"),pending=e.target.closest("[data-product-pending-remove]");
+    if(remove){existingProductImages.splice(Number(remove.dataset.productImageRemove),1);renderProductImagePreview();}
+    if(primary){const index=Number(primary.dataset.productImagePrimary);if(index>0&&index<existingProductImages.length){const [url]=existingProductImages.splice(index,1);existingProductImages.unshift(url);renderProductImagePreview();}}
+    if(pending){selectedProductImageFiles.splice(Number(pending.dataset.productPendingRemove),1);renderProductImagePreview();}
+  });
   $("product-gallery-button").addEventListener("click",()=>$("product-image-gallery").click());
   $("product-camera-button").addEventListener("click",()=>$("product-image-camera").click());
   $("product-image-gallery").addEventListener("change",e=>{addProductImageFiles(e.target.files);e.target.value="";});
@@ -640,7 +659,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const id=$("product-id").value;
       const title=readTranslations("product-title"),description=readTranslations("product-description");
       if(!title.en)throw new Error("Enter the product title in English.");
-      const payload={category,title,description,price,currency,payment_methods:paymentMethods,images,updated_at:new Date().toISOString()};
+      const payload={category,title,description,price,currency,payment_methods:paymentMethods,images,is_featured:$("product-featured")?.checked||false,updated_at:new Date().toISOString()};
       if(!id){
         payload.slug="product-"+crypto.randomUUID();
         payload.is_featured=false;payload.status="published";
@@ -652,7 +671,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     finally{b.disabled=false;}
   });
   $("admin-product-list").addEventListener("click",async e=>{
-    const edit=e.target.closest("[data-product-edit]"),del=e.target.closest("[data-product-delete]");
+    const edit=e.target.closest("[data-product-edit]"),del=e.target.closest("[data-product-delete]"),feature=e.target.closest("[data-product-featured]");
+    if(feature){const p=productRows.find(x=>x.id===feature.dataset.productFeatured);if(!p)return;feature.disabled=true;try{const q=await client.from("products").update({is_featured:!p.is_featured,updated_at:new Date().toISOString()}).eq("id",p.id);if(q.error)throw q.error;await loadProducts();$("product-status-message").textContent="Featured status updated.";}catch(err){$("product-status-message").textContent=err.message||"Could not update featured status.";}finally{feature.disabled=false;}}
+
     if(edit){
       const p=productRows.find(x=>x.id===edit.dataset.productEdit);if(!p)return;
       $("product-id").value=p.id;
@@ -661,14 +682,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       $("product-category").value=match?.[0]||"other";
       fillTranslations("product-title",p.title||{});
       fillTranslations("product-description",p.description||{});
-      $("product-price").value=p.price!==null&&p.price!==undefined?String(p.price):"";$("product-currency").value=p.currency||"USD";const savedPaymentMethods=Array.isArray(p.payment_methods)?p.payment_methods:[];document.querySelectorAll("[data-payment-method]").forEach(el=>{el.checked=savedPaymentMethods.includes(el.value);});
+      $("product-price").value=p.price!==null&&p.price!==undefined?String(p.price):"";$("product-currency").value=p.currency||"USD";if($("product-featured"))$("product-featured").checked=!!p.is_featured;const savedPaymentMethods=Array.isArray(p.payment_methods)?p.payment_methods:[];document.querySelectorAll("[data-payment-method]").forEach(el=>{el.checked=savedPaymentMethods.includes(el.value);});
       existingProductImages=Array.isArray(p.images)?[...p.images]:[];selectedProductImageFiles=[];
       $("product-image-gallery").value="";$("product-image-camera").value="";renderProductImagePreview();
       $("product-status-message").textContent="Editing: "+(p.title?.[language]||p.title?.en||"product");
     }
     if(del){
       const p=productRows.find(x=>x.id===del.dataset.productDelete);if(!p||!confirm('Delete "'+(p.title?.en||"product")+'"?'))return;
-      const q=await client.from("products").delete().eq("id",p.id);if(q.error){$("product-status-message").textContent=q.error.message;return;}await loadProducts();
+      try{const q=await client.from("products").delete().eq("id",p.id);if(q.error)throw q.error;await loadProducts();$("product-status-message").textContent="Product deleted.";}catch(err){$("product-status-message").textContent=err.message||"Could not delete product.";}
     }
   });
   const languageMeta=[["en","🇬🇧 English"],["fa","🇮🇷 پارسی (Parsi)"],["ja","🇯🇵 日本語"],["ko","🇰🇷 한국어"],["ar","🇸🇦 العربية"],["hi","🇮🇳 हिन्दी"],["es","🇪🇸 Español"],["fr","🇫🇷 Français"],["ru","🇷🇺 Русский"],["sv","🇸🇪 Svenska"],["zh","🇨🇳 中文"],["de","🇩🇪 Deutsch"],["he","🇮🇱 עברית"]];
