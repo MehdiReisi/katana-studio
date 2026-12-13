@@ -7,6 +7,8 @@ on:
       - 'index.html'
       - 'admin.html'
       - 'script.js'
+      - 'portfolio-protection.js'
+      - 'tests/**'
       - 'style.css'
       - 'supabase-config.js'
       - '.github/workflows/katana-pr-check.yml'
@@ -25,7 +27,10 @@ jobs:
         with:
           node-version: 22
       - name: Check public JavaScript syntax
-        run: node --check script.js
+        run: |
+          node --check script.js
+          node --check portfolio-protection.js
+          node --test tests/portfolio-protection.test.cjs
       - name: Check admin inline JavaScript syntax
         run: |
           python3 - <<'PY'
