@@ -281,6 +281,7 @@
     return '[data-kvc-universal-key="'+stable+'"]';
   }
   function applyUniversalSettings(settings){
+    document.querySelectorAll("main *").forEach(elementKey);
     const map=settings?.visualEditor?.elements||{};
     Object.entries(map).forEach(([key,value])=>{
       let el;try{el=document.querySelector(key);}catch(_){return;}
