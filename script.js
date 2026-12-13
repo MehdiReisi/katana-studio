@@ -425,7 +425,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const locationSection=document.querySelector(".location");
     if(locationSection){
       locationSection.hidden=false;
-      const mapLat=Number(p.mapLatitude),mapLng=Number(p.mapLongitude),hasMapCoordinates=Number.isFinite(mapLat)&&Number.isFinite(mapLng)&&Math.abs(mapLat)<=90&&Math.abs(mapLng)<=180;const mapQuery=hasMapCoordinates?mapLat+","+mapLng:String(p.mapLocation||"").trim();
+      const mapLat=Number(p.mapLatitude),mapLng=Number(p.mapLongitude),hasMapCoordinates=p.mapLatitude!==null&&p.mapLatitude!==undefined&&String(p.mapLatitude).trim()!==""&&p.mapLongitude!==null&&p.mapLongitude!==undefined&&String(p.mapLongitude).trim()!==""&&Number.isFinite(mapLat)&&Number.isFinite(mapLng)&&Math.abs(mapLat)<=90&&Math.abs(mapLng)<=180;const mapQuery=hasMapCoordinates?mapLat+","+mapLng:String(p.mapLocation||"").trim();
       const locationTitle=document.querySelector("[data-page-i18n='locationTitle']");
       const locationText=document.querySelector("[data-page-i18n='locationText']");
       const mapFrame=$("location-map-frame"),mapLink=$("location-map-link"),encoded=encodeURIComponent(mapQuery);
