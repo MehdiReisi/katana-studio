@@ -460,6 +460,49 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.documentElement.style.setProperty("--red",v.accent||"#c62828");document.documentElement.style.setProperty("--black",v.backgroundColor||"#101010");
     document.body.style.backgroundColor=v.backgroundColor||"#101010";
     const hero=document.querySelector(".hero");if(hero&&v.backgroundImage)hero.style.backgroundImage='linear-gradient(90deg,rgba(16,16,16,.16),rgba(16,16,16,.04)),url("'+String(v.backgroundImage).replace(/["\\]/g,"")+'")';
+    // Apply saved visual-editor changes for every visitor, not administrators only.
+    const ve=siteSettings.visualEditor||{};
+    const veMain=document.querySelector("main");
+    const veKeyOf=el=>{
+      if(!el)return "main";
+      if(el.id)return "#"+el.id;
+      if(el.dataset.katanaProId)return '[data-katana-pro-id="'+el.dataset.katanaProId+'"]';
+      if(el.dataset.kvcUniversalKey)return '[data-kvc-universal-key="'+el.dataset.kvcUniversalKey+'"]';
+      if(el.dataset.pageI18n)return '[data-page-i18n="'+el.dataset.pageI18n.replace(/"/g,'\\"')+'"]';
+      const parts=[];let node=el;
+      while(node&&node!==document.body&&parts.length<8){
+        let part=node.tagName.toLowerCase();
+        if(node.parentElement){const siblings=[...node.parentElement.children].filter(x=>x.tagName===node.tagName);if(siblings.length>1)part+=":nth-of-type("+(siblings.indexOf(node)+1)+")";}
+        parts.unshift(part);node=node.parentElement;
+      }
+      el.dataset.kvcUniversalKey="kpro-"+parts.join("-").replace(/[^a-zA-Z0-9_-]/g,"-");
+      return '[data-kvc-universal-key="'+el.dataset.kvcUniversalKey+'"]';
+    };
+    const veQuery=key=>{try{return document.querySelector(key);}catch(_){return null;}};
+    if(veMain){
+      veMain.querySelectorAll("*").forEach(veKeyOf);
+      (ve.deletedKeys||[]).forEach(key=>{const el=veQuery(key);if(el&&el!==veMain&&!el.matches("header,footer"))el.remove();});
+      (ve.proElements||[]).forEach(item=>{
+        if(veQuery('[data-katana-pro-id="'+item.id+'"]'))return;
+        const parent=veQuery(item.parentKey)||veMain;if(!parent)return;
+        const el=document.createElement(item.tag);el.dataset.katanaProId=item.id;
+        if(item.tag==="img"){el.src=item.src||"";el.alt=item.text||"KATANA image";}
+        else{el.textContent=item.text||"";if(item.tag==="a")el.href=item.href||"#";if(item.tag==="button")el.type="button";}
+        Object.entries(item.styles||{}).forEach(([key,value])=>{el.style[key]=value;});
+        parent.appendChild(el);
+      });
+      Object.entries(ve.elements||{}).forEach(([key,item])=>{
+        const el=veQuery(key);if(!el)return;
+        Object.entries(item.styles||{}).forEach(([prop,value])=>{el.style[prop]=value;});
+        if(typeof item.text==="string"&&!el.children.length)el.textContent=item.text;
+        if(item.src&&el.tagName==="IMG")el.src=item.src;
+        if(item.href&&el.matches("a"))el.href=item.href;
+        if("hidden" in item)el.hidden=!!item.hidden;
+      });
+      Object.entries(ve.orders||{}).forEach(([key,order])=>{
+        const parent=veQuery(key);if(parent&&Array.isArray(order))order.forEach(childKey=>{const child=veQuery(childKey);if(child&&child.parentElement===parent)parent.appendChild(child);});
+      });
+    }
   }
   async function loadSiteSettings(){
     const q=await client.from("site_settings").select("settings").eq("id",true).maybeSingle();if(q.error)throw q.error;
