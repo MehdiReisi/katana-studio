@@ -142,9 +142,6 @@
       if(error)throw error;if(!data?.settings)throw new Error("Site settings were not found.");
       visualSettingsSnapshot=JSON.parse(JSON.stringify(data.settings));
       panel.innerHTML=designPanelMarkup(visualSettingsSnapshot);panel.hidden=false;
-      $("kvc-design-close").addEventListener("click",()=>panel.hidden=true);
-      $("kvc-design-reset").addEventListener("click",()=>{applyVisualSettings(visualSettingsSnapshot);panel.innerHTML=designPanelMarkup(visualSettingsSnapshot);wireDesignPanel();});
-      $("kvc-design-save").addEventListener("click",saveVisualSettings);
       wireDesignPanel();
       setStatus("Design controls loaded. Preview changes before saving.");
     }catch(error){setStatus("Could not open design controls: "+(error.message||error));}
@@ -152,11 +149,7 @@
   function wireDesignPanel(){
     $("kvc-design-close")?.addEventListener("click",()=>{$("kvc-design-panel").hidden=true;});
     $("kvc-design-save")?.addEventListener("click",saveVisualSettings);
-    $("kvc-design-reset")?.addEventListener("click",()=>{
-      if(visualSettingsSnapshot)applyVisualSettings(visualSettingsSnapshot);
-      $("kvc-design-panel").innerHTML=designPanelMarkup(visualSettingsSnapshot||{});
-      wireDesignPanel();
-    });
+    $("kvc-design-reset")?.addEventListener("click",()=>window.location.reload());
     $("kvc-section-list")?.addEventListener("click",event=>{
       const button=event.target.closest("[data-move-section]");if(!button)return;
       const id=button.dataset.moveSection,from=visualOrder.indexOf(id),to=from+Number(button.dataset.direction);
@@ -257,6 +250,8 @@
         if(event==="SIGNED_OUT"){isAdmin=false;if(editing)stopEditing(true);$("katana-visual-toolbar")?.remove();return;}
         if(session?.user) setTimeout(()=>activateAdmin(session),0);
       });
+      const publicSettings=await client.from("site_settings").select("settings").eq("id",true).maybeSingle();
+      if(!publicSettings.error&&publicSettings.data?.settings)applyVisualSettings(publicSettings.data.settings);
       const {data,error}=await client.auth.getSession();
       if(error)throw error;
       await activateAdmin(data?.session);
