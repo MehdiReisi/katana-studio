@@ -163,8 +163,9 @@
   }
   function previewDesign(){
     const panel=$("kvc-design-panel");if(!panel||panel.hidden)return;
+    const enteredBackground=$("kvc-background-url")?.value?.trim()||"";
     const state={
-      appearance:{accent:$("kvc-accent")?.value,backgroundColor:$("kvc-background-color")?.value,backgroundImage:$("kvc-background-url")?.value},
+      appearance:{accent:$("kvc-accent")?.value,backgroundColor:$("kvc-background-color")?.value,backgroundImage:/^https:\/\//i.test(enteredBackground)?enteredBackground:(visualSettingsSnapshot?.appearance?.backgroundImage||"")},
       profile:{avatar:$("kvc-avatar-url")?.value},
       visualEditor:{sectionVisibility:Object.fromEntries(VISUAL_SECTIONS.map(s=>[s.id,panel.querySelector('[data-section-visible="'+s.id+'"]')?.checked!==false])),sectionOrder:[...visualOrder]}
     };
@@ -209,7 +210,9 @@
       const bgUpload=await upload(bgFile,"background"),avatarUpload=await upload(avatarFile,"profile");
       appearance.accent=$("kvc-accent").value;
       appearance.backgroundColor=$("kvc-background-color").value;
-      appearance.backgroundImage=bgUpload||$("kvc-background-url").value.trim();
+      const backgroundUrl=bgUpload||$("kvc-background-url").value.trim();
+      if(backgroundUrl&&!/^https:\/\//i.test(backgroundUrl))throw new Error("Background image URL must use HTTPS, or upload an image file.");
+      appearance.backgroundImage=backgroundUrl;
       const fonts={...(appearance.fonts||{})},family=$("kvc-font-family").value.trim();
       if(family)fonts[currentVisualLanguage()]={...(fonts[currentVisualLanguage()]||{}),family};
       appearance.fonts=fonts;
