@@ -1,6 +1,8 @@
 // KATANA Studio — Supabase-backed portfolio and administrator access
 document.addEventListener("DOMContentLoaded", async () => {
   const CONFIG=window.KATANA_CONFIG||{}, $=id=>document.getElementById(id);
+  const portfolioProtection=window.KatanaPortfolioProtection;
+  const protectionOverlay=portfolioProtection?.installOverlay({enabled:true})||null;
   const categories=["graphic-design","websites","specialty-3","specialty-4"];
   const portfolioUiText={
     en:{all:"All work",introTitle:"Selected work, crafted with purpose.",introText:"Explore our creative disciplines and selected projects.",search:"Search project titles, descriptions or categories…",featuredFirst:"Featured first",newest:"Newest first",title:"Title A–Z",view:"VIEW PROJECT",featured:"FEATURED",empty:"This area is ready for new work. Check back soon.",noMatch:"No projects match your search.",count:(a,b)=>a+" / "+b+" projects"},
@@ -273,9 +275,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   function projectFromRow(r){
     const categoryKey=normalizePortfolioGroup(r.category),config=portfolioCategoryConfig();
-    return {id:r.id,title:localized(r.title),titleData:r.title,category:localized(config[categoryKey].title),categoryKey,description:localized(r.description),descriptionData:r.description,image:r.cover_image||"",images:Array.isArray(r.images)?r.images:[],contactLink:r.contact_link||"",featured:!!r.is_featured,showIn3d:!!r.show_in_3d,sortOrder:Number(r.sort_order)||0,createdAt:r.created_at||"",slug:r.slug};
-  }
-  let activePortfolioCategory="all";
+    return {id:r.id,title:localized(r.title),titleData:r.title,category:localized(config[categoryKey].title),categoryKey,description:localized(r.description),descriptionData:r.description,image:r.cover_image||"",images:Array.isArray(r.images)?r.images:[],sourceImages:Array.isArray(r.source_images)?r.source_images:[],contactLink:r.contact_link||"",featured:!!r.is_featured,showIn3d:!!r.show_in_3d,sortOrder:Number(r.sort_order)||0,createdAt:r.created_at||"",slug:r.slug};
+  }"all";
   function renderPortfolioTabs(config,ui){
     const tabs=$("portfolio-tabs"),filter=$("portfolio-filter");if(!tabs||!filter)return;
     const enabled=categories.filter(id=>config[id]?.enabled!==false);
@@ -379,7 +380,49 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderHeroShowcase();
     if(list)list.innerHTML=categories.map(id=>{const items=projects.filter(p=>p.categoryKey===id),catLabel=localized(config[id].title);return '<section class="admin-category"><div class="admin-category-heading"><h4>'+safe(catLabel)+' <small>('+items.length+')</small></h4><button type="button" class="category-add" data-add-category="'+id+'">＋ ADD PROJECT</button></div><div class="admin-category-items">'+(items.length?items.map(p=>'<div class="admin-row"><div><strong>'+safe(p.title)+'</strong><small>'+safe(p.description)+'</small>'+(p.contactLink?'<small>↗ '+safe(p.contactLink)+'</small>':'')+'</div><div class="row-actions"><button type="button" data-edit="'+safe(p.id)+'">EDIT</button><button type="button" data-portfolio-3d="'+safe(p.id)+'">'+(p.showIn3d?"★ REMOVE FROM 3D":"☆ SHOW IN 3D")+'</button><button type="button" data-delete="'+safe(p.id)+'">DELETE</button></div></div>').join(""):'<p class="category-empty">No projects added yet.</p>')+'</div></section>';}).join("");
   }
-  async function loadProjects(){const q=await client.from("portfolio").select("id,slug,title,description,category,cover_image,images,contact_link,is_featured,show_in_3d,status,sort_order,created_at").eq("status","published").order("sort_order").order("created_at",{ascending:false});if(q.error)throw q.error;projects=(q.data||[]).map(projectFromRow);render();}
+  async function loadProjects(){const q=await client.from("portfolio").select("id,slug,title,description,category,cover_image,images,source_images,contact_link,is_featured,show_in_3d,status,sort_order,created_at").eq("status","published").order("sort_order").order("created_at",{ascending:false});if(q.error)throw q.error;projects=(q.data||[]).map(projectFromRow);render();}
+  async function uploadProtectedPortfolioImage(file){
+    if(!portfolioProtection)throw new Error("Portfolio protection module is unavailable. Refresh the page and try again.");
+    portfolioProtection.validateSourceFile(file);
+    const id=crypto.randomUUID(),ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];
+    const originalPath="portfolio/"+id+"."+ext,previewPath="protected/"+id+".webp";
+    const original=await client.storage.from("katana-originals").upload(originalPath,file,{upsert:false,contentType:file.type});
+    if(original.error)throw original.error;
+    try{
+      const watermark=portfolioProtection.watermarkLabel(portfolioProtection.createPreviewIdentifier());
+      const previewBlob=await portfolioProtection.createWatermarkedBlob(file,watermark);
+      const preview=await client.storage.from("katana-portfolio").upload(previewPath,previewBlob,{upsert:false,contentType:"image/webp",cacheControl:"31536000"});
+      if(preview.error)throw preview.error;
+      return {url:client.storage.from("katana-portfolio").getPublicUrl(previewPath).data.publicUrl,sourcePath:originalPath,previewPath};
+    }catch(error){await client.storage.from("katana-originals").remove([originalPath]);throw error;}
+  }
+  async function migrateLegacyPortfolioImages(){
+    const candidates=projects.filter(p=>(p.image||p.images.length)&&!p.sourceImages.some(Boolean));
+    if(!candidates.length)return;
+    const status=$("portfolio-3d-status");
+    for(const project of candidates){
+      const urls=[project.image,...project.images],cache=new Map(),oldObjects=[];
+      try{
+        const secure=async url=>{
+          if(!url)return {url:"",sourcePath:null};
+          if(cache.has(url))return cache.get(url);
+          const match=url.match(/\/storage\/v1\/object\/public\/(katana-portfolio|katana-products)\/(.+)$/);
+          if(!match)return {url,sourcePath:null};
+          const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error("Could not retrieve an existing portfolio image ("+response.status+").");
+          const blob=await response.blob(),mime=blob.type||"image/jpeg",name=match[2].split("/").pop()||"portfolio-image.jpg";
+          const file=new File([blob],name,{type:mime}),uploaded=await uploadProtectedPortfolioImage(file);
+          cache.set(url,uploaded);oldObjects.push({bucket:match[1],path:decodeURIComponent(match[2])});return uploaded;
+        };
+        const secured=await Promise.all(urls.map(secure)),cover=secured[0],gallery=secured.slice(1);
+        const update=await client.from("portfolio").update({cover_image:cover.url||null,images:gallery.map(item=>item.url),source_images:secured.map(item=>item.sourcePath||null),updated_at:new Date().toISOString()}).eq("id",project.id);
+        if(update.error)throw update.error;
+        const oldByBucket={};oldObjects.forEach(item=>(oldByBucket[item.bucket]||(oldByBucket[item.bucket]=[])).push(item.path));
+        for(const [bucket,paths] of Object.entries(oldByBucket))await client.storage.from(bucket).remove([...new Set(paths)]);
+      }catch(error){if(status)status.textContent="Some older images could not be migrated: "+(error.message||"Unknown error")+". They remain unchanged; replace them manually in the portfolio editor.";}
+    }
+    await loadProjects();
+  }
+
 
   const fontLocaleMeta=[
     ["fa","فارسی","Vazirmatn","Vazirmatn,Estedad,Shabnam,Sahel,Samim,Parastoo,Tanha,Gandom,Lalezar,system-ui"],
@@ -402,7 +445,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if(!select.dataset.ready){select.addEventListener("change",()=>{activeFontLocale=select.value;renderFontLocaleEditor((siteSettings.appearance||{}).fonts||{});});select.dataset.ready="1";}
     select.value=activeFontLocale;renderFontLocaleEditor(fonts);
   }
-  const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",mapLocation:"Manhattan Beach, California, USA",mapLatitude:33.8847,mapLongitude:-118.4109,eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:"",fonts:{}},portfolioCategories:portfolioCategoryDefaults};
+  const defaultSiteSettings={profile:{name:"KATANA Studio",role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision.",avatar:"",email:"",telegram:"",instagram:"",phone1:"",phone2:"",phone3:"",address:"",mapLocation:"Manhattan Beach, California, USA",mapLatitude:33.8847,mapLongitude:-118.4109,eitaa:"",whatsapp:"",rubika:"",twitter:"",facebook:"",youtube:""},appearance:{template:"katana",accent:"#c62828",backgroundColor:"#101010",backgroundImage:"",fonts:{}},portfolioCategories:portfolioCategoryDefaults,security:{portfolioProtectionOverlay:true}};
   let siteSettings=JSON.parse(JSON.stringify(defaultSiteSettings));
   const localizedProfileCopy={
     en:{role:"Independent Creative Studio",bio:"Brand identity, graphic design and digital experiences crafted with precision."},
@@ -540,6 +583,26 @@ document.addEventListener("DOMContentLoaded", async () => {
       };
     }
     applySiteSettings();
+    const protectionEnabled=siteSettings.security?.portfolioProtectionOverlay!==false;
+    const protectionToggle=$("portfolio-protection-toggle");if(protectionToggle)protectionToggle.checked=protectionEnabled;
+    protectionOverlay?.setEnabled(protectionEnabled);
+  }
+  const protectionToggle=$("portfolio-protection-toggle");
+  if(protectionToggle&&!protectionToggle.dataset.bound){
+    protectionToggle.addEventListener("change",async()=>{
+      protectionToggle.disabled=true;const status=$("portfolio-protection-status");
+      try{
+        const latest=await client.from("site_settings").select("settings").eq("id",true).maybeSingle();
+        if(latest.error)throw latest.error;if(!latest.data)throw new Error("Site settings were not found.");
+        const next={...(latest.data.settings||{}),security:{...((latest.data.settings||{}).security||{}),portfolioProtectionOverlay:protectionToggle.checked}};
+        const saved=await client.from("site_settings").update({settings:next,updated_at:new Date().toISOString()}).eq("id",true).select("id").maybeSingle();
+        if(saved.error)throw saved.error;if(!saved.data)throw new Error("The protection preference was not saved.");
+        siteSettings={...siteSettings,...next};protectionOverlay?.setEnabled(protectionToggle.checked);
+        if(status)status.textContent=protectionToggle.checked?"Watermark overlay enabled.":"Watermark overlay hidden; embedded image watermark remains permanent.";
+      }catch(error){protectionToggle.checked=siteSettings.security?.portfolioProtectionOverlay!==false;if(status)status.textContent=error.message||"Could not save protection preference.";}
+      finally{protectionToggle.disabled=false;}
+    });
+    protectionToggle.dataset.bound="1";
   }
   let siteMapPicker=null,siteMapMarker=null,siteMapCoords={lat:33.8847,lng:-118.4109};
   function updateMapCoordinates(){const out=$("site-map-coordinates");if(out)out.textContent="Selected coordinates: "+siteMapCoords.lat.toFixed(6)+", "+siteMapCoords.lng.toFixed(6);}
@@ -921,7 +984,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   async function refreshSession(){
     const q=await client.auth.getSession();if(q.error)throw q.error;
     if(!q.data.session){showLogin();return;}
-    try{await verifyAdmin(q.data.session.user);showWorkspace(q.data.session.user);await loadProjects();await loadProducts();await loadContent();}
+    try{await verifyAdmin(q.data.session.user);showWorkspace(q.data.session.user);await loadProjects();await migrateLegacyPortfolioImages();await loadProducts();await loadContent();}
     catch(err){showLogin();$("auth-status").textContent=err.message;if(/not approved|not created|not verified/i.test(err.message))await client.auth.signOut();}
   }
   try{
@@ -969,17 +1032,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     const add=e.target.closest("[data-add-category]");if(add){resetForm();$("project-category").value=add.dataset.addCategory;$("modal-title").textContent="Add to "+add.dataset.addCategory;form.hidden=false;$("project-title-en").focus();return;}
     const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]"),threeD=e.target.closest("[data-portfolio-3d]");
     if(threeD){const p=projects.find(x=>x.id===threeD.dataset.portfolio3d);if(!p)return;threeD.disabled=true;const status=$("portfolio-3d-status");if(status)status.textContent="Saving 3D selection…";try{const q=await client.from("portfolio").update({show_in_3d:!p.showIn3d,updated_at:new Date().toISOString()}).eq("id",p.id).select("id,show_in_3d").maybeSingle();if(q.error)throw q.error;if(!q.data)throw new Error("ذخیره انجام نشد؛ دسترسی مدیر برای تغییر این پروژه تأیید نشد. دوباره وارد پنل مدیریت شوید.");await loadProjects();if(status)status.textContent=q.data.show_in_3d?"✓ در گالری سه‌بعدی ذخیره شد.":"✓ از گالری سه‌بعدی حذف شد."; }catch(err){if(status)status.textContent="خطا در ذخیره: "+(err.message||"Unknown error");}finally{threeD.disabled=false;}return;}
-    if(edit){const p=projects.find(x=>x.id===edit.dataset.edit);if(!p)return;$("project-id").value=p.id;fillTranslations("project-title",p.titleData||{en:p.title});$("project-category").value=p.categoryKey;fillTranslations("project-description",p.descriptionData||{en:p.description});$("project-image").value=p.image.startsWith("http")?p.image:"";clearProjectImagePreviews();editingProjectImages=[p.image,...(p.images||[])].filter(Boolean).map(url=>({url,file:null,previewUrl:""}));editingImageUrl=p.image;renderProjectImageEditor();$("project-contact-link").value=p.contactLink||"";$("project-featured").checked=!!p.featured;$("project-sort-order").value=String(p.sortOrder||0);$("modal-title").textContent="Edit project";$("cancel-edit").hidden=false;setStatus("");$("project-title-en").focus();}
+    if(edit){const p=projects.find(x=>x.id===edit.dataset.edit);if(!p)return;$("project-id").value=p.id;fillTranslations("project-title",p.titleData||{en:p.title});$("project-category").value=p.categoryKey;fillTranslations("project-description",p.descriptionData||{en:p.description});$("project-image").value=p.image.startsWith("http")?p.image:"";clearProjectImagePreviews();editingProjectImages=await Promise.all([p.image,...(p.images||[])].filter(Boolean).map(async(url,index)=>{const sourcePath=p.sourceImages?.[index]||null;let previewUrl="";if(sourcePath){const signed=await client.storage.from("katana-originals").createSignedUrl(sourcePath,600);if(!signed.error)previewUrl=signed.data.signedUrl;}return {url,file:null,previewUrl,sourcePath};}));editingImageUrl=p.image;renderProjectImageEditor();$("project-contact-link").value=p.contactLink||"";$("project-featured").checked=!!p.featured;$("project-sort-order").value=String(p.sortOrder||0);$("modal-title").textContent="Edit project";$("cancel-edit").hidden=false;setStatus("");$("project-title-en").focus();}
     if(del){const p=projects.find(x=>x.id===del.dataset.delete);if(!p||!confirm('Delete "'+p.title+'"?'))return;const q=await client.from("portfolio").delete().eq("id",p.id);if(q.error){setStatus(q.error.message);return;}await loadProjects();}
   });
   form.addEventListener("submit",async e=>{
     e.preventDefault();const b=form.querySelector('[type="submit"]');b.disabled=true;setStatus("Saving to cloud…");
     try{
       const imageItems=[...editingProjectImages];const files=[...imageItems.filter(item=>item.file)];if(imageItems.length>10)throw new Error("A project can contain no more than 10 images in total.");
-      const uploadProjectImage=async(f)=>{if(!/^image\/(jpeg|png|webp|gif)$/.test(f.type))throw new Error("Choose JPG, PNG, WEBP or GIF images.");if(f.size>25*1024*1024)throw new Error("Each image must be 25 MB or smaller.");const ext=(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,""),path="portfolio/"+crypto.randomUUID()+"."+ext,up=await client.storage.from("katana-portfolio").upload(path,f,{upsert:false,contentType:f.type});if(up.error)throw up.error;return client.storage.from("katana-portfolio").getPublicUrl(path).data.publicUrl;};
-      const savedImageUrls=[];for(const item of imageItems)savedImageUrls.push(item.file?await uploadProjectImage(item.file):item.url);const image=savedImageUrls[0]||null,gallery=savedImageUrls.slice(1);
-      const title=$("project-title-en").value.trim(),cat=$("project-category").value;if(!title)throw new Error("Enter the project subject in English before saving.");const payload={slug:slugify(title),title:readTranslations("project-title"),description:readTranslations("project-description"),category:Object.fromEntries(languageMeta.map(([code])=>[code,cat])),cover_image:image||null,images:gallery,contact_link:$("project-contact-link").value.trim()||null,is_featured:$("project-featured").checked,sort_order:Number($("project-sort-order").value)||0,status:"published",updated_at:new Date().toISOString()};
-      const id=$("project-id").value,q=id?await client.from("portfolio").update(payload).eq("id",id):await client.from("portfolio").insert(payload);if(q.error)throw q.error;resetForm();await loadProjects();setStatus("Saved successfully to Supabase.");
+      const savedItems=[];for(const item of imageItems)savedItems.push(item.file?await uploadProtectedPortfolioImage(item.file):{url:item.url,sourcePath:item.sourcePath||null});
+      const savedImageUrls=savedItems.map(item=>item.url),sourceImages=savedItems.map(item=>item.sourcePath||null),image=savedImageUrls[0]||null,gallery=savedImageUrls.slice(1);
+      const title=$("project-title-en").value.trim(),cat=$("project-category").value;if(!title)throw new Error("Enter the project subject in English before saving.");const payload={slug:slugify(title),title:readTranslations("project-title"),description:readTranslations("project-description"),category:Object.fromEntries(languageMeta.map(([code])=>[code,cat])),cover_image:image||null,images:gallery,source_images:sourceImages,contact_link:$("project-contact-link").value.trim()||null,is_featured:$("project-featured").checked,sort_order:Number($("project-sort-order").value)||0,status:"published",updated_at:new Date().toISOString()};
+      const id=$("project-id").value,previous=projects.find(project=>project.id===id),previousSources=previous?.sourceImages||[],q=id?await client.from("portfolio").update(payload).eq("id",id):await client.from("portfolio").insert(payload);if(q.error)throw q.error;
+      const keep=new Set(sourceImages.filter(Boolean)),obsolete=previousSources.filter(path=>path&&!keep.has(path));if(obsolete.length)await client.storage.from("katana-originals").remove([...new Set(obsolete)]);
+      resetForm();await loadProjects();setStatus("Saved. Original files are private; the public portfolio uses watermarked previews.");
     }catch(err){setStatus(err.message||"Could not save project.");}finally{b.disabled=false;}
   });
   console.log("KATANA Supabase portfolio initialized.");
