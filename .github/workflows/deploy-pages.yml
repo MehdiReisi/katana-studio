@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'studio.html'
+      - 'katana-pro-editor.js'
       - 'admin.html'
       - 'assets/**'
       - 'fonts/**'
@@ -33,7 +35,7 @@ jobs:
       - name: Prepare site files
         run: |
           mkdir -p dist
-          cp index.html admin.html supabase-config.js script.js style.css visual-editor.js visual-editor.css premium.css robots.txt sitemap.xml dist/
+          cp index.html admin.html studio.html katana-pro-editor.js supabase-config.js script.js style.css visual-editor.js visual-editor.css premium.css robots.txt sitemap.xml dist/
           # Preserve local portfolio artwork and the bundled font library in the published site.
           cp -R assets fonts dist/
           # Give every deployed asset a unique URL so browsers cannot reuse stale CSS/JS.
