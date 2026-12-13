@@ -724,3 +724,10 @@ body{background:#171513!important}
 .admin-unified-grid button:hover,.admin-unified-grid button:focus-visible{border-color:#c62828;outline:none}
 @media(max-width:600px){.admin-unified-grid{grid-template-columns:1fr}.admin-unified-grid button{min-height:88px;padding:14px}}
 #katana-visual-toolbar{max-height:82vh;overflow-y:auto}
+
+/* Portfolio preview protection: the embedded watermark is permanent; this is an additional live layer. */
+.katana-protected-image-wrap{position:relative;display:block;max-width:100%;overflow:hidden;isolation:isolate;}
+.katana-protected-image-wrap>img{display:block;max-width:100%;}
+html.katana-protection-overlay .katana-protected-image-wrap::after{content:attr(data-watermark);position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:rgba(255,255,255,.28);font:800 clamp(11px,2vw,20px)/1.4 Arial,sans-serif;letter-spacing:.14em;text-align:center;text-shadow:0 1px 5px rgba(0,0,0,.8);background:repeating-linear-gradient(135deg,transparent 0 42px,rgba(255,255,255,.055) 43px 44px,transparent 45px 88px);}
+.portfolio-protection-control{margin:18px 0;padding:16px;border:1px solid rgba(198,40,40,.35);border-radius:12px;background:rgba(198,40,40,.055);}
+.portfolio-protection-control .settings-toggle{margin:0 0 8px;}
