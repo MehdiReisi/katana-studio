@@ -613,3 +613,58 @@ body{background:#171513!important}
 #product-form .product-translation-fields [data-language-panel][hidden]{display:none!important}
 #product-form .product-translation-fields input,#product-form .product-translation-fields textarea{width:100%;min-width:0;background:#080808;color:#f5f5f5;border:1px solid #4a4a4a;border-radius:7px;padding:11px;font:inherit;font-size:13px;line-height:1.7}
 #product-form .product-translation-fields textarea{min-height:110px;resize:vertical}
+
+
+/* KATANA 3D looping portfolio showcase — responsive, content-preserving enhancement */
+.katana-hero-showcase{
+  --katana-ring-depth:clamp(128px,17vw,205px);
+  position:absolute;z-index:4;left:50%;bottom:clamp(12px,3vw,34px);
+  transform:translateX(-50%);width:min(100%,1040px);padding:0 24px;
+  color:#f5f0e9;text-align:center;pointer-events:none;
+}
+.katana-showcase-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:760px;margin:0 auto 8px;
+  color:#e7d8c6;font-size:9px;letter-spacing:2.5px;text-shadow:0 2px 12px #000}
+.katana-showcase-live{color:#e15a5a}
+.katana-showcase-stage{height:clamp(230px,28vw,330px);position:relative;perspective:1100px;overflow:visible;pointer-events:auto}
+.katana-3d-ring{position:absolute;inset:0;transform-style:preserve-3d;animation:katanaPortfolioLoop 26s linear infinite}
+.katana-showcase-card{
+  position:absolute;left:50%;top:50%;width:clamp(170px,20vw,238px);height:clamp(205px,24vw,278px);
+  margin:0;padding:0;overflow:hidden;transform-style:preserve-3d;backface-visibility:hidden;
+  border:1px solid rgba(226,190,154,.55);border-radius:8px;background:#141211;
+  box-shadow:0 18px 48px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,255,255,.04);
+  color:#fff;text-align:left;cursor:pointer;pointer-events:auto;
+}
+.katana-showcase-card img{display:block;width:100%;height:100%;object-fit:cover;opacity:.88;transition:transform .55s ease,opacity .55s ease}
+.katana-showcase-card:hover img{transform:scale(1.055);opacity:1}
+.katana-showcase-card:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.94));pointer-events:none}
+.katana-showcase-card-copy{position:absolute;z-index:1;left:16px;right:12px;bottom:15px;display:grid;gap:5px}
+.katana-showcase-card-copy span{font-size:8px;letter-spacing:2px;color:#e56b6b}
+.katana-showcase-card-copy strong{font-family:inherit;font-size:clamp(14px,1.7vw,18px);font-weight:650;letter-spacing:.5px;line-height:1.2}
+.katana-showcase-card-art{display:grid;place-items:center;width:100%;height:100%;background:radial-gradient(circle at 50% 38%,#5a171b 0,#241416 38%,#090909 78%)}
+.katana-showcase-card-art span{font-family:Georgia,serif;font-size:clamp(78px,11vw,120px);color:#c6a37d;text-shadow:0 8px 24px #000}
+.katana-showcase-card:focus-visible{outline:2px solid #e34b50;outline-offset:6px}
+.katana-hero-showcase:hover .katana-3d-ring,.katana-hero-showcase:focus-within .katana-3d-ring{animation-play-state:paused}
+.katana-showcase-hint{margin:0 auto;color:#d4c6b7;font-size:8px;letter-spacing:2.2px;text-shadow:0 2px 12px #000}
+.katana-showcase-hint span{color:#ed555a;font-size:13px;margin-left:5px}
+@keyframes katanaPortfolioLoop{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+@media(max-width:700px){
+  .katana-hero-showcase{--katana-ring-depth:clamp(112px,34vw,138px);bottom:8px;padding:0 10px;width:100%}
+  .katana-showcase-heading{max-width:360px;margin-bottom:3px;font-size:7px;letter-spacing:1.4px}
+  .katana-showcase-stage{height:clamp(190px,57vw,235px);perspective:850px}
+  .katana-showcase-card{width:clamp(142px,43vw,168px);height:clamp(170px,51vw,202px);border-radius:6px}
+  .katana-showcase-card-copy{left:11px;right:8px;bottom:11px;gap:4px}
+  .katana-showcase-card-copy span{font-size:7px;letter-spacing:1.4px}
+  .katana-showcase-card-copy strong{font-size:14px}
+  .katana-showcase-hint{font-size:7px;letter-spacing:1.6px}
+}
+@media(max-width:380px){
+  .katana-hero-showcase{--katana-ring-depth:108px}
+  .katana-showcase-stage{height:188px}
+  .katana-showcase-card{width:140px;height:168px}
+}
+@media(prefers-reduced-motion:reduce){
+  .katana-3d-ring{animation:none;transform:none;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;inset:auto}
+  .katana-showcase-stage{height:auto;perspective:none;overflow:visible}
+  .katana-showcase-card{position:relative;left:auto;top:auto;width:100%;height:150px;margin:0;transform:none!important}
+  .katana-hero-showcase{position:relative;left:auto;bottom:auto;transform:none;margin:0 auto;padding:18px 12px}
+}
