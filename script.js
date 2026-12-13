@@ -294,6 +294,34 @@ document.addEventListener("DOMContentLoaded", async () => {
     modal.hidden=false;document.body.classList.add("modal-open");$("project-detail-close").focus();
   }
   function closeProjectDetail(){const modal=$("project-detail-modal");if(modal){modal.hidden=true;document.body.classList.remove("modal-open");}}
+  const fallbackShowcase=[
+    {id:"alice-business-card",title:"ALICE BARBERS",category:"BUSINESS CARD",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/business-card.svg",images:["assets/portfolio/alice-barbers/business-card.svg"]},
+    {id:"alice-interior",title:"ALICE BARBERS",category:"INTERIOR DESIGN",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/interior-design.svg",images:["assets/portfolio/alice-barbers/interior-design.svg"]},
+    {id:"alice-campaign",title:"ALICE BARBERS",category:"PROMOTIONAL BANNER",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/promotional-banner.svg",images:["assets/portfolio/alice-barbers/promotional-banner.svg"]},
+    {id:"alice-signage",title:"ALICE BARBERS",category:"SHOP SIGNAGE",categoryKey:"graphic-design",description:"",image:"assets/portfolio/alice-barbers/shop-signage.svg",images:["assets/portfolio/alice-barbers/shop-signage.svg"]}
+  ];
+  let heroShowcaseItems=[];
+  function renderHeroShowcase(){
+    const ring=$("katana-3d-ring");if(!ring)return;
+    const source=projects.length?projects.slice(0,6):fallbackShowcase;
+    heroShowcaseItems=source.map((p,index)=>({...p,image:p.image||(p.images||[])[0]||"",category:p.category||p.categoryKey||"KATANA / SELECTED WORK",images:p.images||[]}));
+    const count=heroShowcaseItems.length;
+    ring.style.setProperty("--katana-card-count",count);
+    ring.innerHTML=heroShowcaseItems.map((p,index)=>{
+      const angle=(360/count)*index;
+      const title=safe(p.title||"KATANA STUDIO");
+      const label=safe((p.category||"SELECTED WORK").toString().replace(/-/g," ").toUpperCase());
+      const media=p.image?'<img src="'+safe(p.image)+'" alt="'+title+'" '+(index===0?'fetchpriority="high"':'loading="lazy"')+' draggable="false">':'<div class="katana-showcase-card-art" aria-hidden="true"><span>刀</span></div>';
+      return '<button class="katana-showcase-card" type="button" data-showcase-index="'+index+'" aria-label="Explore '+title+'" style="transform:translate(-50%,-50%) rotateY('+angle+'deg) translateZ(var(--katana-ring-depth))">'+media+'<span class="katana-showcase-card-copy"><span>'+label+'</span><strong>'+title+'</strong></span></button>';
+    }).join("");
+    if(!ring.dataset.bound){
+      ring.addEventListener("click",event=>{
+        const card=event.target.closest("[data-showcase-index]");if(!card)return;
+        const item=heroShowcaseItems[Number(card.dataset.showcaseIndex)];if(item)openProjectDetail(item);
+      });
+      ring.dataset.bound="1";
+    }
+  }
   function render(){
     const config=portfolioCategoryConfig(),ui=portfolioUiText[language]||portfolioUiText.en;renderPortfolioTabs(config,ui);
     const sortSelect=$("portfolio-sort"),selectedSort=sortSelect.value||"featured";$("portfolio-search").placeholder=ui.search;$("portfolio-search").setAttribute("aria-label",ui.search);sortSelect.setAttribute("aria-label",ui.title);sortSelect.innerHTML='<option value="featured">'+safe(ui.featuredFirst)+'</option><option value="newest">'+safe(ui.newest)+'</option><option value="title">'+safe(ui.title)+'</option>';sortSelect.value=selectedSort;
@@ -306,6 +334,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     grid.innerHTML=visible.map(p=>'<article class="project portfolio-card"><button type="button" class="project-open" data-open-project="'+safe(p.id)+'" aria-label="'+safe(ui.view)+" "+safe(p.title)+'">'+(p.image?'<img class="project-image" src="'+safe(p.image)+'" alt="'+safe(p.title)+'" loading="lazy">':'<div class="project-art" aria-hidden="true">刀</div>')+'<div class="project-copy"><span>'+safe(p.category)+(p.featured?' · '+safe(ui.featured):'')+'</span><h3>'+safe(p.title)+'</h3><p>'+safe(p.description)+'</p><span class="project-open-link">'+safe(ui.view)+' ↗</span></div></button></article>').join("");
     $("portfolio-count").textContent=ui.count(visible.length,categoryProjects.length);$("portfolio-empty").hidden=visible.length!==0;
     if($("portfolio-empty"))$("portfolio-empty").textContent=categoryProjects.length?ui.noMatch:ui.empty;
+    renderHeroShowcase();
     if(list)list.innerHTML=categories.map(id=>{const items=projects.filter(p=>p.categoryKey===id),catLabel=localized(config[id].title);return '<section class="admin-category"><div class="admin-category-heading"><h4>'+safe(catLabel)+' <small>('+items.length+')</small></h4><button type="button" class="category-add" data-add-category="'+id+'">＋ ADD PROJECT</button></div><div class="admin-category-items">'+(items.length?items.map(p=>'<div class="admin-row"><div><strong>'+safe(p.title)+'</strong><small>'+safe(p.description)+'</small>'+(p.contactLink?'<small>↗ '+safe(p.contactLink)+'</small>':'')+'</div><div class="row-actions"><button type="button" data-edit="'+safe(p.id)+'">EDIT</button><button type="button" data-delete="'+safe(p.id)+'">DELETE</button></div></div>').join(""):'<p class="category-empty">No projects added yet.</p>')+'</div></section>';}).join("");
   }
   async function loadProjects(){const q=await client.from("portfolio").select("id,slug,title,description,category,cover_image,images,contact_link,is_featured,status,sort_order,created_at").eq("status","published").order("sort_order").order("created_at",{ascending:false});if(q.error)throw q.error;projects=(q.data||[]).map(projectFromRow);render();}
