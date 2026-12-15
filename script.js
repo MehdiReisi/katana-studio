@@ -343,9 +343,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Keep the 3D hero showcase visibly populated on first launch, even when the
     // public portfolio database has no projects explicitly selected for the ring.
     // These local Alice Barbers concept assets are display-only and never written to Supabase.
-    const showcaseSource=source.length?source:fallbackShowcase;
+    const showcaseSource=source;
     heroShowcaseItems=showcaseSource.map((p,index)=>({...p,image:p.image||(p.images||[])[0]||"",category:p.category||p.categoryKey||"KATANA / SELECTED WORK",images:p.images||[]}));
     const count=heroShowcaseItems.length;
+    if(shell)shell.hidden=count===0;
     ring.style.setProperty("--katana-card-count",Math.max(1,count));
     if(!count){ring.innerHTML='<div class="katana-showcase-card-art" aria-hidden="true"><span>刀</span></div>';return;}
     ring.innerHTML=heroShowcaseItems.map((p,index)=>{
