@@ -1,13 +1,34 @@
 name: KATANA main validation
 on:
   push:
+    branches: [main, 'qa/**']
+    paths:
+      - 'index.html'
+      - 'admin.html'
+      - 'studio.html'
+      - 'katana-pro-editor.js'
+      - 'visual-editor.js'
+      - 'control-center.js'
+      - 'script.js'
+      - 'style.css'
+      - 'premium.css'
+      - 'supabase-config.js'
+      - 'robots.txt'
+      - 'sitemap.xml'
+      - '.github/workflows/katana-main-check.yml'
+  pull_request:
     branches: [main]
     paths:
       - 'index.html'
+      - 'admin.html'
       - 'studio.html'
       - 'katana-pro-editor.js'
+      - 'visual-editor.js'
+      - 'control-center.js'
       - 'script.js'
       - 'style.css'
+      - 'premium.css'
+      - 'supabase-config.js'
       - 'robots.txt'
       - 'sitemap.xml'
       - '.github/workflows/katana-main-check.yml'
@@ -24,58 +45,94 @@ jobs:
         run: |
           node --check script.js
           node --check katana-pro-editor.js
+          node --check visual-editor.js
+          node --check control-center.js
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
           class Scripts(HTMLParser):
-              def __init__(self): super().__init__(); self.in_script=False; self.parts=[]; self.current=[]
+              def __init__(self):
+                  super().__init__()
+                  self.in_script=False
+                  self.parts=[]
+                  self.current=[]
               def handle_starttag(self, tag, attrs):
-                  if tag=="script" and not dict(attrs).get("src"): self.in_script=True; self.current=[]
+                  if tag=="script" and not dict(attrs).get("src"):
+                      self.in_script=True
+                      self.current=[]
               def handle_data(self, data):
                   if self.in_script: self.current.append(data)
               def handle_endtag(self, tag):
-                  if tag=="script" and self.in_script: self.parts.append("".join(self.current)); self.in_script=False
-          p=Scripts(); p.feed(Path("studio.html").read_text()); Path("/tmp/studio-inline.js").write_text("\n".join(p.parts))
-          assert len(p.parts)>=2, "Expected inline Supabase config and editor scripts"
-          from html.parser import HTMLParser
-          class HTMLCheck(HTMLParser): pass
-          q=HTMLCheck(); q.feed(Path("studio.html").read_text()); q.close()
-          print("Studio HTML parsed; inline scripts extracted.")
+                  if tag=="script" and self.in_script:
+                      self.parts.append("".join(self.current))
+                      self.in_script=False
+          for page in ("studio.html", "admin.html"):
+              p=Scripts()
+              p.feed(Path(page).read_text())
+              Path("/tmp/"+page+".inline.js").write_text("\\n".join(p.parts))
+              assert p.parts, f"Expected inline JavaScript in {page}"
+              print(f"{page}: extracted {len(p.parts)} inline script(s).")
           PY
-          node --check /tmp/studio-inline.js
-      - name: Validate HTML structure and Supabase wiring
+          node --check /tmp/studio.html.inline.js
+          node --check /tmp/admin.html.inline.js
+      - name: Validate HTML, all 13 languages, admin wiring and SEO
         run: |
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
+          from collections import Counter
+          import re
           html=Path('index.html').read_text()
           script=Path('script.js').read_text()
-          parser=HTMLParser()
-          parser.feed(html)
-          parser.close()
+          admin=Path('admin.html').read_text()
+          config=Path('supabase-config.js').read_text()
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids=[]
+                  self.refs=[]
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if a.get('id'): self.ids.append(a['id'])
+                  for key in ('src','href'):
+                      value=a.get(key,'')
+                      if value and not value.startswith(('http://','https://','#','mailto:','tel:')):
+                          self.refs.append(value.split('?')[0])
+          for name, source in (('index.html',html),('admin.html',admin)):
+              parser=Check()
+              parser.feed(source)
+              parser.close()
+              duplicates=sorted(k for k,n in Counter(parser.ids).items() if n>1)
+              assert not duplicates, f'{name} has duplicate IDs: {duplicates}'
+              for ref in parser.refs:
+                  if ref and not ref.startswith(('data:','javascript:')):
+                      assert Path(ref).exists(), f'{name} references missing local asset: {ref}'
           assert 'supabase-js@2' in html
-          assert 'KATANA_CONFIG' in html
-          assert 'script.js?v=' in html
-          assert 'style.css?v=' in html
+          assert 'KATANA_CONFIG' in html and 'KATANA_CONFIG' in config
+          assert 'service_role' not in config.lower()
+          assert 'script.js?v=' in html and 'style.css?v=' in html
           assert 'settings-trigger' in html and 'site-settings' in html
           assert 'rel="canonical"' in html
           assert 'application/ld+json' in html
           assert 'property="og:title"' in html
-          assert Path('robots.txt').exists()
-          assert Path('sitemap.xml').exists()
+          assert Path('robots.txt').exists() and Path('sitemap.xml').exists()
           assert 'admin-login' in html and 'create-admin' in html
           assert 'project-title-translations' in html and 'project-description-translations' in html
           assert 'buildTranslationFields' in script
           assert '"project-title"' in script and '"project-description"' in script
-          assert '["fa",' in script and '["ja",' in script
-          assert r'\n<div class="modal-backdrop"' not in html
+          assert r'\\n<div class="modal-backdrop"' not in html
+          assert '<meta name="robots" content="noindex,nofollow">' in admin
+          assert 'async function verifyAdmin' in script and "role!=='admin'" in script
+          languages=('fa','en','ja','ko','ar','hi','es','fr','ru','sv','zh','de','he')
+          keys=set(re.findall(r'data-page-i18n="([^"]+)"',html))
+          missing=sorted(k for k in keys if not re.search(r'\\b'+re.escape(k)+r'\\s*:',script))
+          assert not missing, f'Missing public translation keys: {missing}'
+          for lang in languages:
+              assert f'data-language="{lang}"' in html, f'Missing public language selector: {lang}'
+              assert re.search(r'(?<![\\w])'+lang+r':\\s*\\{',script), f'Missing public translation dictionary: {lang}'
+              assert re.search(r"\\['"+lang+r"'\\s*,",admin), f'Missing admin language metadata: {lang}'
+              assert re.search(r'(?<![\\w])'+lang+r':\\s*\\{',admin), f'Missing admin interface translation: {lang}'
           css=Path('style.css').read_text()
           assert 'data:image/webp;base64,' in css
-          import re
-          keys=set(re.findall(r'data-page-i18n="([^"]+)"',html))
-          missing=sorted(k for k in keys if not re.search(r'\b'+re.escape(k)+r'\s*:',script))
-          assert not missing, f'Missing translation keys: {missing}'
-          for lang in ('en','fa','ja'):
-              assert f"{lang}:{{" in script, f'Missing {lang} translations'
-          print('HTML, Supabase wiring, and three-language checks passed.')
+          print('PASS: HTML parsing, unique IDs, local assets, Supabase config, admin guard, SEO, and all 13 public/admin languages.')
           PY
