@@ -69,7 +69,7 @@ jobs:
           for page in ("studio.html", "admin.html"):
               p=Scripts()
               p.feed(Path(page).read_text())
-              Path("/tmp/"+page+".inline.js").write_text("\\n".join(p.parts))
+              Path("/tmp/"+page+".inline.js").write_text("\n".join(p.parts))
               assert p.parts, f"Expected inline JavaScript in {page}"
               print(f"{page}: extracted {len(p.parts)} inline script(s).")
           PY
@@ -120,18 +120,18 @@ jobs:
           assert 'project-title-translations' in html and 'project-description-translations' in html
           assert 'buildTranslationFields' in script
           assert '"project-title"' in script and '"project-description"' in script
-          assert r'\\n<div class="modal-backdrop"' not in html
+          assert r'\n<div class="modal-backdrop"' not in html
           assert '<meta name="robots" content="noindex,nofollow">' in admin
-          assert 'async function verifyAdmin' in script and "role!=='admin'" in script
+          assert 'async function verifyAdmin' in script and 'q.data.role!=="admin"' in script
           languages=('fa','en','ja','ko','ar','hi','es','fr','ru','sv','zh','de','he')
           keys=set(re.findall(r'data-page-i18n="([^"]+)"',html))
-          missing=sorted(k for k in keys if not re.search(r'\\b'+re.escape(k)+r'\\s*:',script))
+          missing=sorted(k for k in keys if not re.search(r'\b'+re.escape(k)+r'\s*:',script))
           assert not missing, f'Missing public translation keys: {missing}'
           for lang in languages:
               assert f'data-language="{lang}"' in html, f'Missing public language selector: {lang}'
-              assert re.search(r'(?<![\\w])'+lang+r':\\s*\\{',script), f'Missing public translation dictionary: {lang}'
-              assert re.search(r"\\['"+lang+r"'\\s*,",admin), f'Missing admin language metadata: {lang}'
-              assert re.search(r'(?<![\\w])'+lang+r':\\s*\\{',admin), f'Missing admin interface translation: {lang}'
+              assert re.search(r'(?<![\w])'+lang+r':\s*\{',script), f'Missing public translation dictionary: {lang}'
+              assert re.search(r"\['"+lang+r"'\s*,",admin), f'Missing admin language metadata: {lang}'
+              assert re.search(r'(?<![\w])'+lang+r':\s*\{',admin), f'Missing admin interface translation: {lang}'
           css=Path('style.css').read_text()
           assert 'data:image/webp;base64,' in css
           print('PASS: HTML parsing, unique IDs, local assets, Supabase config, admin guard, SEO, and all 13 public/admin languages.')
