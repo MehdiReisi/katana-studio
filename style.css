@@ -756,3 +756,12 @@ body{background:#171513!important}
 }
 
 .modal-backdrop[hidden]{display:none!important}
+
+/* Prevent unintended horizontal page scrolling; keep vertical touch scrolling. */
+html,body{max-width:100%;overflow-x:clip}
+body{overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+@media(max-width:700px){
+  #portfolio-modal{max-width:100vw}
+  #portfolio-modal .portfolio-modal{max-width:calc(100vw - 16px)}
+}
