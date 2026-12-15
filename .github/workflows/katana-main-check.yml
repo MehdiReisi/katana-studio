@@ -110,7 +110,7 @@ jobs:
                       assert Path(ref).exists(), f'{name} references missing local asset: {ref}'
           assert 'supabase-js@2' in html
           assert 'KATANA_CONFIG' in html and 'KATANA_CONFIG' in config
-          assert not re.search(r'(?i)(service_role|sb_secret_[a-z0-9]+)\\s*[:=]', config), 'A secret/service-role key must never be embedded in the public config'
+          assert 'service_role=' not in config.lower() and 'service_role:' not in config.lower() and 'sb_secret_' not in config.lower(), 'A secret/service-role key must never be embedded in the public config'
           assert 'script.js?v=' in html and 'style.css?v=' in html
           assert 'settings-trigger' in html and 'site-settings' in html
           assert 'rel="canonical"' in html
