@@ -69,12 +69,13 @@ jobs:
           for page in ("studio.html", "admin.html"):
               p=Scripts()
               p.feed(Path(page).read_text())
-              Path("/tmp/"+page+".inline.js").write_text("\n".join(p.parts))
+              for i, part in enumerate(p.parts): Path("/tmp/"+page+"."+str(i)+".js").write_text(part)
               assert p.parts, f"Expected inline JavaScript in {page}"
               print(f"{page}: extracted {len(p.parts)} inline script(s).")
           PY
-          node --check /tmp/studio.html.inline.js
-          node --check /tmp/admin.html.inline.js
+          node --check /tmp/studio.html.0.js
+          node --check /tmp/studio.html.1.js
+          node --check /tmp/admin.html.0.js
       - name: Validate HTML, all 13 languages, admin wiring and SEO
         run: |
           python3 - <<'PY'
