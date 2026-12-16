@@ -2,6 +2,7 @@
 create table if not exists public.customer_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null default '',
+  email text,
   phone text,
   avatar_url text,
   email_marketing_opt_in boolean not null default false,
