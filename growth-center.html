@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101010">
+<title>KATANA · SEO & CRM</title>
+<link rel="stylesheet" href="growth-center.css?v=20261216-1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.KATANA_CONFIG={supabaseUrl:"https://bvxtycmqjqqrflwnvbcz.supabase.co",supabaseKey:"sb_publishable_VuTSCnMQoidkoB7Q0GQzmQ_aawFnQhw"};</script>
+</head>
+<body>
+<section id="login" class="login"><div class="login-card"><div class="brand">KATA<span>NA</span></div><small>GROWTH WORKSPACE</small><h1>Administrator sign in</h1><form id="login-form"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button class="primary">Sign in</button></form><p id="login-status" role="status"></p><a href="./control-center.html">← Back to Control Center</a></div></section>
+<div id="app" hidden>
+<header class="topbar"><a class="brand" href="./">KATA<span>NA</span></a><div class="top-actions"><span id="who"></span><a href="./control-center.html">Main Control Center</a><button id="signout" class="quiet">Sign out</button></div></header>
+<main class="wrap">
+<div class="page-head"><div><small>KATANA / BUSINESS TOOLS</small><h1>SEO & Customer CRM</h1><p>Search visibility and customer relationships in one workspace.</p></div><span class="secure">ADMIN ONLY · RLS PROTECTED</span></div>
+<nav class="tabs"><button class="tab active" data-tab="seo">SEO Manager</button><button class="tab" data-tab="crm">Customer CRM</button></nav>
+<section id="panel-seo" class="panel active">
+<div class="section-head"><div><h2>Search engine settings</h2><p>Manage the public homepage metadata. Search rankings are never guaranteed by metadata alone.</p></div><a href="https://search.google.com/search-console/" target="_blank" rel="noopener">Google Search Console ↗</a></div>
+<form id="seo-form" class="seo-grid">
+<label>Page title <small>Recommended: about 30–60 characters</small><input id="seo-title" maxlength="70" placeholder="KATANA Studio | Brand Identity & Web Design"></label>
+<label>Meta description <small>Write a useful, page-specific summary (about 120–160 characters)</small><textarea id="seo-description" maxlength="200" rows="3"></textarea></label>
+<label>Canonical URL<input id="seo-canonical" type="url" placeholder="https://mehdireisi.github.io/katana-studio/"></label>
+<label>Open Graph image URL<input id="seo-image" type="url" placeholder="https://..."></label>
+<label>Social sharing title<input id="seo-og-title" maxlength="70"></label>
+<label>Social sharing description<textarea id="seo-og-description" maxlength="200" rows="2"></textarea></label>
+<label>Robots directive<select id="seo-robots"><option value="index,follow,max-image-preview:large">Index & follow</option><option value="noindex,nofollow">No index</option><option value="index,follow">Index & follow (standard)</option></select></label>
+<label class="wide">Structured data JSON-LD (optional)<textarea id="seo-schema" rows="5" spellcheck="false" placeholder='{"@context":"https://schema.org","@type":"Organization","name":"KATANA Studio"}'></textarea></label>
+<div class="seo-preview wide"><div class="preview-label">SEARCH RESULT PREVIEW</div><strong id="seo-preview-title">KATANA Studio | Brand Identity & Web Design</strong><span id="seo-preview-url">mehdireisi.github.io</span><p id="seo-preview-description">Your page description will appear here.</p></div>
+<div class="seo-checks wide" id="seo-checks"></div>
+<div class="form-actions wide"><button class="primary">Save SEO settings</button><span id="seo-status" role="status"></span></div>
+</form>
+</section>
+<section id="panel-crm" class="panel">
+<div class="stats"><article><small>ALL CONTACTS</small><strong id="count-all">0</strong></article><article><small>NEW LEADS</small><strong id="count-new">0</strong></article><article><small>CUSTOMERS</small><strong id="count-customers">0</strong></article><article><small>OPEN TASKS</small><strong id="count-tasks">0</strong></article></div>
+<div class="crm-layout">
+<section class="subpanel"><div class="section-head"><div><h2>Contacts & leads</h2><p>Keep customer details, pipeline stage and notes together.</p></div><button id="new-contact" class="primary">＋ New contact</button></div>
+<form id="contact-form" class="form-grid" hidden><input type="hidden" id="contact-id">
+<label>Full name<input id="contact-name" maxlength="160" required></label><label>Email<input id="contact-email" type="email"></label><label>Phone<input id="contact-phone" type="tel"></label><label>Company<input id="contact-company"></label>
+<label>Source<select id="contact-source"><option value="website">Website</option><option value="referral">Referral</option><option value="social">Social media</option><option value="email">Email</option><option value="other">Other</option></select></label>
+<label>Pipeline stage<select id="contact-stage"><option value="new">New lead</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="proposal">Proposal</option><option value="customer">Customer</option><option value="archived">Archived</option></select></label>
+<label class="wide">Notes<textarea id="contact-notes" rows="3"></textarea></label>
+<div class="form-actions wide"><button class="primary">Save contact</button><button type="button" class="quiet" id="cancel-contact">Cancel</button><button type="button" class="danger" id="delete-contact" hidden>Delete</button><span id="contact-status" role="status"></span></div></form>
+<div class="toolbar"><input id="contact-search" type="search" placeholder="Search name, email, company…"><select id="contact-filter"><option value="">All stages</option><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="proposal">Proposal</option><option value="customer">Customer</option><option value="archived">Archived</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>Contact</th><th>Company</th><th>Stage</th><th>Source</th><th></th></tr></thead><tbody id="contacts-body"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
+</section>
+<section class="subpanel"><div class="section-head"><div><h2>Follow-up tasks</h2><p>Never lose track of the next customer action.</p></div></div>
+<form id="task-form" class="form-grid"><label class="wide">Task title<input id="task-title" maxlength="200" required></label><label>Related contact<select id="task-contact"><option value="">No contact linked</option></select></label><label>Due date<input id="task-due" type="datetime-local"></label><label>Priority<select id="task-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label><label>Details<input id="task-details"></label><div class="form-actions wide"><button class="primary">Add task</button><span id="task-status" role="status"></span></div></form>
+<div id="tasks-list" class="task-list"><p>Loading tasks…</p></div>
+</section>
+</div>
+<section class="subpanel activity-panel"><div class="section-head"><div><h2>Contact activity log</h2><p id="activity-hint">Choose a contact to record a call, email, meeting or note.</p></div></div>
+<form id="activity-form" class="form-grid" hidden><input id="activity-contact" type="hidden"><label>Type<select id="activity-kind"><option value="note">Note</option><option value="call">Call</option><option value="email">Email</option><option value="meeting">Meeting</option><option value="message">Message</option></select></label><label>Subject<input id="activity-subject" maxlength="200" required></label><label class="wide">Details<textarea id="activity-body" rows="2"></textarea></label><div class="form-actions wide"><button class="primary">Save activity</button><span id="activity-status" role="status"></span></div></form><div id="activity-list" class="activity-list"><p>No contact selected.</p></div>
+</section>
+</section>
+</main></div>
+<script src="growth-center.js?v=20261216-1"></script>
+</body></html>
