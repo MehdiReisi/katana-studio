@@ -8,6 +8,10 @@ on:
       - 'control-center.html'
       - 'control-center.css'
       - 'control-center.js'
+      - 'growth-center.html'
+      - 'growth-center.css'
+      - 'growth-center.js'
+      - 'seo-runtime.js'
       - 'katana-pro-editor.js'
       - 'admin.html'
       - 'assets/**'
@@ -38,7 +42,7 @@ jobs:
       - name: Prepare site files
         run: |
           mkdir -p dist
-          cp index.html admin.html studio.html katana-pro-editor.js control-center.html control-center.css control-center.js supabase-config.js script.js style.css visual-editor.js visual-editor.css premium.css robots.txt sitemap.xml dist/
+          cp index.html admin.html studio.html katana-pro-editor.js control-center.html control-center.css control-center.js growth-center.html growth-center.css growth-center.js seo-runtime.js supabase-config.js script.js style.css visual-editor.js visual-editor.css premium.css robots.txt sitemap.xml dist/
           # Preserve local portfolio artwork and the bundled font library in the published site.
           cp -R assets fonts dist/
           # Give every deployed asset a unique URL so browsers cannot reuse stale CSS/JS.
@@ -47,6 +51,9 @@ jobs:
           sed -i "s|visual-editor.js?v=[^\"']*|visual-editor.js?v=${GITHUB_SHA}|g" dist/index.html
           sed -i "s|visual-editor.css?v=[^\"']*|visual-editor.css?v=${GITHUB_SHA}|g" dist/index.html
           sed -i "s|premium.css?v=[^\"']*|premium.css?v=${GITHUB_SHA}|g" dist/index.html
+          sed -i "s|seo-runtime.js?v=[^\"']*|seo-runtime.js?v=${GITHUB_SHA}|g" dist/index.html
+          sed -i "s|growth-center.css?v=[^\"']*|growth-center.css?v=${GITHUB_SHA}|g" dist/growth-center.html
+          sed -i "s|growth-center.js?v=[^\"']*|growth-center.js?v=${GITHUB_SHA}|g" dist/growth-center.html
           touch dist/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
