@@ -187,6 +187,8 @@ $('saveWallets').onclick=async()=>{
   for(const [network] of walletNetworks){
    const address=$('wallet-'+network).value.trim(),enabled=$('wallet-enabled-'+network).checked;
    if(enabled&&!address){throw new Error('برای فعال‌سازی '+network+' ابتدا آدرس کیف پول را وارد کنید.')}
+   if(enabled&&network==='TRC20'&&!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address)){throw new Error('آدرس TRC20 معتبر نیست؛ شبکه و آدرس را بررسی کنید.')}
+   if(enabled&&network!=='TRC20'&&!/^0x[a-fA-F0-9]{40}$/.test(address)){throw new Error('آدرس EVM برای '+network+' معتبر نیست؛ باید 0x و ۴۰ رقم هگزادسیمال باشد.')}
    const {error}=await db.from('crypto_wallets').upsert({network,asset:'USDT',wallet_address:address,enabled,updated_at:new Date().toISOString()},{onConflict:'network'});
    if(error)throw error;
   }
