@@ -104,7 +104,10 @@
       <label class="order-option"><input type="radio" name="service" value="banner_ads"><span><b data-order-i18n="banner">Banner & advertising design</b><strong data-order-i18n="startingBasic">Starting at 1,100,000 Toman</strong></span></label>
       <label class="order-option"><input type="radio" name="service" value="packaging"><span><b data-order-i18n="packaging">Packaging design</b><strong data-order-i18n="startingBasic">Starting at 1,100,000 Toman</strong></span></label>
       <label class="order-option"><input type="radio" name="service" value="website_design"><span><b data-order-i18n="website">Website design</b><strong data-order-i18n="startingWebsite">Starting at 45,000,000 Toman</strong></span></label>
+      <label class="order-option"><input type="radio" name="service" value="solar_system_design"><span><b data-order-i18n="solar">Solar power system design</b><strong data-order-i18n="startingSolar">500–800 USDT (final quote)</strong></span></label>
     </fieldset>
+    <fieldset class="order-services"><legend data-order-i18n="billing">Billing currency</legend><label class="order-option"><input type="radio" name="billing_currency" value="TOMAN" checked><span><b>تومان / Toman</b><small data-order-i18n="localBilling">For local customers</small></span></label><label class="order-option"><input type="radio" name="billing_currency" value="USDT"><span><b>USDT</b><small data-order-i18n="foreignBilling">For international customers</small></span></label></fieldset>
+    <label class="field" id="payment-network-field" hidden><span data-order-i18n="network">USDT network</span><select name="payment_network" id="payment-network"><option value="TRC20">TRC20 — TRON</option><option value="BEP20">BEP20 — BNB Smart Chain</option><option value="ERC20">ERC20 — Ethereum</option><option value="POLYGON">Polygon</option></select></label>
     <div class="order-price" id="order-price" aria-live="polite" data-order-i18n="priceHint">Select a service to see its starting price.</div>
     <div class="order-fields">
       <label><span data-order-i18n="name">Full name</span><input name="customer_name" autocomplete="name" maxlength="120" required></label>
@@ -113,6 +116,7 @@
       <label class="order-details"><span data-order-i18n="details">Describe your project</span><textarea name="project_details" minlength="10" maxlength="5000" rows="5" required></textarea></label>
     </div>
     <button class="cta order-submit" type="submit" data-order-i18n="submit">SUBMIT ORDER ↗</button>
+    <div id="crypto-payment-box" class="order-price" hidden aria-live="polite"></div><label class="field" id="crypto-txid-field" hidden><span data-order-i18n="txid">Transaction ID (TXID)</span><input id="crypto-txid" maxlength="180" autocomplete="off" placeholder="Paste transaction hash after sending USDT"></label><button class="cta" id="submit-crypto-txid" type="button" hidden data-order-i18n="submitTxid">SUBMIT PAYMENT TXID ↗</button>
     <p class="order-status" id="order-status" role="status" aria-live="polite"></p>
     <p class="order-disclaimer" data-order-i18n="disclaimer">Submitting an order is a request, not a payment or a final quote. We will contact you to confirm scope, timeline and final price.</p>
   </form>
