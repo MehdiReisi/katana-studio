@@ -77,6 +77,31 @@
   <div class="public-products-grid" id="products-list"></div>
 </section>
 
+<section class="section order-section" id="order">
+  <div class="section-label" data-order-i18n="label">04 / START A PROJECT</div>
+  <h2 data-order-i18n="title">Place an order.</h2>
+  <p class="order-intro" data-order-i18n="intro">Choose a service and send your project brief. Final pricing is confirmed after reviewing your requirements.</p>
+  <form id="katana-order-form" class="order-form">
+    <fieldset class="order-services"><legend data-order-i18n="choose">Choose a service</legend>
+      <label class="order-option"><input type="radio" name="service" value="logo_design" required><span><b data-order-i18n="logo">Logo design</b><strong>از ۱,۱۰۰,۰۰۰ تومان</strong></span></label>
+      <label class="order-option"><input type="radio" name="service" value="visual_identity"><span><b data-order-i18n="identity">Visual identity</b><strong>از ۱,۱۰۰,۰۰۰ تومان</strong></span></label>
+      <label class="order-option"><input type="radio" name="service" value="business_card"><span><b data-order-i18n="card">Business card design</b><strong>از ۱,۱۰۰,۰۰۰ تومان</strong></span></label>
+      <label class="order-option"><input type="radio" name="service" value="banner_ads"><span><b data-order-i18n="banner">Banner & advertising design</b><strong>از ۱,۱۰۰,۰۰۰ تومان</strong></span></label>
+      <label class="order-option"><input type="radio" name="service" value="packaging"><span><b data-order-i18n="packaging">Packaging design</b><strong>از ۱,۱۰۰,۰۰۰ تومان</strong></span></label>
+      <label class="order-option"><input type="radio" name="service" value="website_design"><span><b data-order-i18n="website">Website design</b><strong>از ۴۵,۰۰۰,۰۰۰ تومان</strong></span></label>
+    </fieldset>
+    <div class="order-price" id="order-price" aria-live="polite" data-order-i18n="priceHint">Select a service to see its starting price.</div>
+    <div class="order-fields">
+      <label><span data-order-i18n="name">Full name</span><input name="customer_name" autocomplete="name" maxlength="120" required></label>
+      <label><span data-order-i18n="email">Email</span><input name="customer_email" type="email" autocomplete="email" maxlength="254" required></label>
+      <label><span data-order-i18n="phone">Phone / WhatsApp</span><input name="customer_phone" type="tel" autocomplete="tel" maxlength="40" required></label>
+      <label class="order-details"><span data-order-i18n="details">Describe your project</span><textarea name="project_details" minlength="10" maxlength="5000" rows="5" required></textarea></label>
+    </div>
+    <button class="cta order-submit" type="submit" data-order-i18n="submit">SUBMIT ORDER ↗</button>
+    <p class="order-status" id="order-status" role="status" aria-live="polite"></p>
+    <p class="order-disclaimer" data-order-i18n="disclaimer">Submitting an order is a request, not a payment or a final quote. We will contact you to confirm scope, timeline and final price.</p>
+  </form>
+</section>
 <section class="section contact" id="contact">
   <div class="section-label" data-i18n="contactLabel">04 / GET IN TOUCH</div>
   <h2 data-i18n="contactTitle">Let's create<br>something great.</h2>
@@ -94,6 +119,6 @@
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="script.js?v=20261209-7"></script>
+<script src="script.js?v=20261209-7"></script>\n<script src="orders.js?v=20261217-1"></script>
 </body>
 </html>
