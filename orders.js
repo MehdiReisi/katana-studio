@@ -1,74 +1,80 @@
 (function(){
 "use strict";
 const form=document.getElementById("katana-order-form");if(!form)return;
-const config=window.KATANA_CONFIG||{};
-const copy={
-en:{navOrder:"Order",label:"04 / START A PROJECT",title:"Place an order.",intro:"Choose a service and send your project brief. Final pricing is confirmed after reviewing your requirements.",choose:"Choose a service",logo:"Logo design",identity:"Visual identity",card:"Business card design",banner:"Banner & advertising design",packaging:"Packaging design",website:"Website design",name:"Full name",email:"Email",phone:"Phone / WhatsApp",details:"Describe your project",submit:"SUBMIT ORDER ↗",disclaimer:"An order request is not a payment or a final quote.",startingBasic:"Starting at 1,100,000 Toman",startingWebsite:"Starting at 45,000,000 Toman",startingSolar:"Quote after review",solarLocal:"Solar design requires international USDT billing.",priceHint:"Select a service to see its starting price.",error:"We could not submit your order. Please try again.",success:"Your order request was submitted successfully.",select:"Please select a service.",solar:"Solar power system design",billing:"Billing currency",localBilling:"For local customers",foreignBilling:"For international customers",network:"USDT network",txid:"Transaction ID (TXID)",submitTxid:"SUBMIT PAYMENT TXID ↗",quote:"Final quote is confirmed after reviewing your brief. Graphic design starts at 100 USDT; website and solar design are quoted between 500–800 USDT. Do not transfer until KATANA confirms the exact amount.",wallet:"Send USDT only on the selected network to this wallet:",walletMissing:"This network wallet has not been configured yet. Please wait for KATANA to send payment instructions.",orderCreated:"Order received. Payment instructions are shown below when this network is configured.",txidSent:"TXID submitted. Payment remains pending until the transfer is verified on-chain.",txidError:"Could not submit TXID. Check it and try again.",copy:"Copy address",copied:"Address copied.",wrongNetwork:"Always send USDT on the exact selected network. Transfers on a different network may be lost.",basicUsdt:"100 USDT starting price",websiteUsdt:"500–800 USDT (final quote)",solarUsdt:"500–800 USDT (final quote)"},
-fa:{navOrder:"ثبت سفارش",label:"۰۴ / ثبت سفارش",title:"ثبت سفارش خدمات",intro:"خدمت موردنظر را انتخاب و توضیحات پروژه را ارسال کنید. قیمت نهایی پس از بررسی اعلام می‌شود.",choose:"انتخاب خدمت",logo:"طراحی لوگو",identity:"طراحی هویت بصری",card:"طراحی کارت ویزیت",banner:"طراحی بنر و تبلیغات",packaging:"طراحی بسته‌بندی",website:"طراحی وب‌سایت",name:"نام و نام خانوادگی",email:"ایمیل",phone:"شماره تماس / واتساپ",details:"توضیحات پروژه",submit:"ثبت درخواست سفارش ↗",disclaimer:"ثبت درخواست به معنی پرداخت یا تأیید قیمت نهایی نیست.",startingBasic:"از ۱,۱۰۰,۰۰۰ تومان",startingWebsite:"از ۴۵,۰۰۰,۰۰۰ تومان",startingSolar:"قیمت پس از بررسی",solarLocal:"برای طراحی خورشیدی، پرداخت بین‌المللی USDT را انتخاب کنید.",priceHint:"برای مشاهده قیمت پایه، یک خدمت انتخاب کنید.",error:"ثبت سفارش ناموفق بود. دوباره تلاش کنید.",success:"درخواست سفارش با موفقیت ثبت شد.",select:"لطفاً یک خدمت انتخاب کنید.",solar:"طراحی سیستم برق خورشیدی",billing:"واحد پرداخت",localBilling:"برای مشتریان داخلی",foreignBilling:"برای مشتریان خارجی",network:"شبکه دریافت تتر",txid:"شناسه تراکنش (TXID)",submitTxid:"ارسال شناسه تراکنش ↗",quote:"قیمت نهایی پس از بررسی پروژه تأیید می‌شود. خدمات گرافیکی از ۱۰۰ تتر و طراحی وب‌سایت و سیستم خورشیدی بین ۵۰۰ تا ۸۰۰ تتر قیمت‌گذاری می‌شود. تا پیش از اعلام مبلغ قطعی از طرف KATANA، تتر انتقال ندهید.",wallet:"تتر را فقط از طریق شبکه انتخاب‌شده به این آدرس ارسال کنید:",walletMissing:"آدرس کیف پول این شبکه هنوز در پنل مدیریت تنظیم نشده است. منتظر دستور پرداخت KATANA بمانید.",orderCreated:"سفارش ثبت شد. در صورت تنظیم کیف پول این شبکه، اطلاعات پرداخت در پایین نمایش داده می‌شود.",txidSent:"شناسه تراکنش ارسال شد. پرداخت تا زمان بررسی روی شبکه در انتظار تأیید است.",txidError:"ارسال شناسه تراکنش ناموفق بود. بررسی و دوباره تلاش کنید.",copy:"کپی آدرس",copied:"آدرس کپی شد.",wrongNetwork:"تتر را دقیقاً روی شبکه انتخاب‌شده ارسال کنید. انتقال روی شبکه اشتباه ممکن است باعث از دست رفتن دارایی شود.",basicUsdt:"شروع قیمت ۱۰۰ تتر",websiteUsdt:"۵۰۰ تا ۸۰۰ تتر (قیمت نهایی پس از بررسی)",solarUsdt:"۵۰۰ تا ۸۰۰ تتر (قیمت نهایی پس از بررسی)"},
-ja:{navOrder:"注文",label:"04 / ご注文",title:"サービスを注文する",intro:"サービスを選択し、プロジェクトの詳細を送信してください。",choose:"サービスを選択",logo:"ロゴデザイン",identity:"ビジュアルアイデンティティ",card:"名刺デザイン",banner:"バナー・広告デザイン",packaging:"パッケージデザイン",website:"ウェブサイト制作",name:"氏名",email:"メールアドレス",phone:"電話番号 / WhatsApp",details:"プロジェクトの詳細",submit:"注文を送信 ↗",disclaimer:"送信は依頼であり、支払いまたは最終見積もりではありません。",startingBasic:"110万トマンから",startingWebsite:"4,500万トマンから",startingSolar:"内容確認後に見積もり",solarLocal:"太陽光設計にはUSDTでの国際支払いを選択してください。",priceHint:"サービスを選択してください。",error:"送信できませんでした。",success:"ご依頼を受け付けました。",select:"サービスを選択してください。",solar:"太陽光発電システム設計",billing:"支払い通貨",localBilling:"国内のお客様",foreignBilling:"海外のお客様",network:"USDTネットワーク",txid:"取引ID（TXID）",submitTxid:"TXIDを送信 ↗",quote:"最終価格は内容確認後に確定します。送金前にKATANAから確定金額をご確認ください。",wallet:"選択したネットワークでのみUSDTを送金してください：",walletMissing:"このネットワークのウォレットは未設定です。KATANAからの案内をお待ちください。",orderCreated:"注文を受け付けました。",txidSent:"TXIDを送信しました。オンチェーン確認まで支払いは保留です。",txidError:"TXIDを送信できませんでした。",copy:"アドレスをコピー",copied:"コピーしました。",wrongNetwork:"必ず選択したネットワークを使用してください。",basicUsdt:"100 USDTから",websiteUsdt:"500～800 USDT（見積もり）",solarUsdt:"500～800 USDT（見積もり）"}
-};
+const config=window.KATANA_CONFIG||{},$=id=>document.getElementById(id);
 const basic={logo_design:100,visual_identity:100,business_card:100,banner_ads:100,packaging:100,website_design:500,solar_system_design:500};
 const local={logo_design:1100000,visual_identity:1100000,business_card:1100000,banner_ads:1100000,packaging:1100000,website_design:45000000,solar_system_design:0};
-const lang=()=>copy[document.documentElement.lang]||copy.en;
-const $=id=>document.getElementById(id);
-let currentOrder=null,currentToken=null,currentNetwork=null;
-function translate(){document.querySelectorAll("[data-order-i18n]").forEach(el=>{const k=el.dataset.orderI18n;if(lang()[k])el.textContent=lang()[k]});}
-function isForeign(){return form.querySelector('input[name="billing_currency"]:checked')?.value==="USDT";}
-function updatePrice(){
- const service=form.querySelector('input[name="service"]:checked')?.value;
- const box=$("order-price"),currency=isForeign()?"USDT":"TOMAN";
- document.querySelectorAll("[data-price-service]").forEach(el=>{const kind=el.dataset.priceService;el.textContent=isForeign()?(kind==="graphic"?lang().basicUsdt:kind==="website"?lang().websiteUsdt:lang().solarUsdt):(kind==="graphic"?lang().startingBasic:kind==="website"?lang().startingWebsite:lang().startingSolar)});
- $("payment-network-field").hidden=!isForeign();
- if(!service){box.textContent=lang().priceHint;return}
- if(!isForeign()&&service==="solar_system_design"){box.textContent=document.documentElement.lang==="fa"?"برای این خدمت، پرداخت بین‌المللی با USDT انتخاب کنید.":"Solar system design is available through international USDT orders.";return}
- if(isForeign()){
-  box.textContent=service==="website_design"||service==="solar_system_design"?(service==="website_design"?lang().websiteUsdt:lang().solarUsdt):lang().basicUsdt;
- }else{
-  box.textContent=(document.documentElement.lang==="fa"?"قیمت پایه: ":"Starting at: ")+(local[service]||0).toLocaleString("en-US")+" "+(document.documentElement.lang==="fa"?"تومان":"Toman");
- }
+const extras={rush:{TOMAN:500000,USDT:30},source_files:{TOMAN:300000,USDT:20},content:{TOMAN:1500000,USDT:75},multilingual:{TOMAN:3000000,USDT:150},ecommerce:{TOMAN:8000000,USDT:300}};
+const scope={basic:1,standard:1.25,advanced:1.6};
+const labels={
+en:{navOrder:"Order a project",label:"04 / START A PROJECT",title:"Start your project.",intro:"Choose a few options, see an estimate, set your budget and send your brief.",choose:"1. What do you need?",logo:"Logo design",identity:"Visual identity",card:"Business card design",banner:"Banner & advertising design",packaging:"Packaging design",website:"Website design",solar:"Solar power system design",scope:"2. Project size",scopeLabel:"Choose project complexity",rush:"Priority delivery",sourceFiles:"Editable source files",contentWriting:"Content / copywriting",multilingual:"Multilingual support",ecommerce:"E-commerce / online payment",billing:"Billing currency",localBilling:"For local customers",foreignBilling:"For international customers",network:"USDT network",budget:"Your budget (optional — you can increase it)",budgetHint:"The final price is confirmed after reviewing your brief. No payment is taken here.",name:"Full name",email:"Email",phone:"Phone / WhatsApp",preferredContact:"Preferred contact method",otherContact:"Other contact link / username (optional)",details:"Project details and expectations",submit:"SEND PROJECT REQUEST ↗",disclaimer:"This is a project request, not a payment or a final quote. KATANA will contact you to confirm scope, timeline and price.",priceHint:"Select a service to see its estimate.",estimate:"Estimated project price",error:"We could not submit your request. Please try again.",success:"Your project request was sent to KATANA.",select:"Please select a service.",budgetLow:"Your proposed budget cannot be lower than the current estimate.",solarLocal:"Solar system design requires USDT billing.",txid:"Transaction ID (TXID)",submitTxid:"SUBMIT PAYMENT TXID ↗",quote:"Final price is confirmed after reviewing your brief. Do not transfer until KATANA confirms the exact amount.",wallet:"Send USDT only on the selected network to this wallet:",walletMissing:"This network wallet is not configured. Wait for KATANA's payment instructions.",orderCreated:"Request received. KATANA will review it and contact you.",txidSent:"TXID submitted. Payment remains pending until verified.",txidError:"Could not submit TXID. Check it and try again.",copy:"Copy address",copied:"Address copied.",wrongNetwork:"Send USDT only on the selected network.",floatingCta:"START YOUR PROJECT ↗",contact:"Preferred contact",base:"Base",extras:"Options",yourBudget:"Your proposed budget",scopeNames:{basic:"Basic",standard:"Standard",advanced:"Advanced / Premium"}},
+fa:{navOrder:"ثبت سفارش پروژه",label:"۰۴ / شروع پروژه",title:"پروژه‌ات را شروع کن",intro:"چند گزینه ساده انتخاب کن، برآورد قیمت را ببین، بودجه‌ات را تعیین کن و درخواست را بفرست.",choose:"۱. چه خدمتی نیاز داری؟",logo:"طراحی لوگو",identity:"هویت بصری",card:"طراحی کارت ویزیت",banner:"بنر و تبلیغات",packaging:"طراحی بسته‌بندی",website:"طراحی وب‌سایت",solar:"طراحی سیستم برق خورشیدی",scope:"۲. اندازه و سطح پروژه",scopeLabel:"پیچیدگی پروژه را انتخاب کن",rush:"تحویل فوری",sourceFiles:"فایل‌های لایه‌باز و قابل ویرایش",contentWriting:"تولید محتوا و متن",multilingual:"پشتیبانی چندزبانه",ecommerce:"فروشگاه یا پرداخت آنلاین",billing:"واحد قیمت‌گذاری",localBilling:"مشتریان داخل ایران",foreignBilling:"مشتریان بین‌المللی",network:"شبکه دریافت USDT",budget:"بودجه پیشنهادی شما (اختیاری؛ قابل افزایش)",budgetHint:"قیمت نهایی پس از بررسی درخواست تأیید می‌شود. در این مرحله هیچ پرداختی انجام نمی‌شود.",name:"نام و نام خانوادگی",email:"ایمیل",phone:"تلفن / واتساپ",preferredContact:"راه ارتباطی ترجیحی",otherContact:"شناسه یا لینک راه ارتباطی دیگر (اختیاری)",details:"توضیحات و انتظارات پروژه",submit:"ارسال درخواست پروژه ↗",disclaimer:"این فرم درخواست پروژه است، نه پرداخت یا پیش‌فاکتور قطعی. برای تأیید محدوده کار، زمان و قیمت با شما تماس می‌گیریم.",priceHint:"برای مشاهده برآورد، یک خدمت انتخاب کن.",estimate:"برآورد قیمت پروژه",error:"ارسال درخواست انجام نشد. دوباره تلاش کن.",success:"درخواست پروژه برای KATANA ارسال شد.",select:"لطفاً یک خدمت انتخاب کن.",budgetLow:"بودجه پیشنهادی نمی‌تواند کمتر از برآورد فعلی باشد.",solarLocal:"طراحی سیستم خورشیدی فقط با واحد USDT ثبت می‌شود.",txid:"شناسه تراکنش (TXID)",submitTxid:"ارسال شناسه پرداخت ↗",quote:"قیمت نهایی پس از بررسی پروژه تأیید می‌شود. تا پیش از اعلام مبلغ قطعی از طرف KATANA، وجهی انتقال ندهید.",wallet:"USDT را فقط روی شبکه انتخاب‌شده به این آدرس ارسال کنید:",walletMissing:"کیف پول این شبکه هنوز تنظیم نشده است. منتظر دستور پرداخت KATANA بمانید.",orderCreated:"درخواست دریافت شد. KATANA آن را بررسی و با شما تماس می‌گیرد.",txidSent:"شناسه تراکنش ثبت شد؛ پرداخت تا زمان بررسی تأیید نشده است.",txidError:"ثبت شناسه تراکنش ناموفق بود.",copy:"کپی آدرس",copied:"آدرس کپی شد.",wrongNetwork:"USDT را فقط روی شبکه انتخاب‌شده ارسال کنید.",floatingCta:"ثبت سفارش پروژه ↗",contact:"راه تماس ترجیحی",base:"قیمت پایه",extras:"امکانات انتخابی",yourBudget:"بودجه پیشنهادی شما",scopeNames:{basic:"پایه",standard:"استاندارد",advanced:"پیشرفته / ویژه"}},
+ja:{navOrder:"プロジェクトを依頼",label:"04 / START A PROJECT",title:"プロジェクトを始める",intro:"必要な項目を選び、見積もりと予算を確認して送信してください。",choose:"1. ご希望のサービス",logo:"ロゴデザイン",identity:"ブランドアイデンティティ",card:"名刺デザイン",banner:"バナー・広告",packaging:"パッケージデザイン",website:"ウェブサイト制作",solar:"太陽光発電システム設計",scope:"2. プロジェクト規模",scopeLabel:"複雑さを選択",rush:"優先納品",sourceFiles:"編集可能な元データ",contentWriting:"コンテンツ制作",multilingual:"多言語対応",ecommerce:"EC・オンライン決済",billing:"通貨",localBilling:"国内のお客様",foreignBilling:"海外のお客様",network:"USDTネットワーク",budget:"ご予算（任意・増額可能）",budgetHint:"最終価格は内容確認後に確定します。この段階で支払いは発生しません。",name:"氏名",email:"メール",phone:"電話 / WhatsApp",preferredContact:"希望連絡方法",otherContact:"その他の連絡先（任意）",details:"プロジェクトの詳細",submit:"依頼を送信 ↗",disclaimer:"これは依頼フォームであり、支払いではありません。",priceHint:"サービスを選択してください。",estimate:"概算価格",error:"送信できませんでした。",success:"依頼を送信しました。",select:"サービスを選択してください。",budgetLow:"予算は概算価格以上にしてください。",solarLocal:"太陽光設計はUSDTのみです。",txid:"取引ID（TXID）",submitTxid:"TXIDを送信",quote:"最終価格は内容確認後に確定します。",wallet:"選択したネットワークで送金してください：",walletMissing:"ウォレットは未設定です。",orderCreated:"依頼を受け付けました。",txidSent:"TXIDを送信しました。",txidError:"TXIDを送信できません。",copy:"アドレスをコピー",copied:"コピーしました。",wrongNetwork:"選択したネットワークのみを使用してください。",floatingCta:"プロジェクトを依頼 ↗",scopeNames:{basic:"基本",standard:"標準",advanced:"上級"}}
+};
+const lang=()=>labels[document.documentElement.lang]||labels.en;
+function translate(){document.querySelectorAll("[data-order-i18n]").forEach(el=>{const k=el.dataset.orderI18n;if(lang()[k])el.textContent=lang()[k]});const scopeEl=$("project-scope");if(scopeEl){Array.from(scopeEl.options).forEach(o=>{const k=o.value;if(lang().scopeNames?.[k])o.textContent=lang().scopeNames[k]})}}
+function foreign(){return form.querySelector('input[name="billing_currency"]:checked')?.value==="USDT"}
+function selectedService(){return form.querySelector('input[name="service"]:checked')?.value||""}
+function calculate(){
+ const service=selectedService(),currency=foreign()?"USDT":"TOMAN";
+ const base=currency==="USDT"?(basic[service]||0):(local[service]||0);
+ const scopeKey=$("project-scope").value||"standard",factor=scope[scopeKey]||1;
+ const chosen=Array.from(form.querySelectorAll('input[name="project_extra"]:checked')).map(x=>x.value);
+ const addOns=chosen.reduce((sum,key)=>sum+(extras[key]?.[currency]||0),0);
+ const estimate=service?Math.round(base*factor+addOns):0;
+ return {service,currency,base,scope:scopeKey,factor,chosen,addOns,estimate};
 }
-form.querySelectorAll('input[name="service"],input[name="billing_currency"]').forEach(el=>el.addEventListener("change",updatePrice));
+function fmt(v,c){return Number(v||0).toLocaleString(document.documentElement.lang==="fa"?"fa-IR":"en-US")+" "+(c==="USDT"?"USDT":"Toman")}
+function updatePrice(){
+ const c=calculate(),box=$("order-price"),budget=$("customer-budget");
+ $("payment-network-field").hidden=!foreign();
+ document.querySelectorAll("[data-price-service]").forEach(el=>{const k=el.dataset.priceService;const v=foreign()?(k==="graphic"?"100 USDT+":k==="website"?"500 USDT+":"500–800 USDT"):(k==="graphic"?"1,100,000 Toman+":k==="website"?"45,000,000 Toman+":"USDT only");el.textContent=v});
+ if(!c.service){box.textContent=lang().priceHint;budget.removeAttribute("min");return}
+ if(c.service==="solar_system_design"&&!foreign()){box.textContent=lang().solarLocal;return}
+ box.textContent=lang().estimate+": "+fmt(c.estimate,c.currency)+" · "+lang().base+": "+fmt(c.base,c.currency)+" · "+lang().extras+": "+fmt(c.addOns,c.currency);
+ budget.min=String(c.estimate);budget.placeholder=fmt(c.estimate,c.currency);
+}
+form.querySelectorAll('input[name="service"],input[name="billing_currency"],input[name="project_extra"],#project-scope').forEach(el=>el.addEventListener("change",updatePrice));
+$("customer-budget").addEventListener("input",()=>{$("customer-budget").setCustomValidity("");});
 new MutationObserver(()=>{translate();updatePrice()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+let currentOrder=null,currentToken=null,currentNetwork=null;
 async function submitTxid(){
  const txid=$("crypto-txid").value.trim();if(!currentOrder||!currentToken||!currentNetwork||txid.length<12){$("order-status").textContent=lang().txidError;return}
- const client=window.supabase.createClient(config.supabaseUrl,config.supabaseKey||config.supabasePublishableKey);
- $("submit-crypto-txid").disabled=true;
- try{
-  const {error}=await client.from("order_payment_submissions").insert({order_id:currentOrder,access_token:currentToken,network:currentNetwork,txid});
-  if(error)throw error;
-  $("order-status").textContent=lang().txidSent;$("crypto-txid-field").hidden=true;$("submit-crypto-txid").hidden=true;
- }catch(e){console.error("KATANA TXID submission failed",e);$("order-status").textContent=lang().txidError}
+ const client=window.supabase.createClient(config.supabaseUrl,config.supabaseKey||config.supabasePublishableKey);$("submit-crypto-txid").disabled=true;
+ try{const {error}=await client.from("order_payment_submissions").insert({order_id:currentOrder,access_token:currentToken,network:currentNetwork,txid});if(error)throw error;$("order-status").textContent=lang().txidSent;$("crypto-txid-field").hidden=true;$("submit-crypto-txid").hidden=true}
+ catch(e){console.error("KATANA TXID submission failed",e);$("order-status").textContent=lang().txidError}
  finally{$("submit-crypto-txid").disabled=false}
 }
 $("submit-crypto-txid").addEventListener("click",submitTxid);
 form.addEventListener("submit",async e=>{
- e.preventDefault();
- const selected=form.querySelector('input[name="service"]:checked'),status=$("order-status"),button=form.querySelector('[type="submit"]');
- if(!selected){status.textContent=lang().select||"Please select a service.";return}
- if(!window.supabase||!config.supabaseUrl||!(config.supabaseKey||config.supabasePublishableKey)){status.textContent=lang().error||"Configuration unavailable.";return}
- const data=new FormData(form),service=selected.value,foreign=isForeign(),network=foreign?$("payment-network").value:null,token=foreign?crypto.randomUUID():null,orderId=crypto.randomUUID();
- if(service==="solar_system_design"&&!foreign){status.textContent=document.documentElement.lang==="fa"?"برای طراحی سیستم خورشیدی، واحد پرداخت USDT را انتخاب کنید.":"Choose USDT for solar system design orders.";return}
- const payload={id:orderId,customer_name:String(data.get("customer_name")||"").trim(),customer_email:String(data.get("customer_email")||"").trim(),customer_phone:String(data.get("customer_phone")||"").trim(),service,minimum_price:foreign?basic[service]:local[service],currency:foreign?"USDT":"TOMAN",project_details:String(data.get("project_details")||"").trim(),payment_network:network,payment_token:token,payment_status:foreign?"awaiting_payment":"not_applicable"};
+ e.preventDefault();const selected=selectedService(),status=$("order-status"),button=form.querySelector('[type="submit"]');
+ if(!selected){status.textContent=lang().select;return}
+ if(selected==="solar_system_design"&&!foreign()){status.textContent=lang().solarLocal;return}
+ if(!window.supabase||!config.supabaseUrl||!(config.supabaseKey||config.supabasePublishableKey)){status.textContent=lang().error;return}
+ const calc=calculate(),data=new FormData(form),budgetRaw=String(data.get("customer_budget_input")||"").trim(),budget=budgetRaw?Number(budgetRaw):null;
+ if(budget!==null&&(!Number.isFinite(budget)||budget<calc.estimate)){status.textContent=lang().budgetLow;$("customer-budget").focus();return}
+ const network=foreign() ? $("payment-network").value:null,token=foreign()?crypto.randomUUID():null,orderId=crypto.randomUUID();
+ const contactMethods={preferred:String(data.get("preferred_contact")||"whatsapp"),other:String(data.get("other_contact")||"").trim()};
+ const options={scope:calc.scope,scope_multiplier:calc.factor,extras:calc.chosen,base_price:calc.base,extras_price:calc.addOns,estimate:calc.estimate,currency:calc.currency,customer_budget:budget};
+ const payload={id:orderId,customer_name:String(data.get("customer_name")||"").trim(),customer_email:String(data.get("customer_email")||"").trim(),customer_phone:String(data.get("customer_phone")||"").trim(),service:selected,minimum_price:calc.base,estimated_price:calc.estimate,customer_budget:budget,currency:calc.currency,project_details:String(data.get("project_details")||"").trim(),project_options:options,contact_methods:contactMethods,preferred_contact:contactMethods.preferred,payment_network:network,payment_token:token,payment_status:foreign()?"awaiting_payment":"not_applicable"};
  button.disabled=true;status.textContent="";
  try{
   const client=window.supabase.createClient(config.supabaseUrl,config.supabaseKey||config.supabasePublishableKey);
   const {error}=await client.from("order_requests").insert(payload);if(error)throw error;
   currentOrder=orderId;currentToken=token;currentNetwork=network;
-  if(foreign){
+  status.textContent=lang().success;
+  if(foreign()){
    const {data:wallet}=await client.from("crypto_wallets").select("wallet_address,network").eq("network",network).eq("enabled",true).maybeSingle();
-   const panel=$("crypto-payment-box");panel.hidden=false;
-   const quote=lang().quote||copy.en.quote;
+   const panel=$("crypto-payment-box");panel.hidden=false;panel.replaceChildren();
    if(wallet?.wallet_address){
-    const safe=document.createElement("div"),address=document.createElement("code");address.textContent=wallet.wallet_address;address.style.cssText="display:block;overflow-wrap:anywhere;margin:12px 0;padding:12px;background:#111;border:1px solid #444;border-radius:8px;direction:ltr";
-    const title=document.createElement("p");title.textContent=lang().wallet||copy.en.wallet;
-    const warning=document.createElement("p");warning.textContent=lang().wrongNetwork||copy.en.wrongNetwork;
-    const btn=document.createElement("button");btn.type="button";btn.className="cta";btn.textContent=lang().copy||copy.en.copy;btn.onclick=async()=>{try{await navigator.clipboard.writeText(wallet.wallet_address);btn.textContent=lang().copied||copy.en.copied}catch(_){btn.textContent=wallet.wallet_address}};
-    safe.append(title,address,warning,btn);panel.replaceChildren(safe);
-    $("crypto-txid-field").hidden=false;$("submit-crypto-txid").hidden=false;
-   }else{panel.textContent=lang().walletMissing||copy.en.walletMissing}
-   status.textContent=lang().orderCreated||copy.en.orderCreated;
-   const note=document.createElement("p");note.textContent=quote;panel.appendChild(note);
-  }else{status.textContent=lang().success||"Order submitted.";form.reset();updatePrice()}
+    const title=document.createElement("p");title.textContent=lang().wallet;
+    const address=document.createElement("code");address.textContent=wallet.wallet_address;address.style.cssText="display:block;overflow-wrap:anywhere;margin:12px 0;padding:12px;background:#111;border:1px solid #444;border-radius:8px;direction:ltr";
+    const warning=document.createElement("p");warning.textContent=lang().wrongNetwork;
+    const copy=document.createElement("button");copy.type="button";copy.className="cta";copy.textContent=lang().copy;copy.onclick=async()=>{try{await navigator.clipboard.writeText(wallet.wallet_address);copy.textContent=lang().copied}catch(_){copy.textContent=wallet.wallet_address}};
+    panel.append(title,address,warning,copy);$("crypto-txid-field").hidden=false;$("submit-crypto-txid").hidden=false;
+   }else{panel.textContent=lang().walletMissing}
+   const quote=document.createElement("p");quote.textContent=lang().quote;panel.appendChild(quote);
+  }else{form.reset();updatePrice()}
  }catch(err){console.error("KATANA order request failed",err);status.textContent=lang().error}
  finally{button.disabled=false}
 });

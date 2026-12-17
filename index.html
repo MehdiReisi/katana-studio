@@ -34,12 +34,24 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><style>#site-map-picker{height:320px;min-height:260px;width:100%;border:1px solid #454545;border-radius:12px;z-index:1;background:#222}.map-picker-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.map-picker-tools input{flex:1;min-width:180px}.map-picker-tools button{padding:10px 14px;border:1px solid #555;background:#242424;color:#fff;border-radius:8px}.map-coordinates{font-size:12px;opacity:.75;margin-top:8px}</style>
   <link rel="stylesheet" href="visual-editor.css?v=20261213-pro-editor-1">
   <link rel="stylesheet" href="premium.css?v=20261213-katana-premium-1">
-</head>
+<style id="katana-smart-order-styles">
+.order-highlight{background:#c62828!important;color:#fff!important;padding:10px 16px!important;border-radius:999px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 8px 26px rgba(198,40,40,.35);font-weight:800;animation:orderPulse 2.4s infinite}
+@keyframes orderPulse{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.16),0 8px 26px rgba(198,40,40,.32)}50%{box-shadow:0 0 0 7px rgba(198,40,40,.12),0 10px 34px rgba(198,40,40,.5)}}
+.order-float-cta{position:fixed;z-index:999;right:22px;bottom:22px;background:#d51f2b;color:#fff;text-decoration:none;padding:15px 22px;border-radius:999px;font-weight:900;letter-spacing:.02em;box-shadow:0 12px 36px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.25);display:flex;align-items:center;gap:9px}
+.order-float-cta:hover,.order-highlight:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.order-extra-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.order-extra-options label{display:flex;align-items:center;gap:9px;background:#171717;border:1px solid #393939;border-radius:10px;padding:12px;cursor:pointer}
+.order-extra-options input{width:auto;accent-color:#d51f2b}
+.budget-field small{display:block;color:#aaa;margin-top:6px}
+.order-price{border:1px solid rgba(198,40,40,.5);background:linear-gradient(135deg,rgba(198,40,40,.15),rgba(20,20,20,.96));border-radius:14px;padding:18px;font-size:1.05rem;font-weight:800}
+@media(max-width:700px){.order-float-cta{right:12px;bottom:12px;left:12px;justify-content:center}.order-extra-options{grid-template-columns:1fr}header nav a.order-highlight{display:none}}
+@media(prefers-reduced-motion:reduce){.order-highlight{animation:none}}
+</style></head>
 <body>
 <header>
   <a href="#" class="logo-lockup" aria-label="KATANA Studio"><span class="logo">KATA<span>NA</span></span><span class="logo-localized" id="localized-brand" lang="en">KATANA</span></a>
   <nav aria-label="Main navigation">
-    <a href="#about" data-page-i18n="navAbout">About</a><a href="#services" data-page-i18n="navServices">Services</a><a href="#work" data-page-i18n="navWork">Work</a><a href="#order" data-order-i18n="navOrder">Order</a><a href="#contact" data-page-i18n="navContact">Contact</a>
+    <a href="#about" data-page-i18n="navAbout">About</a><a href="#services" data-page-i18n="navServices">Services</a><a href="#work" data-page-i18n="navWork">Work</a><a href="#order" class="order-highlight" data-order-i18n="navOrder">Order a Project ↗</a><a href="#contact" data-page-i18n="navContact">Contact</a>
   </nav>
   <div class="header-tools"><a href="./account.html" class="settings-trigger" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;width:auto" aria-label="Customer account">ACCOUNT</a><button class="settings-trigger" id="settings-trigger" type="button" aria-label="Open site settings" aria-expanded="false" aria-controls="site-settings">⋮</button></div>
 </header>
@@ -58,7 +70,7 @@
     <div class="eyebrow" data-page-i18n="eyebrow">INDEPENDENT CREATIVE STUDIO</div>
     <h1><span class="hero-line" data-page-i18n="heroLine1">DESIGN</span><span class="hero-line" data-page-i18n="heroLine2">WITH</span><span class="hero-line hero-accent" data-page-i18n="heroLine3">PRECISION.</span></h1>
     <p class="hero-description" data-page-i18n="heroDescription">We build powerful digital experiences. Strategic thinking, refined aesthetics, and precision in every detail.</p>
-    <a href="#order" class="cta" data-page-i18n="startProject">START A PROJECT ↗</a>
+    <a href="#order" class="cta order-highlight" data-page-i18n="startProject">START A PROJECT ↗</a>
   </div>
 </section>
 
@@ -94,31 +106,47 @@
 </section>
 <section class="section order-section" id="order">
   <div class="section-label" data-order-i18n="label">04 / START A PROJECT</div>
-  <h2 data-order-i18n="title">Place an order.</h2>
-  <p class="order-intro" data-order-i18n="intro">Choose a service and send your project brief. Final pricing is confirmed after reviewing your requirements.</p>
+  <h2 data-order-i18n="title">Start your project.</h2>
+  <p class="order-intro" data-order-i18n="intro">Choose a few options, see an estimate, set your budget and send your brief.</p>
   <form id="katana-order-form" class="order-form">
-    <fieldset class="order-services"><legend data-order-i18n="choose">Choose a service</legend>
-      <label class="order-option"><input type="radio" name="service" value="logo_design" required><span><b data-order-i18n="logo">Logo design</b><strong data-order-i18n="startingBasic" data-price-service="graphic">Starting at 1,100,000 Toman</strong></span></label>
-      <label class="order-option"><input type="radio" name="service" value="visual_identity"><span><b data-order-i18n="identity">Visual identity</b><strong data-order-i18n="startingBasic">Starting at 1,100,000 Toman</strong></span></label>
-      <label class="order-option"><input type="radio" name="service" value="business_card"><span><b data-order-i18n="card">Business card design</b><strong data-order-i18n="startingBasic">Starting at 1,100,000 Toman</strong></span></label>
-      <label class="order-option"><input type="radio" name="service" value="banner_ads"><span><b data-order-i18n="banner">Banner & advertising design</b><strong data-order-i18n="startingBasic">Starting at 1,100,000 Toman</strong></span></label>
-      <label class="order-option"><input type="radio" name="service" value="packaging"><span><b data-order-i18n="packaging">Packaging design</b><strong data-order-i18n="startingBasic">Starting at 1,100,000 Toman</strong></span></label>
-      <label class="order-option"><input type="radio" name="service" value="website_design"><span><b data-order-i18n="website">Website design</b><strong data-order-i18n="startingWebsite" data-price-service="website">Starting at 45,000,000 Toman</strong></span></label>
-      <label class="order-option"><input type="radio" name="service" value="solar_system_design"><span><b data-order-i18n="solar">Solar power system design</b><strong data-order-i18n="startingSolar" data-price-service="solar">500–800 USDT (final quote)</strong></span></label>
+    <fieldset class="order-services"><legend data-order-i18n="choose">1. What do you need?</legend>
+      <label class="order-option"><input type="radio" name="service" value="logo_design" required><span><b data-order-i18n="logo">Logo design</b><strong data-price-service="graphic">Starting at 1,100,000 Toman</strong></span></label>
+      <label class="order-option"><input type="radio" name="service" value="visual_identity"><span><b data-order-i18n="identity">Visual identity</b><strong data-price-service="graphic">Starting at 1,100,000 Toman</strong></span></label>
+      <label class="order-option"><input type="radio" name="service" value="business_card"><span><b data-order-i18n="card">Business card design</b><strong data-price-service="graphic">Starting at 1,100,000 Toman</strong></span></label>
+      <label class="order-option"><input type="radio" name="service" value="banner_ads"><span><b data-order-i18n="banner">Banner & advertising design</b><strong data-price-service="graphic">Starting at 1,100,000 Toman</strong></span></label>
+      <label class="order-option"><input type="radio" name="service" value="packaging"><span><b data-order-i18n="packaging">Packaging design</b><strong data-price-service="graphic">Starting at 1,100,000 Toman</strong></span></label>
+      <label class="order-option"><input type="radio" name="service" value="website_design"><span><b data-order-i18n="website">Website design</b><strong data-price-service="website">Starting at 45,000,000 Toman</strong></span></label>
+      <label class="order-option"><input type="radio" name="service" value="solar_system_design"><span><b data-order-i18n="solar">Solar power system design</b><strong data-price-service="solar">500–800 USDT (quote)</strong></span></label>
     </fieldset>
-    <fieldset class="order-services"><legend data-order-i18n="billing">Billing currency</legend><label class="order-option"><input type="radio" name="billing_currency" value="TOMAN" checked><span><b>تومان / Toman</b><small data-order-i18n="localBilling">For local customers</small></span></label><label class="order-option"><input type="radio" name="billing_currency" value="USDT"><span><b>USDT</b><small data-order-i18n="foreignBilling">For international customers</small></span></label></fieldset>
+    <fieldset class="order-services"><legend data-order-i18n="scope">2. Project size</legend>
+      <label class="field"><span data-order-i18n="scopeLabel">Choose project complexity</span><select name="project_scope" id="project-scope"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="advanced">Advanced / Premium</option></select></label>
+      <div class="order-extra-options">
+        <label><input type="checkbox" name="project_extra" value="rush"><span data-order-i18n="rush">Priority delivery</span></label>
+        <label><input type="checkbox" name="project_extra" value="source_files"><span data-order-i18n="sourceFiles">Editable source files</span></label>
+        <label><input type="checkbox" name="project_extra" value="content"><span data-order-i18n="contentWriting">Content / copywriting</span></label>
+        <label><input type="checkbox" name="project_extra" value="multilingual"><span data-order-i18n="multilingual">Multilingual support</span></label>
+        <label><input type="checkbox" name="project_extra" value="ecommerce"><span data-order-i18n="ecommerce">E-commerce / online payment</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="order-services"><legend data-order-i18n="billing">Billing currency</legend>
+      <label class="order-option"><input type="radio" name="billing_currency" value="TOMAN" checked><span><b>تومان / Toman</b><small data-order-i18n="localBilling">For local customers</small></span></label>
+      <label class="order-option"><input type="radio" name="billing_currency" value="USDT"><span><b>USDT</b><small data-order-i18n="foreignBilling">For international customers</small></span></label>
+    </fieldset>
     <label class="field" id="payment-network-field" hidden><span data-order-i18n="network">USDT network</span><select name="payment_network" id="payment-network"><option value="TRC20">TRC20 — TRON</option><option value="BEP20">BEP20 — BNB Smart Chain</option><option value="ERC20">ERC20 — Ethereum</option><option value="POLYGON">Polygon</option></select></label>
-    <div class="order-price" id="order-price" aria-live="polite" data-order-i18n="priceHint">Select a service to see its starting price.</div>
+    <div class="order-price" id="order-price" aria-live="polite" data-order-i18n="priceHint">Select a service to see its estimate.</div>
+    <label class="field budget-field"><span data-order-i18n="budget">Your budget (optional — you can increase it)</span><input name="customer_budget_input" id="customer-budget" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter your proposed budget"><small data-order-i18n="budgetHint">The final price is confirmed after reviewing your brief. No payment is taken here.</small></label>
     <div class="order-fields">
       <label><span data-order-i18n="name">Full name</span><input name="customer_name" autocomplete="name" maxlength="120" required></label>
       <label><span data-order-i18n="email">Email</span><input name="customer_email" type="email" autocomplete="email" maxlength="254" required></label>
       <label><span data-order-i18n="phone">Phone / WhatsApp</span><input name="customer_phone" type="tel" autocomplete="tel" maxlength="40" required></label>
-      <label class="order-details"><span data-order-i18n="details">Describe your project</span><textarea name="project_details" minlength="10" maxlength="5000" rows="5" required></textarea></label>
+      <label><span data-order-i18n="preferredContact">Preferred contact method</span><select name="preferred_contact"><option value="whatsapp">WhatsApp</option><option value="phone">Phone call</option><option value="email">Email</option><option value="telegram">Telegram</option><option value="other">Other</option></select></label>
+      <label><span data-order-i18n="otherContact">Other contact link / username (optional)</span><input name="other_contact" maxlength="250" placeholder="@username or https://..."></label>
+      <label class="order-details"><span data-order-i18n="details">Project details and expectations</span><textarea name="project_details" minlength="10" maxlength="5000" rows="5" required></textarea></label>
     </div>
-    <button class="cta order-submit" type="submit" data-order-i18n="submit">SUBMIT ORDER ↗</button>
+    <button class="cta order-submit" type="submit" data-order-i18n="submit">SEND PROJECT REQUEST ↗</button>
     <div id="crypto-payment-box" class="order-price" hidden aria-live="polite"></div><label class="field" id="crypto-txid-field" hidden><span data-order-i18n="txid">Transaction ID (TXID)</span><input id="crypto-txid" maxlength="180" autocomplete="off" placeholder="Paste transaction hash after sending USDT"></label><button class="cta" id="submit-crypto-txid" type="button" hidden data-order-i18n="submitTxid">SUBMIT PAYMENT TXID ↗</button>
     <p class="order-status" id="order-status" role="status" aria-live="polite"></p>
-    <p class="order-disclaimer" data-order-i18n="disclaimer">Submitting an order is a request, not a payment or a final quote. We will contact you to confirm scope, timeline and final price.</p>
+    <p class="order-disclaimer" data-order-i18n="disclaimer">This is a project request, not a payment or a final quote. KATANA will contact you to confirm scope, timeline and price.</p>
   </form>
 </section>
 <section class="section contact" id="contact">
@@ -253,6 +281,6 @@
 <script src="script.js?v=20261215-mobile-admin-3d-2"></script>\n<script src="orders.js?v=20261217-usdt-multichain-1"></script>
 <script src="seo-runtime.js?v=20261216-1"></script>
 <script src="visual-editor.js?v=20261213-pro-editor-1"></script>
-<script src="katana-pro-editor.js?v=20261213-studio-launch-2"></script></body>
+<script src="katana-pro-editor.js?v=20261213-studio-launch-2"></script><a class="order-float-cta" href="#order" aria-label="Start a project order">✦ <span data-order-i18n="floatingCta">START YOUR PROJECT ↗</span></a>\n</body>
 </html>
 <!-- GitHub Pages deployment refresh: preserve existing KATANA site features. -->
