@@ -30,7 +30,7 @@ form.addEventListener("submit",async function(event){
  if(!selected){status.textContent=t.select;return;}
  if(!window.katanaSupabase){status.textContent=t.error;return;}
  const data=new FormData(form),service=selected.value;
- const payload={customer_name:String(data.get("customer_name")||"").trim(),customer_email:String(data.get("customer_email")||"").trim(),customer_phone:String(data.get("customer_phone")||"").trim(),service,minimum_price:prices[service],currency:"IRR",project_details:String(data.get("project_details")||"").trim()};
+ const payload={customer_name:String(data.get("customer_name")||"").trim(),customer_email:String(data.get("customer_email")||"").trim(),customer_phone:String(data.get("customer_phone")||"").trim(),service,minimum_price:prices[service],currency:"TOMAN",project_details:String(data.get("project_details")||"").trim()};
  button.disabled=true;status.textContent="";
  try{
   const {error}=await window.katanaSupabase.from("order_requests").insert(payload);
