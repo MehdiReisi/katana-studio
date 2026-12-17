@@ -14,6 +14,9 @@ on:
       - 'seo-runtime.js'
       - 'katana-pro-editor.js'
       - 'admin.html'
+      - 'crm.html'
+      - 'service-center.html'
+      - 'orders.js'
       - 'treasury.html'
       - 'account.html'
       - 'account.js'
@@ -46,7 +49,7 @@ jobs:
       - name: Prepare site files
         run: |
           mkdir -p dist
-          cp index.html admin.html treasury.html account.html account.js reset-password.html studio.html katana-pro-editor.js control-center.html control-center.css control-center.js growth-center.html growth-center.css growth-center.js seo-runtime.js supabase-config.js script.js style.css visual-editor.js visual-editor.css premium.css robots.txt sitemap.xml dist/
+          cp index.html admin.html crm.html service-center.html orders.js treasury.html account.html account.js reset-password.html studio.html katana-pro-editor.js control-center.html control-center.css control-center.js growth-center.html growth-center.css growth-center.js seo-runtime.js supabase-config.js script.js style.css visual-editor.js visual-editor.css premium.css robots.txt sitemap.xml dist/
           # Preserve local portfolio artwork and the bundled font library in the published site.
           cp -R assets fonts dist/
           # Give every deployed asset a unique URL so browsers cannot reuse stale CSS/JS.
