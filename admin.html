@@ -8,7 +8,8 @@
 <header class="top"><div class="brand">KATA<span>NA</span></div><div class="muted">پنل مدیریت اختصاصی</div></header>
 <section id="loginBox" class="panel login"><h2>ورود مدیر</h2><p>با حساب مدیریتی Supabase وارد شوید.</p><form id="loginForm"><label class="field"><span>ایمیل</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>رمز عبور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="btn" id="loginBtn">ورود</button><div class="status" id="loginStatus"></div></form></section>
 <main id="app" class="hidden"><section class="panel"><div class="headrow"><div><h1>داشبورد KATANA</h1><p id="who"></p></div><button class="btn secondary" id="logout">خروج</button></div><div class="grid"><div class="stat"><small>نمونه‌کارها</small><strong id="pc">—</strong></div><div class="stat"><small>محصولات</small><strong id="prc">—</strong></div><div class="stat"><small>اتصال دیتابیس</small><strong id="conn">متصل</strong></div></div></section>
-<nav class="tabs"><button class="tab active" data-tab="portfolio">نمونه‌کارها</button><button class="tab" data-tab="products">محصولات</button><button class="tab" data-tab="content">محتوای سه‌زبانه</button><button class="tab" data-tab="settings">ظاهر و اطلاعات تماس</button><button class="tab" data-tab="profile">حساب مدیر</button></nav>
+<nav class="tabs"><button class="tab active" data-tab="portfolio">نمونه‌کارها</button><button class="tab" data-tab="products">محصولات</button><button class="tab" data-tab="orders">سفارش‌ها</button><button class="tab" data-tab="content">محتوای سه‌زبانه</button><button class="tab" data-tab="settings">ظاهر و اطلاعات تماس</button><button class="tab" data-tab="profile">حساب مدیر</button></nav>
+<section id="ordersPanel" class="panel hidden"><div class="headrow"><div><h2>سفارش‌های مشتریان</h2><p>درخواست‌های ثبت‌شده از فرم سفارش سایت</p></div><button class="btn secondary" id="reloadOrders">به‌روزرسانی</button></div><div class="status" id="ordersMsg"></div><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>مشتری</th><th>خدمت</th><th>قیمت پایه</th><th>توضیحات</th><th>وضعیت</th><th>ذخیره</th></tr></thead><tbody id="ordersRows"><tr><td colspan="7">برای مشاهده سفارش‌ها، بارگذاری را بزنید.</td></tr></tbody></table></div></section>
 <section id="crud" class="panel"><div class="headrow"><div><h2 id="heading">مدیریت نمونه‌کارها</h2><p id="subheading">افزودن، ویرایش و حذف اطلاعات</p></div><button class="btn" id="newBtn">+ محصول جدید</button></div>
 <form id="itemForm" class="hidden"><input type="hidden" id="itemId"><div class="formgrid">
 <label class="field"><span>عنوان فارسی</span><input id="titleFa"></label><label class="field"><span>عنوان انگلیسی</span><input id="titleEn"></label>
@@ -145,7 +146,34 @@ $('saveSettings').onclick=async()=>{
   if(!data){msg('settingsMsg','هیچ ردیفی ذخیره نشد؛ سیاست RLS یا دسترسی مدیر را بررسی کنید.');return}
   settingsCache=data.settings||next;fillSettingsForm(settingsCache);msg('settingsMsg','ذخیره تأیید شد؛ سایت عمومی با بارگذاری مجدد تنظیمات جدید را دریافت می‌کند.');
 };
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.tab==='portfolio'||b.dataset.tab==='products'){showPanel('crud');table=b.dataset.tab;msg('heading',current().title);msg('subheading',current().sub);resetForm();load()}else if(b.dataset.tab==='content'){showPanel('contentPanel');loadContent()}else if(b.dataset.tab==='settings'){showPanel('settingsPanel');loadSettings()}else{showPanel('profilePanel');msg('profileInfo',activeUser?activeUser.email+' — شناسه حساب: '+activeUser.id:'حسابی وارد نشده است')}});
+const orderStatusLabels={new:'جدید',contacted:'تماس گرفته شد',quoted:'قیمت اعلام شد',accepted:'تأیید شده',in_progress:'در حال انجام',completed:'تکمیل شده',cancelled:'لغو شده'};
+async function loadOrders(){
+  const body=$('ordersRows');body.replaceChildren();msg('ordersMsg','در حال دریافت سفارش‌ها…');
+  const {data,error}=await db.from('order_requests').select('id,customer_name,customer_email,customer_phone,service,minimum_price,project_details,status,created_at').order('created_at',{ascending:false}).limit(100);
+  if(error){msg('ordersMsg','خطا در دریافت سفارش‌ها: '+error.message);return}
+  if(!data||!data.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='هنوز سفارشی ثبت نشده است.';tr.appendChild(td);body.appendChild(tr);msg('ordersMsg','۰ سفارش');return}
+  const serviceNames={logo_design:'طراحی لوگو',visual_identity:'هویت بصری',business_card:'کارت ویزیت',banner_ads:'بنر و تبلیغات',packaging:'بسته‌بندی',website_design:'طراحی وب‌سایت'};
+  data.forEach(order=>{
+    const tr=document.createElement('tr');
+    const add=(value)=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td);return td};
+    add(new Date(order.created_at).toLocaleString('fa-IR'));
+    const customer=add(order.customer_name+' | '+order.customer_email+' | '+order.customer_phone);
+    customer.style.minWidth='210px';
+    add(serviceNames[order.service]||order.service);
+    add(Number(order.minimum_price).toLocaleString('fa-IR')+' تومان');
+    const details=add(order.project_details);details.style.minWidth='220px';details.style.whiteSpace='pre-wrap';
+    const statusCell=add('');
+    const select=document.createElement('select');
+    Object.entries(orderStatusLabels).forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;select.appendChild(option)});
+    select.value=order.status;statusCell.appendChild(select);
+    const actionCell=add('');const save=document.createElement('button');save.className='btn';save.textContent='ذخیره';
+    save.onclick=async()=>{save.disabled=true;const {error}=await db.from('order_requests').update({status:select.value}).eq('id',order.id);save.disabled=false;if(error){msg('ordersMsg','خطا در تغییر وضعیت: '+error.message);return}msg('ordersMsg','وضعیت سفارش به‌روزرسانی شد.');};
+    actionCell.appendChild(save);body.appendChild(tr);
+  });
+  msg('ordersMsg',data.length+' سفارش اخیر');
+}
+$('reloadOrders').onclick=loadOrders;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.tab==='portfolio'||b.dataset.tab==='products'){showPanel('crud');table=b.dataset.tab;msg('heading',current().title);msg('subheading',current().sub);resetForm();load()}else if(b.dataset.tab==='orders'){showPanel('ordersPanel');loadOrders()}else if(b.dataset.tab==='content'){showPanel('contentPanel');loadContent()}else if(b.dataset.tab==='settings'){showPanel('settingsPanel');loadSettings()}else{showPanel('profilePanel');msg('profileInfo',activeUser?activeUser.email+' — شناسه حساب: '+activeUser.id:'حسابی وارد نشده است')}});
 $('itemForm').onsubmit=async e=>{
   e.preventDefault();
   const title=obj($('titleFa').value,$('titleEn').value,$('titleJa').value);
