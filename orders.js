@@ -45,14 +45,14 @@ form.addEventListener("submit",async e=>{
  const selected=form.querySelector('input[name="service"]:checked'),status=$("order-status"),button=form.querySelector('[type="submit"]');
  if(!selected){status.textContent=lang().select||"Please select a service.";return}
  if(!window.supabase||!config.supabaseUrl||!(config.supabaseKey||config.supabasePublishableKey)){status.textContent=lang().error||"Configuration unavailable.";return}
- const data=new FormData(form),service=selected.value,foreign=isForeign(),network=foreign?$("payment-network").value:null,token=foreign?crypto.randomUUID():null;
+ const data=new FormData(form),service=selected.value,foreign=isForeign(),network=foreign?$("payment-network").value:null,token=foreign?crypto.randomUUID():null,orderId=crypto.randomUUID();
  if(service==="solar_system_design"&&!foreign){status.textContent=document.documentElement.lang==="fa"?"برای طراحی سیستم خورشیدی، واحد پرداخت USDT را انتخاب کنید.":"Choose USDT for solar system design orders.";return}
- const payload={customer_name:String(data.get("customer_name")||"").trim(),customer_email:String(data.get("customer_email")||"").trim(),customer_phone:String(data.get("customer_phone")||"").trim(),service,minimum_price:foreign?basic[service]:local[service],currency:foreign?"USDT":"TOMAN",project_details:String(data.get("project_details")||"").trim(),payment_network:network,payment_token:token,payment_status:foreign?"awaiting_payment":"not_applicable"};
+ const payload={id:orderId,customer_name:String(data.get("customer_name")||"").trim(),customer_email:String(data.get("customer_email")||"").trim(),customer_phone:String(data.get("customer_phone")||"").trim(),service,minimum_price:foreign?basic[service]:local[service],currency:foreign?"USDT":"TOMAN",project_details:String(data.get("project_details")||"").trim(),payment_network:network,payment_token:token,payment_status:foreign?"awaiting_payment":"not_applicable"};
  button.disabled=true;status.textContent="";
  try{
   const client=window.supabase.createClient(config.supabaseUrl,config.supabaseKey||config.supabasePublishableKey);
-  const {data:created,error}=await client.from("order_requests").insert(payload).select("id").single();if(error)throw error;
-  currentOrder=created.id;currentToken=token;currentNetwork=network;
+  const {error}=await client.from("order_requests").insert(payload);if(error)throw error;
+  currentOrder=orderId;currentToken=token;currentNetwork=network;
   if(foreign){
    const {data:wallet}=await client.from("crypto_wallets").select("wallet_address,network").eq("network",network).eq("enabled",true).maybeSingle();
    const panel=$("crypto-payment-box");panel.hidden=false;
